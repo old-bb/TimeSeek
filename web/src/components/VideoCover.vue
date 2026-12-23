@@ -1,0 +1,227 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { mediaUrl } from '../api'
+import type { Video } from '../types'
+import { firstChar } from '../utils/format'
+
+/**
+ * 视频封面：就绪视频用 <video preload="metadata"> 取首帧；
+ * 未就绪 / 取帧失败 / 无媒体时退化为「首字母 + 时长」的渐变占位。
+ * 不依赖后端不存在的 poster 字段。
+ */
+const props = defineProps<{ video: Video }>()
+
+const ready = ref(false)
+const failed = ref(false)
+const videoEl = ref<HTMLVideoElement | null>(null)
+
+const hasMedia = computed(
+  () => props.video.latest_job?.state === 'ready' || Boolean(props.video.active_rev),
+)
+
+const src = computed(() => {
+  if (!hasMedia.value) return ''
+  // 用媒体片段定位到 0.1s，促使浏览器读取首帧而不是黑帧。
+  return `${mediaUrl(props.video)}#t=0.1`
+})
+
+const initial = computed(() => firstChar(props.video.name))
+
+const tone = computed(() => {
+  const key = `${props.video.id}:${props.video.name}`
+  let hash = 0
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0
+  }
+  return hash % 6
+})
+
+watch(
+  () => [props.video.id, props.video.active_rev],
+  () => {
+    ready.value = false
+    failed.value = false
+  },
+)
+
+function onLoadedData(): void {
+  ready.value = true
+  failed.value = false
+}
+
+function onError(): void {
+  failed.value = true
+  ready.value = false
+}
+
+function nudgeFirstFrame(): void {
+  const el = videoEl.value
+  if (!el || ready.value) return
+  try {
+    if (el.readyState < 2 && Number.isFinite(el.duration) && el.duration > 0.2) {
+      el.currentTime = 0.1
+    }
+  } catch {
+    /* 首帧定位失败时保留渐变占位 */
+  }
+}
+</script>
+
+<template>
+  <div
+    class="cover"
+    :class="[`tone-${tone}`, { 'is-video-ready': ready }]"
+    aria-hidden="true"
+  >
+    <div v-if="!ready" class="cover-fallback">
+      <span class="cover-ring cover-ring--a"></span>
+      <span class="cover-ring cover-ring--b"></span>
+      <span class="cover-glyph">{{ initial }}</span>
+    </div>
+    <video
+      v-if="hasMedia && !failed"
+      ref="videoEl"
+      class="cover-video"
+      :class="{ 'is-visible': ready }"
+      :src="src"
+      preload="metadata"
+      muted
+      playsinline
+      tabindex="-1"
+      @loadeddata="onLoadedData"
+      @loadedmetadata="nudgeFirstFrame"
+      @error="onError"
+    ></video>
+    <div class="cover-shade"></div>
+  </div>
+</template>
+
+<style scoped>
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: #e9ebf5;
+  color: var(--c-ink, #312e81);
+}
+
+.tone-0 {
+  --c1: #e0e7ff;
+  --c2: #a5b4fc;
+  --c-ink: #312e81;
+}
+.tone-1 {
+  --c1: #fef3c7;
+  --c2: #fcd34d;
+  --c-ink: #92400e;
+}
+.tone-2 {
+  --c1: #d1fae5;
+  --c2: #6ee7b7;
+  --c-ink: #065f46;
+}
+.tone-3 {
+  --c1: #ede9fe;
+  --c2: #c4b5fd;
+  --c-ink: #5b21b6;
+}
+.tone-4 {
+  --c1: #e0f2fe;
+  --c2: #7dd3fc;
+  --c-ink: #075985;
+}
+.tone-5 {
+  --c1: #ffe4e6;
+  --c2: #fda4af;
+  --c-ink: #9f1239;
+}
+
+.cover-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+  color: var(--c-ink);
+}
+
+.cover-fallback::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.55) 0 2px, transparent 2.6px),
+    repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 17px);
+  background-size: 23px 23px, auto;
+  opacity: 0.9;
+}
+
+.cover-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.17;
+  pointer-events: none;
+}
+
+.cover-ring--a {
+  width: 62%;
+  aspect-ratio: 1;
+  right: -15%;
+  top: -26%;
+}
+
+.cover-ring--b {
+  width: 44%;
+  aspect-ratio: 1;
+  left: -12%;
+  bottom: -28%;
+  border-width: 10px;
+  opacity: 0.09;
+}
+
+.cover-glyph {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(58px, 7.4vw, 92px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.84;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+  user-select: none;
+}
+
+.cover-video {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  background: #0f1117;
+  transition: opacity 0.3s ease;
+}
+
+.cover-video.is-visible {
+  opacity: 1;
+}
+
+.cover-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.2) 0%,
+    rgba(15, 23, 42, 0) 32%,
+    rgba(15, 23, 42, 0) 58%,
+    rgba(15, 23, 42, 0.42) 100%
+  );
+}
+</style>

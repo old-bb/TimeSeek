@@ -1,0 +1,8 @@
+{"id": "q01", "video": "demo", "split": "dev", "type": "screen", "query": "Early Stopping", "intervals_ms": [[45000, 65000]]}
+{"id": "q02", "video": "demo", "split": "dev", "type": "paraphrase", "query": "为什么训练效果变好，换一批数据反而差了", "intervals_ms": [[20000, 45000]]}
+{"id": "q03", "video": "demo", "split": "dev", "type": "exact", "query": "一批样本留出来，不参与训练", "intervals_ms": [[0, 20000]]}
+{"id": "q04", "video": "demo", "split": "dev", "type": "screen", "query": "哪一页显示耐心值 5", "intervals_ms": [[45000, 65000]]}
+{"id": "q05", "video": "demo", "split": "dev", "type": "mixed", "query": "在哪里提示记下早停方法的英文名称和参数", "intervals_ms": [[45000, 65000]]}
+{"id": "q06", "video": "demo", "split": "dev", "type": "paraphrase", "query": "模型没再提升时应该保留哪一版", "intervals_ms": [[65000, 90000]]}
+{"id": "q07", "video": "demo", "split": "dev", "type": "absent", "query": "校园停车费是多少", "intervals_ms": []}
+{"id": "q08", "video": "demo", "split": "dev", "type": "absent", "query": "期末考场安排在哪栋教学楼", "intervals_ms": []}

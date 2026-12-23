@@ -1,0 +1,117 @@
+
+===== start 2026-12-22T15:52:25+00:00 =====
+INFO:     Started server process [31816]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:57289 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /watch/abc HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /experiments HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /openapi.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/experiments/latest HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos HTTP/1.1" 202 Accepted
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+[2026-12-22T15:52:28+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a video=16cbb6ed-55ed-4219-9a31-4219308c9fc9 rev=r1 stage=probe
+[2026-12-22T15:52:28+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a video=16cbb6ed-55ed-4219-9a31-4219308c9fc9 rev=r1 stage=asr
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+[2026-12-22T15:52:41+00:00] embedding model warmed up
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+[2026-12-22T15:52:57+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a asr done: 7 segments in 28874 ms
+[2026-12-22T15:52:57+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a video=16cbb6ed-55ed-4219-9a31-4219308c9fc9 rev=r1 stage=ocr
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+[2026-12-22T15:53:38+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a ocr done: 3 pages, 3 with text in 41035 ms
+[2026-12-22T15:53:38+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a video=16cbb6ed-55ed-4219-9a31-4219308c9fc9 rev=r1 stage=index
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+[2026-12-22T15:53:39+00:00] job c91b1c6c-2897-4492-b78b-d400b8beab3a READY rev=r1 channels=['asr', 'ocr'] rows=10 windows=6 total=71339 ms
+INFO:     127.0.0.1:57289 - "GET /api/jobs/c91b1c6c-2897-4492-b78b-d400b8beab3a HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/frames/f1?rev=r1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/media HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/media HTTP/1.1" 206 Partial Content
+INFO:     127.0.0.1:57289 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/media HTTP/1.1" 416 Requested Range Not Satisfiable
+INFO:     127.0.0.1:57289 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57289 - "POST /api/videos HTTP/1.1" 200 OK
+
+===== start 2026-12-22T15:53:40+00:00 =====
+INFO:     Started server process [50972]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64147 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64147 - "GET /api/videos HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64147 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9 HTTP/1.1" 200 OK
+[2026-12-22T15:53:55+00:00] embedding model warmed up
+INFO:     127.0.0.1:64147 - "POST /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/search HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64147 - "GET /api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/timeline HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64147 - "GET /api/experiments/latest HTTP/1.1" 200 OK

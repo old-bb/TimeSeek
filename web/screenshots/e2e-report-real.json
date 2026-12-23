@@ -1,0 +1,137 @@
+{
+  "suite": "real",
+  "base": "http://127.0.0.1:8000",
+  "tag": "real",
+  "generated_at": "2026-12-22T15:55:40.956Z",
+  "passed": 25,
+  "failed": 0,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "真实后端 search 返回 200 且有 hits",
+      "ok": true,
+      "detail": "status=ok hits=3"
+    },
+    {
+      "name": "直接从 URL 打开 /watch/:id?q= 自动填入并检索",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "状态标识与接口 status 一致",
+      "ok": true,
+      "detail": "DOM: 证据充分；接口: ok"
+    },
+    {
+      "name": "1366×768 首屏可见播放器",
+      "ok": true,
+      "detail": "{\"top\":144,\"bottom\":610,\"left\":25,\"right\":854,\"width\":829,\"height\":466}"
+    },
+    {
+      "name": "1366×768 首屏可见输入框",
+      "ok": true,
+      "detail": "{\"top\":219,\"bottom\":259,\"left\":892,\"right\":1210,\"width\":318,\"height\":40}"
+    },
+    {
+      "name": "1366×768 首屏可见首条命中",
+      "ok": true,
+      "detail": "card.top=509"
+    },
+    {
+      "name": "宽屏两列约 64% / 36%",
+      "ok": true,
+      "detail": "left=831px right=467px ratio=0.640"
+    },
+    {
+      "name": "<960px 改为纵排（右侧检索区位于播放器下方）",
+      "ok": true,
+      "detail": "{\"leftBottom\":955,\"rightTop\":969,\"rightLeft\":24,\"leftLeft\":24}"
+    },
+    {
+      "name": "证据详情含窗口 / 锚点 / 预播点 / 三路分数",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "详情分数保留三位小数",
+      "ok": true,
+      "detail": "8.048, 7.047, 0.521, 0.521"
+    },
+    {
+      "name": "关键帧通过 rev 参数加载成功（naturalWidth>0）",
+      "ok": true,
+      "detail": "natural=1280×720 src=/api/videos/6dc0c0bf-96e6-4f14-b5fb-a1f68dd77866/frames/f3?rev=r2"
+    },
+    {
+      "name": "点击证据后仅 1 张卡片选中且有明显边框",
+      "ok": true,
+      "detail": "selected=1 border=rgb(79, 70, 229) shadow=rgb(79, 70, 229) 0px 0px 0px 2px, rgba(79, 70, 229, 0.16) 0p"
+    },
+    {
+      "name": "seeked 后校验位置误差 ≤ 1s 并尝试播放",
+      "ok": true,
+      "detail": "已定位到 证据 #1 00:47.0（目标 00:47.0，误差 0 ms） · 已开始播放"
+    },
+    {
+      "name": "播放位置落在目标 seek_ms 附近（首条）",
+      "ok": true,
+      "detail": "目标=47000ms 实际=47693ms"
+    },
+    {
+      "name": "未选中时无卡片高亮（仅当前卡片）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "未阻止自动播放时 video 正在播放",
+      "ok": true,
+      "detail": "paused=false"
+    },
+    {
+      "name": "timeupdate 只读位置：播放继续前进、没有反复 set currentTime",
+      "ok": true,
+      "detail": "第一次=47693ms → 第二次=48653ms"
+    },
+    {
+      "name": "播放时按 currentTime 高亮字幕/当前时间",
+      "ok": true,
+      "detail": "active=\"\" clock=\"当前 00:47.4\""
+    },
+    {
+      "name": "选中 OCR 证据只滚动「关键画面」列表内部，不把整页/播放器顶出视口",
+      "ok": true,
+      "detail": "scrollY=0 panelScrollTop=0 video=144..610"
+    },
+    {
+      "name": "选中卡片保留明显边框（视觉选中态）",
+      "ok": true,
+      "detail": "{\"borderColor\":\"rgb(79, 70, 229)\",\"boxShadow\":\"rgb(79, 70, 229) 0px 0px 0px 2px, rgba(79, 70, 229, 0.16) 0px 12px 28px 0px\"}"
+    },
+    {
+      "name": "输入法 composing 时按 Enter 不误触发检索",
+      "ok": true,
+      "detail": "结果仍为：““Early Stopping””"
+    },
+    {
+      "name": "Enter 提交新检索并刷新结果",
+      "ok": true,
+      "detail": "““为什么训练变好了，新数据却更差”” cards=3 status=证据充分"
+    },
+    {
+      "name": "新检索清除旧选中 / 旧展开 / 旧定位反馈",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "空查询不发请求并给出内联提示",
+      "ok": true,
+      "detail": "error=\"请输入问题或关键词后再检索。\""
+    },
+    {
+      "name": "真实后端工作台无页面 JS 异常 / console.error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

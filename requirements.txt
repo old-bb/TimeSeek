@@ -1,0 +1,39 @@
+# TimeSeek runtime + test dependencies (Python 3.12, Windows 11)
+# ---------------------------------------------------------------------------
+# 1) torch / torchvision are platform specific and are NOT listed here.
+#    Tested with torch==2.11.0+cu130 + torchvision==0.26.0+cu130.
+#    The default pipeline runs on CPU; CUDA is optional. Install torch first:
+#      pip install torch torchvision --index-url <your torch wheel index>
+#    See README.md "环境与安装".
+# 2) Full exact snapshot of the verified machine: requirements-lock.txt
+# 3) imageio-ffmpeg / edge-tts are only needed to regenerate sample videos.
+# ---------------------------------------------------------------------------
+fastapi==0.168.4
+uvicorn==0.58.0
+python-multipart==0.0.37
+pydantic==2.13.5
+av==19.1.0
+faster-whisper==1.2.1
+ctranslate2==4.9.4
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.30.0
+numpy==2.5.3
+opencv-python==5.0.0.93
+pillow==11.3.0
+sentence-transformers==2.7.0
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface_hub==0.36.2
+safetensors==0.7.0
+scipy==1.17.1
+scikit-learn==1.8.0
+pytest==9.2.0
+httpx==0.29.0
+
+# --- optional: regenerate sample videos (not needed to run the app) ---
+imageio-ffmpeg==0.8.2
+edge-tts==7.4.2
+
+# --- optional: rebuild the Word/PPT deliverables (bundled runtime also has them) ---
+# python-docx==1.2.0
+# python-pptx==1.0.2

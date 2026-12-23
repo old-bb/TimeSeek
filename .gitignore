@@ -1,0 +1,37 @@
+# ===== 运行环境（不要提交）=====
+.venv/
+web/node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ===== 运行期数据 / 索引 / 原片副本 / 日志（可由 samples/ 重建）=====
+data/videos/
+data/uploads/
+data/logs/
+data/timeseek.db*
+
+# ===== 样片生成的中间缓存（build_samples.py + scripts.json + 样片已提交；需要可重建）=====
+_work/media/audio/
+_work/media/slides/
+_work/media/qa/
+_work/media/frames/
+_work/media/build/
+_work/media/_probe/
+_work/media/__pycache__/
+
+# ===== 模型权重过大（约 580MB）：按 models/models.json 的仓库+修订号用 scripts/prepare_models.py 获取 =====
+models/faster-whisper-small/
+models/bge-small-zh-v1.5/
+models/faster-whisper-small/.cache/
+models/bge-small-zh-v1.5/.cache/
+
+# ===== GitHub：4 段样片 mp4（约 77MB）放 GitHub Release（tag v1.0-samples），不随 Git；课程提交 ZIP 仍含样片 =====
+samples/local/*.mp4
+
+# ===== 提交包 ZIP（约 78MB，含样片；交作业用，不进 Git；放 GitHub Release 或本地保存）=====
+交付材料/*.zip
+
+# ===== 本地分析草稿 / 安装日志 =====
+_analysis/
+web/_npm-install.log

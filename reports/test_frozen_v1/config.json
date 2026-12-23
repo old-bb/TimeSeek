@@ -1,0 +1,77 @@
+{
+  "run_id": "test_frozen_v1",
+  "created_at": "2026-12-22T15:52:16+00:00",
+  "split": "test",
+  "config_hash": "9381f982d2a9bddb",
+  "pipeline_config": {
+    "pipeline_version": "1.1",
+    "asr": {
+      "repo": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "device": "cpu",
+      "compute_type": "int8",
+      "language": "zh",
+      "beam_size": 3,
+      "vad_filter": true
+    },
+    "ocr": {
+      "engine": "rapidocr-onnxruntime",
+      "sample_ms": 2000,
+      "force_ms": 10000,
+      "mean_abs_diff": 0.04,
+      "min_confidence": 0.55,
+      "max_long_edge_px": 1600
+    },
+    "embedding": {
+      "repo": "BAAI/bge-small-zh-v1.5",
+      "revision": "7999e1d3359715c523056ef9478215996d62a620",
+      "device": "cpu",
+      "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+      "max_chunk_tokens": 384,
+      "overlap_tokens": 32,
+      "normalize_embeddings": true
+    },
+    "rank": {
+      "window_ms": 12000,
+      "step_ms": 6000,
+      "dedup_ms": 8000,
+      "preroll_ms": 1000,
+      "strong_weight": 0.8
+    }
+  },
+  "rank": {
+    "window_ms": 12000,
+    "step_ms": 6000,
+    "dedup_ms": 8000,
+    "preroll_ms": 1000,
+    "strong_weight": 0.8,
+    "top_k": 3,
+    "thresholds": {
+      "keyword": null,
+      "asr": null,
+      "ocr": null,
+      "fusion": null
+    }
+  },
+  "thresholds": {
+    "keyword": 0.090909,
+    "asr": 0.626074,
+    "ocr": 0.460282,
+    "fusion": 0.482824
+  },
+  "questions_path": "D:\\深度学习实践期末\\TimeSeek\\data\\questions.jsonl",
+  "questions_sha256": "751eba9c10de6b138b4897c0ddc7e9c4ea85288e0b27af2934ef59e838ebac34",
+  "videos_path": "D:\\深度学习实践期末\\TimeSeek\\data\\videos.json",
+  "videos_used": [
+    "blind_test"
+  ],
+  "top_k": 3,
+  "repeats": 3,
+  "python": "3.12",
+  "notes": [
+    "检索指标基于未拒答的原始排序（含 weak 候选）；空结果计未命中。",
+    "无答案误报率 = absent 题中 status=ok 的比例；weak 与 empty 均不计为误报。",
+    "首条定位误差仅在正例有返回时统计，missing 为正例空结果数。",
+    "指标为真实运行结果，样本量有限，仅作趋势参考。"
+  ]
+}

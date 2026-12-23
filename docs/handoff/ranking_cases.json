@@ -1,0 +1,354 @@
+[
+  {
+    "id": "screen_signal",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 42000,
+          "asr": [
+            "a3",
+            46500,
+            0.42
+          ],
+          "ocr": [
+            "o3",
+            46000,
+            0.92
+          ]
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "o3",
+          "source": "ocr",
+          "anchor_ms": 46000,
+          "seek_ms": 45000,
+          "final": 0.82
+        }
+      ]
+    }
+  },
+  {
+    "id": "near_overlap",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": [
+            "a",
+            4500,
+            0.9
+          ],
+          "ocr": null
+        },
+        {
+          "start_ms": 6000,
+          "asr": [
+            "b",
+            12499,
+            0.85
+          ],
+          "ocr": null
+        },
+        {
+          "start_ms": 12000,
+          "asr": [
+            "c",
+            12500,
+            0.8
+          ],
+          "ocr": null
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "a",
+          "source": "asr",
+          "anchor_ms": 4500,
+          "seek_ms": 3500,
+          "final": 0.9
+        },
+        {
+          "unit_id": "c",
+          "source": "asr",
+          "anchor_ms": 12500,
+          "seek_ms": 11500,
+          "final": 0.8
+        }
+      ]
+    }
+  },
+  {
+    "id": "same_slide",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": null,
+          "ocr": [
+            "o5",
+            2200,
+            0.85
+          ]
+        },
+        {
+          "start_ms": 12000,
+          "asr": null,
+          "ocr": [
+            "o5",
+            2200,
+            0.85
+          ]
+        },
+        {
+          "start_ms": 24000,
+          "asr": null,
+          "ocr": [
+            "o5",
+            2200,
+            0.85
+          ]
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "o5",
+          "source": "ocr",
+          "anchor_ms": 2200,
+          "seek_ms": 1200,
+          "final": 0.85
+        }
+      ]
+    }
+  },
+  {
+    "id": "low_support",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 18000,
+          "asr": [
+            "a",
+            20000,
+            0.64
+          ],
+          "ocr": null
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "weak",
+      "hits": [
+        {
+          "unit_id": "a",
+          "source": "asr",
+          "anchor_ms": 20000,
+          "seek_ms": 19000,
+          "final": 0.64
+        }
+      ]
+    }
+  },
+  {
+    "id": "empty",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": null,
+          "ocr": null
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "empty",
+      "hits": []
+    }
+  },
+  {
+    "id": "uncalibrated",
+    "input": {
+      "threshold": null,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": null,
+          "ocr": [
+            "p",
+            1500,
+            0.99
+          ]
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "weak",
+      "hits": [
+        {
+          "unit_id": "p",
+          "source": "ocr",
+          "anchor_ms": 1500,
+          "seek_ms": 500,
+          "final": 0.99
+        }
+      ]
+    }
+  },
+  {
+    "id": "exact_threshold",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": [
+            "a",
+            0,
+            0.7
+          ],
+          "ocr": null
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "a",
+          "source": "asr",
+          "anchor_ms": 0,
+          "seek_ms": 0,
+          "final": 0.7
+        }
+      ]
+    }
+  },
+  {
+    "id": "tie_break",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": [
+            "b",
+            400,
+            0.75
+          ],
+          "ocr": [
+            "a",
+            400,
+            0.75
+          ]
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "b",
+          "source": "asr",
+          "anchor_ms": 400,
+          "seek_ms": 0,
+          "final": 0.75
+        }
+      ]
+    }
+  },
+  {
+    "id": "choose_best_after_sort",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 0,
+          "asr": [
+            "z",
+            2000,
+            0.72
+          ],
+          "ocr": null
+        },
+        {
+          "start_ms": 12000,
+          "asr": [
+            "a",
+            12500,
+            0.96
+          ],
+          "ocr": [
+            "f",
+            11200,
+            0.51
+          ]
+        }
+      ],
+      "top_k": 1
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "a",
+          "source": "asr",
+          "anchor_ms": 12500,
+          "seek_ms": 11500,
+          "final": 0.87
+        }
+      ]
+    }
+  },
+  {
+    "id": "visible_page_anchor",
+    "input": {
+      "threshold": 0.7,
+      "windows": [
+        {
+          "start_ms": 18000,
+          "asr": null,
+          "ocr": [
+            "o4",
+            16000,
+            0.75
+          ]
+        }
+      ],
+      "top_k": 3
+    },
+    "expected": {
+      "status": "ok",
+      "hits": [
+        {
+          "unit_id": "o4",
+          "source": "ocr",
+          "anchor_ms": 18000,
+          "seek_ms": 17000,
+          "final": 0.75
+        }
+      ]
+    }
+  }
+]

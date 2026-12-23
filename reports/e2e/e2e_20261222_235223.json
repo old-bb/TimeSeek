@@ -1,0 +1,434 @@
+{
+  "started_at": "2026-12-22T15:52:25+00:00",
+  "finished_at": "2026-12-22T15:53:55+00:00",
+  "base": "http://127.0.0.1:8010",
+  "ok": true,
+  "passed": 26,
+  "failed_required": 0,
+  "checks": [
+    {
+      "name": "端口空闲检查",
+      "ok": true,
+      "detail": "port=8010",
+      "required": true
+    },
+    {
+      "name": "服务启动 /api/health",
+      "ok": true,
+      "detail": "{\"version\": \"1.0.0\", \"offline\": true, \"asr_ready\": true, \"ocr_ready\": true, \"embed_ready\": true, \"asr_device\": \"cpu\", \"embed_device\": \"cpu\"}",
+      "required": true
+    },
+    {
+      "name": "健康检查三项就绪",
+      "ok": true,
+      "detail": "{'asr_ready': True, 'ocr_ready': True, 'embed_ready': True}",
+      "required": true
+    },
+    {
+      "name": "离线模式标记",
+      "ok": true,
+      "detail": "offline=True",
+      "required": true
+    },
+    {
+      "name": "前端首页由 FastAPI 托管",
+      "ok": true,
+      "detail": "status=200 ct=text/html; charset=utf-8 len=689",
+      "required": true
+    },
+    {
+      "name": "history 路由 /watch/abc 回退 index.html",
+      "ok": true,
+      "detail": "status=200",
+      "required": true
+    },
+    {
+      "name": "history 路由 /experiments 回退 index.html",
+      "ok": true,
+      "detail": "status=200",
+      "required": true
+    },
+    {
+      "name": "OpenAPI 可读且包含 10 条路径",
+      "ok": true,
+      "detail": "paths=10",
+      "required": true
+    },
+    {
+      "name": "视频库接口可读",
+      "ok": true,
+      "detail": "3 个视频；从词袋到 Transformer：文本表示与注意力机制(ready); 模型评估、过拟合与正则化(ready); 模型评估与早停（90 秒教学样片）(ready)",
+      "required": true
+    },
+    {
+      "name": "上传新视频（multipart）",
+      "ok": true,
+      "detail": "status=202 {\"video_id\": \"16cbb6ed-55ed-4219-9a31-4219308c9fc9\", \"job_id\": \"c91b1c6c-2897-4492-b78b-d400b8beab3a\", \"cache_hit\": false}",
+      "required": true
+    },
+    {
+      "name": "新视频真实解析完成（ASR→OCR→index）",
+      "ok": true,
+      "detail": "['queued/probe', 'processing/asr', 'processing/ocr', 'processing/index', 'ready/index']; total 73.3s; warnings=[]",
+      "required": true
+    },
+    {
+      "name": "视频详情：active_rev/channels",
+      "ok": true,
+      "detail": "rev=r1 channels=['asr', 'ocr'] duration=39960ms",
+      "required": true
+    },
+    {
+      "name": "时间轴含字幕与关键帧",
+      "ok": true,
+      "detail": "utterances=7 frames=3",
+      "required": true
+    },
+    {
+      "name": "关键帧图片可回看",
+      "ok": true,
+      "detail": "/api/videos/16cbb6ed-55ed-4219-9a31-4219308c9fc9/frames/f1?rev=r1 status=200 bytes=87642",
+      "required": true
+    },
+    {
+      "name": "媒体完整读取",
+      "ok": true,
+      "detail": "status=200 bytes=2368674",
+      "required": true
+    },
+    {
+      "name": "媒体 Range 206",
+      "ok": true,
+      "detail": "status=206 content-range=bytes 0-1023/2368674",
+      "required": true
+    },
+    {
+      "name": "非法 Range 返回 416",
+      "ok": true,
+      "detail": "status=416 content-range=bytes */2368674",
+      "required": true
+    },
+    {
+      "name": "新视频语义检索：知识蒸馏",
+      "ok": true,
+      "detail": "status=weak elapsed=97ms hits: w02 anchor=12000ms seek=11000ms ocr final=0.469; w01 anchor=0ms seek=0ms ocr final=0.316; w06 anchor=32430ms seek=31430ms asr final=0.291",
+      "required": true
+    },
+    {
+      "name": "新视频语义检索：剪枝与量化",
+      "ok": true,
+      "detail": "status=ok elapsed=66ms hits: w05 anchor=28000ms seek=27000ms ocr final=0.598; w01 anchor=0ms seek=0ms ocr final=0.440; w03 anchor=15420ms seek=14420ms asr final=0.330",
+      "required": true
+    },
+    {
+      "name": "四模式均可调用",
+      "ok": true,
+      "detail": "{\"keyword\": {\"status\": 200, \"result\": \"weak\", \"n_hits\": 3, \"elapsed_ms\": 16}, \"asr\": {\"status\": 200, \"result\": \"weak\", \"n_hits\": 3, \"elapsed_ms\": 31}, \"ocr\": {\"status\": 200, \"result\": \"ok\", \"n_hits\": 3, \"elapsed_ms\": 32}}",
+      "required": true
+    },
+    {
+      "name": "重复上传命中缓存（cache_hit=true）",
+      "ok": true,
+      "detail": "status=200 {\"video_id\": \"16cbb6ed-55ed-4219-9a31-4219308c9fc9\", \"job_id\": \"c91b1c6c-2897-4492-b78b-d400b8beab3a\", \"cache_hit\": true}",
+      "required": true
+    },
+    {
+      "name": "服务重启后健康检查",
+      "ok": true,
+      "detail": "{\"version\": \"1.0.0\", \"offline\": true, \"asr_ready\": true, \"ocr_ready\": true, \"embed_ready\": true, \"asr_device\": \"cpu\", \"embed_device\": \"cpu\"}",
+      "required": true
+    },
+    {
+      "name": "重启后已建库视频仍可读且就绪",
+      "ok": true,
+      "detail": "new_demo.mp4 rev=r1 channels=['asr', 'ocr']",
+      "required": true
+    },
+    {
+      "name": "重启后检索复用旧索引",
+      "ok": true,
+      "detail": "status=weak elapsed=12453ms top_anchor=12000",
+      "required": true
+    },
+    {
+      "name": "重启后时间轴可读",
+      "ok": true,
+      "detail": "status=200",
+      "required": true
+    },
+    {
+      "name": "实验接口可读（记录当前状态）",
+      "ok": true,
+      "detail": "{\"state\": \"ready\", \"run_id\": \"test_frozen_v1\", \"metrics\": 24, \"trials\": 120}",
+      "required": false
+    }
+  ],
+  "state": {
+    "started_at": "2026-12-22T15:52:25+00:00",
+    "base": "http://127.0.0.1:8010",
+    "port": 8010,
+    "health": {
+      "version": "1.0.0",
+      "offline": true,
+      "asr_ready": true,
+      "ocr_ready": true,
+      "embed_ready": true,
+      "asr_device": "cpu",
+      "embed_device": "cpu"
+    },
+    "library_before": [
+      {
+        "id": "dffd4c4a-b3c3-4be3-8a85-f13782bbb15a",
+        "name": "从词袋到 Transformer：文本表示与注意力机制",
+        "state": "ready",
+        "channels": [
+          "asr",
+          "ocr"
+        ]
+      },
+      {
+        "id": "bec96f47-2fae-4b9e-a4da-4746e7d38b1d",
+        "name": "模型评估、过拟合与正则化",
+        "state": "ready",
+        "channels": [
+          "asr",
+          "ocr"
+        ]
+      },
+      {
+        "id": "6dc0c0bf-96e6-4f14-b5fb-a1f68dd77866",
+        "name": "模型评估与早停（90 秒教学样片）",
+        "state": "ready",
+        "channels": [
+          "asr",
+          "ocr"
+        ]
+      }
+    ],
+    "experiments_before": "ready",
+    "upload": {
+      "video_id": "16cbb6ed-55ed-4219-9a31-4219308c9fc9",
+      "job_id": "c91b1c6c-2897-4492-b78b-d400b8beab3a",
+      "cache_hit": false,
+      "file": "new_demo.mp4",
+      "size": 2368674
+    },
+    "job": {
+      "id": "c91b1c6c-2897-4492-b78b-d400b8beab3a",
+      "video_id": "16cbb6ed-55ed-4219-9a31-4219308c9fc9",
+      "rev": "r1",
+      "state": "ready",
+      "stage": "index",
+      "elapsed_ms": 71339,
+      "error_code": null,
+      "warnings": [],
+      "retryable": false,
+      "updated_at": "2026-12-22T15:53:39Z",
+      "error_message": null,
+      "transitions": [
+        "queued/probe",
+        "processing/asr",
+        "processing/ocr",
+        "processing/index",
+        "ready/index"
+      ]
+    },
+    "video": {
+      "id": "16cbb6ed-55ed-4219-9a31-4219308c9fc9",
+      "name": "new_demo.mp4",
+      "duration_ms": 39960,
+      "active_rev": "r1",
+      "channels": [
+        "asr",
+        "ocr"
+      ]
+    },
+    "timeline": {
+      "utterances": 7,
+      "frames": 3
+    },
+    "searches": [
+      {
+        "query": "知识蒸馏",
+        "mode": "fusion",
+        "status": 200,
+        "body": {
+          "rev": "r1",
+          "mode": "fusion",
+          "status": "weak",
+          "elapsed_ms": 97,
+          "hits": [
+            {
+              "window_id": "w02",
+              "start_ms": 6000,
+              "end_ms": 18000,
+              "anchor_ms": 12000,
+              "seek_ms": 11000,
+              "source": "ocr",
+              "unit_id": "o2",
+              "frame_id": "f2",
+              "asr_text": "知识争留让小模型模仿大模型。",
+              "ocr_text": "知识蒸馏：小模型模仿大模型\n软标签SoftLabel：教师输出的概率分布\n硬标签只给正确答案；软标签含类别间相似关系\n温度T=4：让概率分布更平滑\n损失=蒸馏损失+学生真实标签损失",
+              "scores": {
+                "asr": 0.423827588558197,
+                "ocr": 0.4809088110923767,
+                "final": 0.4694925665855408
+              }
+            },
+            {
+              "window_id": "w01",
+              "start_ms": 0,
+              "end_ms": 12000,
+              "anchor_ms": 0,
+              "seek_ms": 0,
+              "source": "ocr",
+              "unit_id": "o1",
+              "frame_id": "f1",
+              "asr_text": "大模型效果好,但推理慢,占显存。",
+              "ocr_text": "为什么要压缩模型？\n·大模型：效果好，但推理慢、占显存\n目标：更小的模型，接近原来的效果\n三条常见路线：蒸馏、剪枝、量化\n自制课件·合成语音·非真实课堂",
+              "scores": {
+                "asr": 0.24503439664840698,
+                "ocr": 0.3339565098285675,
+                "final": 0.3161720871925354
+              }
+            },
+            {
+              "window_id": "w06",
+              "start_ms": 30000,
+              "end_ms": 39960,
+              "anchor_ms": 32430,
+              "seek_ms": 31430,
+              "source": "asr",
+              "unit_id": "a7",
+              "frame_id": "f3",
+              "asr_text": "配合量化,把32位浮点变成8位整数,模型就更小更快。",
+              "ocr_text": "剪枝与量化：让模型更轻\n模型剪枝Pruning：去掉不重要的连接或通道\n·剪枝后通常要微调，恢复精度\n量化：FP32→INT8，减少内存与延迟\n蒸馏+剪枝+量化可以组合使用\n部署到手机、边缘设备与浏览器",
+              "scores": {
+                "asr": 0.29695212841033936,
+                "ocr": 0.26536720991134644,
+                "final": 0.29063514471054075
+              }
+            }
+          ]
+        }
+      },
+      {
+        "query": "剪枝与量化",
+        "mode": "fusion",
+        "status": 200,
+        "body": {
+          "rev": "r1",
+          "mode": "fusion",
+          "status": "ok",
+          "elapsed_ms": 66,
+          "hits": [
+            {
+              "window_id": "w05",
+              "start_ms": 24000,
+              "end_ms": 36000,
+              "anchor_ms": 28000,
+              "seek_ms": 27000,
+              "source": "ocr",
+              "unit_id": "o3",
+              "frame_id": "f3",
+              "asr_text": "配合量化,把32位浮点变成8位整数,模型就更小更快。",
+              "ocr_text": "剪枝与量化：让模型更轻\n模型剪枝Pruning：去掉不重要的连接或通道\n·剪枝后通常要微调，恢复精度\n量化：FP32→INT8，减少内存与延迟\n蒸馏+剪枝+量化可以组合使用\n部署到手机、边缘设备与浏览器",
+              "scores": {
+                "asr": 0.4052056670188904,
+                "ocr": 0.6459416151046753,
+                "final": 0.5977944254875183
+              }
+            },
+            {
+              "window_id": "w01",
+              "start_ms": 0,
+              "end_ms": 12000,
+              "anchor_ms": 0,
+              "seek_ms": 0,
+              "source": "ocr",
+              "unit_id": "o1",
+              "frame_id": "f1",
+              "asr_text": "大模型效果好,但推理慢,占显存。",
+              "ocr_text": "为什么要压缩模型？\n·大模型：效果好，但推理慢、占显存\n目标：更小的模型，接近原来的效果\n三条常见路线：蒸馏、剪枝、量化\n自制课件·合成语音·非真实课堂",
+              "scores": {
+                "asr": 0.37845295667648315,
+                "ocr": 0.4550859332084656,
+                "final": 0.43975933790206906
+              }
+            },
+            {
+              "window_id": "w03",
+              "start_ms": 12000,
+              "end_ms": 24000,
+              "anchor_ms": 15420,
+              "seek_ms": 14420,
+              "source": "asr",
+              "unit_id": "a4",
+              "frame_id": "f2",
+              "asr_text": "大模型输出的概率分布,叫软标签,包含类别之间的相似关系。",
+              "ocr_text": "知识蒸馏：小模型模仿大模型\n软标签SoftLabel：教师输出的概率分布\n硬标签只给正确答案；软标签含类别间相似关系\n温度T=4：让概率分布更平滑\n损失=蒸馏损失+学生真实标签损失",
+              "scores": {
+                "asr": 0.33214470744132996,
+                "ocr": 0.32042765617370605,
+                "final": 0.32980129718780515
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "modes": {
+      "keyword": {
+        "status": 200,
+        "result": "weak",
+        "n_hits": 3,
+        "elapsed_ms": 16
+      },
+      "asr": {
+        "status": 200,
+        "result": "weak",
+        "n_hits": 3,
+        "elapsed_ms": 31
+      },
+      "ocr": {
+        "status": 200,
+        "result": "ok",
+        "n_hits": 3,
+        "elapsed_ms": 32
+      }
+    },
+    "library_after": [
+      {
+        "id": "16cbb6ed-55ed-4219-9a31-4219308c9fc9",
+        "name": "new_demo.mp4",
+        "state": "ready",
+        "active_rev": "r1"
+      },
+      {
+        "id": "dffd4c4a-b3c3-4be3-8a85-f13782bbb15a",
+        "name": "从词袋到 Transformer：文本表示与注意力机制",
+        "state": "ready",
+        "active_rev": "r1"
+      },
+      {
+        "id": "bec96f47-2fae-4b9e-a4da-4746e7d38b1d",
+        "name": "模型评估、过拟合与正则化",
+        "state": "ready",
+        "active_rev": "r1"
+      },
+      {
+        "id": "6dc0c0bf-96e6-4f14-b5fb-a1f68dd77866",
+        "name": "模型评估与早停（90 秒教学样片）",
+        "state": "ready",
+        "active_rev": "r2"
+      }
+    ],
+    "experiments_after": {
+      "state": "ready",
+      "run_id": "test_frozen_v1",
+      "metrics": 24,
+      "trials": 120
+    }
+  },
+  "server_log": "D:\\深度学习实践期末\\TimeSeek\\reports\\e2e\\server_20261222_235223.log"
+}

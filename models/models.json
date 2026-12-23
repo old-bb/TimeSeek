@@ -1,0 +1,40 @@
+{
+  "models": {
+    "asr": {
+      "repo": "Systran/faster-whisper-small",
+      "revision": "536b0662742c02347bc0e980a01041f333bce120",
+      "local_dir": "faster-whisper-small",
+      "endpoint": "https://hf-mirror.com",
+      "downloaded_at": "2026-12-22T15:13:06+00:00",
+      "files": [
+        "config.json",
+        "model.bin",
+        "README.md",
+        "tokenizer.json",
+        "vocabulary.txt"
+      ],
+      "total_bytes": 486214370
+    },
+    "embed": {
+      "repo": "BAAI/bge-small-zh-v1.5",
+      "revision": "7999e1d3359715c523056ef9478215996d62a620",
+      "local_dir": "bge-small-zh-v1.5",
+      "endpoint": "https://hf-mirror.com",
+      "downloaded_at": "2026-12-22T15:13:49+00:00",
+      "files": [
+        "1_Pooling/config.json",
+        "config.json",
+        "config_sentence_transformers.json",
+        "model.safetensors",
+        "modules.json",
+        "README.md",
+        "sentence_bert_config.json",
+        "special_tokens_map.json",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.txt"
+      ],
+      "total_bytes": 96405966
+    }
+  }
+}

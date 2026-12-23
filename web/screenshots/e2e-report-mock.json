@@ -1,0 +1,152 @@
+{
+  "suite": "mock",
+  "base": "http://127.0.0.1:8010",
+  "tag": "mock",
+  "generated_at": "2026-12-22T15:50:03.587Z",
+  "passed": 28,
+  "failed": 0,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "checks": [
+    {
+      "name": "mock：单通道视频 asr 检索返回 409 CHANNEL_UNAVAILABLE",
+      "ok": true,
+      "detail": "{\"code\":\"CHANNEL_UNAVAILABLE\",\"message\":\"当前视频没有可用的语音通道（asr），无法使用仅语音模式。\",\"retryable\":false}"
+    },
+    {
+      "name": "仅含 ocr 通道时「仅语音 asr」按钮被禁用",
+      "ok": true,
+      "detail": "[\"仅语音asr\"]"
+    },
+    {
+      "name": "禁用模式给出文字提示（不只靠颜色）",
+      "ok": true,
+      "detail": "当前视频仅含画面通道：「仅语音 asr」已禁用，融合模式将只使用画面证据。"
+    },
+    {
+      "name": "单通道下 fusion 仍可用并返回证据",
+      "ok": true,
+      "detail": "cards=3 status=证据充分"
+    },
+    {
+      "name": "empty 状态显示「没有找到证据」与换说法/换模式引导",
+      "ok": true,
+      "detail": "status=无结果 actions=改用关键词重试 / 改用仅语音重试 / 改用仅画面重试"
+    },
+    {
+      "name": "快速重复检索：后发请求的结果不被过期慢响应覆盖",
+      "ok": true,
+      "detail": "最终 query=““Early Stopping”” cards=2"
+    },
+    {
+      "name": "实验页核心对照表 4 行（keyword/asr/ocr/fusion）",
+      "ok": true,
+      "detail": "rows=4"
+    },
+    {
+      "name": "核心对照表数值来自接口（keyword Hit@1/Hit@3）",
+      "ok": true,
+      "detail": "接口 29.2% / 54.2%"
+    },
+    {
+      "name": "阈值 4 个模式均展示（含 run_id）",
+      "ok": true,
+      "detail": "关键词 keyword0.160 | 仅语音 asr0.550 | 仅画面 ocr0.620 | 语音+画面 fusion0.620"
+    },
+    {
+      "name": "分题型矩阵 4 行 × 5 题型（含无答案误报率列）",
+      "ok": true,
+      "detail": "heads=6"
+    },
+    {
+      "name": "逐题明细默认全部 120 行",
+      "ok": true,
+      "detail": "rows=120 trials=120"
+    },
+    {
+      "name": "分题型矩阵可切换 Hit@3 且数值更新",
+      "ok": true,
+      "detail": "fusion/exact Hit@3=83.3%"
+    },
+    {
+      "name": "按「仅语音 asr」筛选后仅 30 行",
+      "ok": true,
+      "detail": "rows=30"
+    },
+    {
+      "name": "「只看失败样例」行数 = 接口 hit1=false 题数，且每行红色标记 + ✗ 未命中",
+      "ok": true,
+      "detail": "rows=71 接口失败=71 (显示 71 / 120 题)"
+    },
+    {
+      "name": "失败样例计数与筛选结果一致",
+      "ok": true,
+      "detail": "chip=71"
+    },
+    {
+      "name": "逐题行可展开：显示 interval / hits / error_ms / latency_ms",
+      "ok": true,
+      "detail": "hits=1 intervals=1"
+    },
+    {
+      "name": "展开的标注区间按时间格式展示",
+      "ok": true,
+      "detail": "intervals=1"
+    },
+    {
+      "name": "清除筛选恢复 120 行",
+      "ok": true,
+      "detail": "rows=120"
+    },
+    {
+      "name": "「查看视频」链接带 q= 与 mode=，指向 /watch/:id",
+      "ok": true,
+      "detail": "/watch/demo-90s?q=%E7%95%99%E5%87%BA%E6%9D%A5%E7%9A%84%E6%A0%B7%E6%9C%AC%E5%8F%82%E4%B8%8E%E8%AE%AD%"
+    },
+    {
+      "name": "实验页无页面 JS 异常 / console.error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "失败卡片展示 error_code / error_message / warnings 与重试按钮",
+      "ok": true,
+      "detail": "ASR_FAILED | 语音转写失败：ASR 进程异常退出（exit code 1）。请检查… | warnings=1 | btn=重试解析"
+    },
+    {
+      "name": "重试后 UI 先出现排队/解析中状态（1s 轮询）",
+      "ok": true,
+      "detail": "1ms:is-failed → 264ms:is-queued → 1635ms:is-processing → 2722ms:is-processing → 3528ms:is-processing → 4604ms:is-processing → 5704ms:is-processing → 6520ms:is-ready"
+    },
+    {
+      "name": "重试任务轮询到 ready 后卡片自动变为可打开",
+      "ok": true,
+      "detail": "is-failed → is-queued → is-processing → is-processing → is-processing → is-processing → is-processing → is-ready"
+    },
+    {
+      "name": "重试就绪后卡片显示可用通道与「打开工作台」",
+      "ok": true,
+      "detail": "可用通道 语音asr 画面ocr"
+    },
+    {
+      "name": "重试后视频 active_rev / channels 已更新",
+      "ok": true,
+      "detail": "state=ready rev=r1"
+    },
+    {
+      "name": "选择 MP4 后触发上传，新卡片进入列表并轮询到就绪",
+      "ok": true,
+      "detail": "progressSeen=true ready=true channels=可用通道 语音asr 画面ocr"
+    },
+    {
+      "name": "上传命中 cache_hit 时提示「已有可复用索引」",
+      "ok": true,
+      "detail": "已有可复用索引cache_hit"
+    },
+    {
+      "name": "mock 视频库流程无页面 JS 异常 / console.error",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

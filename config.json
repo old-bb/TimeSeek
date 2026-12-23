@@ -1,0 +1,51 @@
+{
+  "host": "127.0.0.1",
+  "port": 8000,
+  "offline": true,
+  "enable_qa": false,
+  "max_upload_bytes": 1073741824,
+  "max_duration_ms": 3600000,
+  "workers": 1,
+  "asr": {
+    "repo": "Systran/faster-whisper-small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "language": "zh",
+    "beam_size": 3,
+    "vad_filter": true
+  },
+  "ocr": {
+    "engine": "rapidocr-onnxruntime",
+    "sample_ms": 2000,
+    "force_ms": 10000,
+    "mean_abs_diff": 0.04,
+    "min_confidence": 0.55,
+    "max_long_edge_px": 1600
+  },
+  "embedding": {
+    "repo": "BAAI/bge-small-zh-v1.5",
+    "device": "cpu",
+    "query_prefix": "为这个句子生成表示以用于检索相关文章：",
+    "max_chunk_tokens": 384,
+    "overlap_tokens": 32,
+    "normalize_embeddings": true
+  },
+  "rank": {
+    "window_ms": 12000,
+    "step_ms": 6000,
+    "dedup_ms": 8000,
+    "preroll_ms": 1000,
+    "strong_weight": 0.8,
+    "top_k": 3,
+    "thresholds": {
+      "keyword": null,
+      "asr": null,
+      "ocr": null,
+      "fusion": null
+    }
+  },
+  "models_dir": "models",
+  "data_dir": "data",
+  "reports_dir": "reports",
+  "web_dist": "web/dist"
+}
