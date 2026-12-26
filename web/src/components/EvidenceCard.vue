@@ -94,16 +94,12 @@ function select(): void {
         <span class="badge" :class="hit.source === 'asr' ? 'badge-speech' : 'badge-evidence'">
           <Icon :name="sourceMeta.icon" :size="13" />
           {{ sourceMeta.label }}证据
-          <span class="badge-code mono">{{ hit.source }}</span>
         </span>
-        <span v-if="selected" class="selected-flag">
-          <Icon name="target" :size="13" />
-          已选中
-        </span>
+        <span v-if="selected" class="selected-flag">已选中</span>
       </div>
       <span class="ev-anchor num">
-        <Icon name="target" :size="13" />
-        锚点 {{ fmtTimePrecise(hit.anchor_ms) }}
+        <Icon name="target" :size="12" />
+        {{ fmtTimePrecise(hit.anchor_ms) }}
       </span>
     </header>
 
@@ -114,18 +110,13 @@ function select(): void {
     </div>
 
     <div class="ev-meta-row">
-      <span class="ev-window num">
-        <Icon name="film" :size="13" />
-        窗口 {{ fmtTime(hit.start_ms) }} – {{ fmtTime(hit.end_ms) }}
-      </span>
-      <span class="ev-source-note">主证据来自{{ sourceMeta.full }}</span>
+      <span class="ev-window num">{{ fmtTime(hit.start_ms) }} – {{ fmtTime(hit.end_ms) }}</span>
     </div>
 
     <div v-if="contextText" class="ev-context" :class="`context-${contextMeta.code}`">
       <span class="ctx-label">
-        <Icon :name="contextMeta.icon" :size="13" />
+        <Icon :name="contextMeta.icon" :size="12" />
         {{ contextMeta.label }}
-        <span class="ctx-code mono">{{ contextMeta.code }}</span>
       </span>
       <p class="ctx-text">{{ contextText }}</p>
     </div>
@@ -138,8 +129,8 @@ function select(): void {
         :aria-label="`跳到证据 ${index + 1}，从 ${fmtTimePrecise(hit.seek_ms)} 开始播放`"
         @click.stop="select"
       >
-        <Icon name="play" :size="13" />
-        跳到证据
+        <Icon name="play" :size="12" />
+        回到原片
       </button>
       <button
         type="button"
@@ -148,15 +139,14 @@ function select(): void {
         :aria-controls="`ev-detail-${index}`"
         @click.stop="expanded = !expanded"
       >
-        {{ expanded ? '收起详情' : '查看详情与关键帧' }}
+        {{ expanded ? '收起' : '详情与关键帧' }}
         <Icon
           name="chevron-down"
-          :size="14"
+          :size="13"
           class="toggle-caret"
           :class="{ open: expanded }"
         />
       </button>
-      <span class="ev-seek-hint num">预播点 {{ fmtTimePrecise(hit.seek_ms) }}</span>
     </div>
 
     <div v-if="expanded" :id="`ev-detail-${index}`" class="ev-detail" @click.stop>
@@ -184,45 +174,27 @@ function select(): void {
             </div>
           </div>
           <p class="ev-frame-caption">
-            <template v-if="hit.frame_id">
-              关键帧 <span class="mono">{{ hit.frame_id }}</span> · 画面文字：{{
-                hit.ocr_text || '无'
-              }}
-            </template>
-            <template v-else>
-              主证据来自语音，没有关联关键帧；可回看同窗画面文字。
-            </template>
+            <template v-if="hit.frame_id">关键帧 · 画面文字：{{ hit.ocr_text || '无' }}</template>
+            <template v-else>该证据来自语音，无关联关键帧</template>
           </p>
         </div>
 
         <dl class="ev-facts">
           <div class="fact">
-            <dt>窗口区间</dt>
-            <dd>
-              <span class="num">{{ fmtTime(hit.start_ms) }} – {{ fmtTime(hit.end_ms) }}</span>
-              <span class="fact-raw mono">{{ hit.start_ms }}–{{ hit.end_ms }} ms</span>
-            </dd>
+            <dt>窗口</dt>
+            <dd><span class="num">{{ fmtTime(hit.start_ms) }} – {{ fmtTime(hit.end_ms) }}</span></dd>
           </div>
           <div class="fact">
-            <dt>证据锚点</dt>
-            <dd>
-              <span class="num">{{ fmtTimePrecise(hit.anchor_ms) }}</span>
-              <span class="fact-raw mono">{{ hit.anchor_ms }} ms</span>
-            </dd>
+            <dt>锚点</dt>
+            <dd><span class="num">{{ fmtTimePrecise(hit.anchor_ms) }}</span></dd>
           </div>
           <div class="fact">
-            <dt>预播起点 seek_ms</dt>
-            <dd>
-              <span class="num">{{ fmtTimePrecise(hit.seek_ms) }}</span>
-              <span class="fact-raw mono">{{ hit.seek_ms }} ms</span>
-            </dd>
+            <dt>跳转起点</dt>
+            <dd><span class="num">{{ fmtTimePrecise(hit.seek_ms) }}</span></dd>
           </div>
           <div class="fact">
-            <dt>主证据来源</dt>
-            <dd>
-              <span>{{ sourceMeta.full }}</span>
-              <span class="fact-raw mono">{{ hit.source }}</span>
-            </dd>
+            <dt>来源</dt>
+            <dd><span>{{ sourceMeta.full }}</span></dd>
           </div>
         </dl>
       </div>
@@ -232,7 +204,6 @@ function select(): void {
           <span class="score-label">
             <span class="score-dot" :class="`dot-${score.tone}`" aria-hidden="true"></span>
             {{ score.label }}
-            <span class="score-code mono">{{ score.code }}</span>
           </span>
           <span class="score-track" aria-hidden="true">
             <span
@@ -244,19 +215,8 @@ function select(): void {
           <span class="score-value num">{{ fmtScore(score.value) }}</span>
         </div>
         <p class="score-note">
-          <Icon name="info" :size="13" />
-          <span>
-            相似度保留三位小数，仅用于排序，不是正确答案的概率。{{
-              isWeak ? '当前为弱证据，请以原片内容为准，切勿当作确定答案。' : '仍请以原片内容为准核对。'
-            }}
-          </span>
+          <span>相似度保留三位小数，仅用于排序，不是正确概率。请以原片为准。</span>
         </p>
-      </div>
-
-      <div class="ev-ids mono">
-        <span>window_id {{ hit.window_id }}</span>
-        <span>unit_id {{ hit.unit_id }}</span>
-        <span>frame_id {{ hit.frame_id ?? '—' }}</span>
       </div>
     </div>
   </article>
@@ -739,5 +699,295 @@ function select(): void {
   .score-row {
     grid-template-columns: 104px minmax(0, 1fr) 44px;
   }
+}
+/* ===== 2026-12 视觉升级：证据卡 ===== */
+
+.evidence-card {
+  padding: 17px 18px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.evidence-card.source-asr {
+  --src: var(--speech);
+}
+
+.evidence-card.source-ocr {
+  --src: var(--evidence);
+}
+
+.evidence-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 30px -28px rgba(31, 28, 23, 0.5);
+  transform: none;
+}
+
+.evidence-card.is-selected,
+.evidence-card.is-selected:hover {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink), 0 18px 34px -28px rgba(31, 28, 23, 0.55);
+  background: #fdfbf6;
+}
+
+.evidence-card.is-weak:not(.is-selected) {
+  border-color: var(--evidence-border);
+}
+
+.ev-head {
+  gap: 6px 10px;
+}
+
+.ev-head-left {
+  gap: 8px;
+}
+
+.ev-rank {
+  width: 29px;
+  height: 29px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-serif-num);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.is-selected .ev-rank {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.ev-head .badge {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ev-head .badge-speech {
+  color: var(--speech);
+  border-color: var(--speech-border);
+}
+
+.ev-head .badge-evidence {
+  color: var(--evidence-strong);
+  border-color: var(--evidence-border);
+}
+
+.selected-flag {
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ev-anchor {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ev-anchor > .app-icon {
+  color: var(--muted-2);
+}
+
+.ev-text {
+  margin: 13px 0 8px;
+  padding: 1px 0 1px 13px;
+  border-left: 2px solid var(--src);
+}
+
+.ev-primary {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.75;
+}
+
+.ev-meta-row {
+  gap: 6px;
+  margin-top: 0;
+}
+
+.ev-window {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.ev-source-note {
+  display: none;
+}
+
+.ev-context {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.ev-context.context-asr,
+.ev-context.context-ocr {
+  background: var(--surface-2);
+}
+
+.ctx-label {
+  margin-bottom: 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.context-asr .ctx-label,
+.context-ocr .ctx-label {
+  color: var(--muted);
+}
+
+.ctx-code {
+  display: none;
+}
+
+.ctx-text {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.72;
+}
+
+.ev-actions {
+  gap: 15px;
+  margin-top: 13px;
+}
+
+.ev-jump.btn-sm {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+
+.ev-jump.btn-primary,
+.ev-jump.btn-primary:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fbf7ee;
+  box-shadow: none;
+}
+
+.ev-jump.btn-primary:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.ev-jump.btn-secondary {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: none;
+}
+
+.ev-detail-toggle {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ev-detail-toggle:hover {
+  color: var(--ink);
+}
+
+.ev-seek-hint {
+  display: none;
+}
+
+.ev-detail {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ev-frame-box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.ev-frame-caption {
+  margin-top: 6px;
+  color: var(--muted-2);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.ev-facts {
+  gap: 7px 14px;
+}
+
+.fact dt {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.fact dd {
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+.fact-raw {
+  display: none;
+}
+
+.ev-scores {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.score-label {
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.score-value {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.score-track {
+  background: var(--surface-3);
+}
+
+.fill-speech {
+  background: var(--speech);
+}
+
+.fill-evidence {
+  background: var(--evidence);
+}
+
+.fill-primary {
+  background: var(--ink);
+}
+
+.score-note {
+  margin-top: 8px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.ev-ids {
+  display: none;
 }
 </style>

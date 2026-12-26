@@ -103,39 +103,45 @@ function nudgeFirstFrame(): void {
   width: 100%;
   overflow: hidden;
   isolation: isolate;
-  background: #e9ebf5;
-  color: var(--c-ink, #312e81);
+  background: #231f19;
+  color: var(--c-ink, #f1e7d2);
 }
 
 .tone-0 {
-  --c1: #e0e7ff;
-  --c2: #a5b4fc;
-  --c-ink: #312e81;
+  --c1: #2e423b;
+  --c2: #101b18;
+  --c-ink: #f1e7d2;
+  --c-accent: #d9a25a;
 }
 .tone-1 {
-  --c1: #fef3c7;
-  --c2: #fcd34d;
-  --c-ink: #92400e;
+  --c1: #74301f;
+  --c2: #35140c;
+  --c-ink: #f7ead6;
+  --c-accent: #efb66c;
 }
 .tone-2 {
-  --c1: #d1fae5;
-  --c2: #6ee7b7;
-  --c-ink: #065f46;
+  --c1: #6b4a1d;
+  --c2: #30210b;
+  --c-ink: #f7ead4;
+  --c-accent: #f0c37c;
 }
 .tone-3 {
-  --c1: #ede9fe;
-  --c2: #c4b5fd;
-  --c-ink: #5b21b6;
+  --c1: #2b3a50;
+  --c2: #101925;
+  --c-ink: #f2e9d8;
+  --c-accent: #e0a45b;
 }
 .tone-4 {
-  --c1: #e0f2fe;
-  --c2: #7dd3fc;
-  --c-ink: #075985;
+  --c1: #414c2b;
+  --c2: #1a2110;
+  --c-ink: #f1ebd8;
+  --c-accent: #d8b26a;
 }
 .tone-5 {
-  --c1: #ffe4e6;
-  --c2: #fda4af;
-  --c-ink: #9f1239;
+  --c1: #4d2c41;
+  --c2: #21111b;
+  --c-ink: #f7e9dd;
+  --c-accent: #e4b074;
 }
 
 .cover-fallback {
@@ -144,7 +150,7 @@ function nudgeFirstFrame(): void {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--c1) 0%, var(--c2) 100%);
+  background: radial-gradient(120% 140% at 100% 0%, var(--c1) 0%, var(--c2) 78%);
   color: var(--c-ink);
 }
 
@@ -152,47 +158,62 @@ function nudgeFirstFrame(): void {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.55) 0 2px, transparent 2.6px),
-    repeating-linear-gradient(120deg, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 17px);
-  background-size: 23px 23px, auto;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 250, 240, 0.055) 0 1px,
+    transparent 1px 48px
+  );
   opacity: 0.9;
+}
+
+.cover-fallback::after {
+  content: "";
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 48px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.18;
 }
 
 .cover-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1.5px solid currentColor;
-  opacity: 0.17;
+  border: 1px solid currentColor;
+  opacity: 0.16;
   pointer-events: none;
 }
 
 .cover-ring--a {
-  width: 62%;
+  width: 58%;
   aspect-ratio: 1;
-  right: -15%;
-  top: -26%;
+  right: -16%;
+  top: -30%;
 }
 
 .cover-ring--b {
-  width: 44%;
+  width: 40%;
   aspect-ratio: 1;
-  left: -12%;
-  bottom: -28%;
-  border-width: 10px;
-  opacity: 0.09;
+  left: -13%;
+  bottom: -30%;
+  border-width: 1px;
+  opacity: 0.1;
 }
 
 .cover-glyph {
   position: relative;
   z-index: 1;
-  font-size: clamp(58px, 7.4vw, 92px);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: clamp(62px, 7.4vw, 100px);
+  font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.04em;
-  opacity: 0.84;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.28);
-  transform: translateY(-2px);
+  letter-spacing: -0.03em;
+  opacity: 0.93;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  transform: translateY(-4px);
   user-select: none;
+  color: var(--c-ink);
 }
 
 .cover-video {
@@ -203,7 +224,7 @@ function nudgeFirstFrame(): void {
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  background: #0f1117;
+  background: #14110d;
   transition: opacity 0.3s ease;
 }
 
@@ -218,10 +239,10 @@ function nudgeFirstFrame(): void {
   pointer-events: none;
   background: linear-gradient(
     to bottom,
-    rgba(15, 23, 42, 0.2) 0%,
-    rgba(15, 23, 42, 0) 32%,
-    rgba(15, 23, 42, 0) 58%,
-    rgba(15, 23, 42, 0.42) 100%
+    rgba(20, 17, 13, 0.26) 0%,
+    rgba(20, 17, 13, 0) 32%,
+    rgba(20, 17, 13, 0) 58%,
+    rgba(20, 17, 13, 0.46) 100%
   );
 }
 </style>

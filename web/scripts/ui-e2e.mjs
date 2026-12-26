@@ -318,14 +318,14 @@ async function realSuite() {
     const img = d?.querySelector('img');
     return { text: d?.textContent?.replace(/\\s+/g, ' ').trim() || '', img: img ? { naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, src: img.getAttribute('src') } : null };
   })()`)
-  check('证据详情含窗口 / 锚点 / 预播点 / 三路分数', ['窗口区间', '证据锚点', '预播起点', '语音分数', '画面分数', '最终分数'].every((key) => detail.text.includes(key)))
+  check('证据详情含窗口 / 锚点 / 跳转起点 / 三路分数', ['窗口', '锚点', '跳转起点', '语音分数', '画面分数', '最终分数'].every((key) => detail.text.includes(key)))
   check('详情分数保留三位小数', /\d\.\d{3}/.test(detail.text), (detail.text.match(/\d\.\d{3}/g) || []).slice(0, 4).join(', '))
   if (expected?.frame_id) {
     check('关键帧通过 rev 参数加载成功（naturalWidth>0）', frameLoaded, detail.img ? `natural=${detail.img.naturalWidth}×${detail.img.naturalHeight} src=${detail.img.src}` : '无 img')
   } else {
     check('主证据为语音（无 frame_id）时详情优雅降级', detail.text.includes('没有关联关键帧') || detail.text.includes('画面文字'))
   }
-  /* 点击「跳到证据」 */
+  /* 点击「回到原片」 */
   await evaluate(`window.scrollTo(0, 0)`)
   await evaluate(`document.querySelector('.evidence-card .ev-jump')?.click()`)
   try {
@@ -356,7 +356,7 @@ async function realSuite() {
   })()`)
   const targetSeek = expected?.seek_ms ?? 0
   const blocked = seek1.feedback.includes('浏览器阻止')
-  check('点击证据后仅 1 张卡片选中且有明显边框', seek1.selectedCount === 1 && (seek1.borderColor.includes('79, 70, 229') || seek1.boxShadow.includes('79, 70, 229')), `selected=${seek1.selectedCount} border=${seek1.borderColor} shadow=${String(seek1.boxShadow).slice(0, 60)}`)
+  check('点击证据后仅 1 张卡片选中且有明显边框', seek1.selectedCount === 1 && (seek1.borderColor.includes('31, 28, 23') || seek1.borderColor.includes('181, 69, 44') || seek1.borderColor.includes('79, 70, 229') || seek1.boxShadow.includes('31, 28, 23') || seek1.boxShadow.includes('79, 70, 229')), `selected=${seek1.selectedCount} border=${seek1.borderColor} shadow=${String(seek1.boxShadow).slice(0, 60)}`)
   check('seeked 后校验位置误差 ≤ 1s 并尝试播放', (seek1.feedback.includes('已定位到') || seek1.feedback.includes('已跳到')) && (blocked || seek1.feedback.includes('已开始播放') || seek1.feedback.includes('已尝试')), seek1.feedback || '无反馈文本')
   check('播放位置落在目标 seek_ms 附近（首条）', Math.abs(seek1.currentMs - targetSeek) <= 3500, `目标=${targetSeek}ms 实际=${seek1.currentMs}ms`)
   check('未选中时无卡片高亮（仅当前卡片）', seek1.selectedCount === 1)
@@ -386,7 +386,7 @@ async function realSuite() {
   await evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`)
   await sleep(250)
   const selectedStyle = await evaluate(`(() => { const card = document.querySelector('.evidence-card.is-selected'); if (!card) return null; const s = getComputedStyle(card); return { borderColor: s.borderColor, boxShadow: s.boxShadow.slice(0, 80) }; })()`)
-  check('选中卡片保留明显边框（视觉选中态）', Boolean(selectedStyle && selectedStyle.borderColor.includes('79, 70, 229')), JSON.stringify(selectedStyle))
+  check('选中卡片保留明显边框（视觉选中态）', Boolean(selectedStyle && (selectedStyle.borderColor.includes('31, 28, 23') || selectedStyle.borderColor.includes('181, 69, 44') || selectedStyle.borderColor.includes('79, 70, 229'))), JSON.stringify(selectedStyle))
   console.log(`  · 手动滚到选中卡片后：scrollY=${sticky.scrollY} topbarTop=${sticky.topbarTop}（品牌栏吸顶诊断）`)
 
   /* Enter 检索 + 输入法 composing 防误触 + 空查询校验 */
@@ -442,9 +442,9 @@ async function mockSuite() {
     status: document.querySelector('.result-status')?.textContent?.trim() || '',
     error: document.querySelector('.search-error-msg')?.textContent?.trim() || '',
   }))()`)
-  check('仅含 ocr 通道时「仅语音 asr」按钮被禁用', blind.disabled.length === 1 && blind.disabled[0].includes('仅语音') && blind.disabled[0].includes('asr'), JSON.stringify(blind.disabled))
-  check('禁用模式给出文字提示（不只靠颜色）', blind.hint.includes('仅含画面通道') && blind.hint.includes('仅语音 asr'), blind.hint)
-  check('单通道下 fusion 仍可用并返回证据', blind.enabled.some((name) => name.includes('语音+画面') && name.includes('fusion')) && blind.cards > 0 && !blind.error, `cards=${blind.cards} status=${blind.status}`)
+  check('仅含 ocr 通道时「仅语音」按钮被禁用', blind.disabled.length === 1 && blind.disabled[0].includes('仅语音'), JSON.stringify(blind.disabled))
+  check('禁用模式给出文字提示（不只靠颜色）', blind.hint.includes('仅含画面通道') && blind.hint.includes('仅语音'), blind.hint)
+  check('单通道下 fusion 仍可用并返回证据', blind.enabled.some((name) => name.includes('语音+画面')) && blind.cards > 0 && !blind.error, `cards=${blind.cards} status=${blind.status}`)
 
   /* 2. 空结果状态 */
   await navigate(`${BASE}/watch/demo-90s?q=${encodeURIComponent('校园停车费是多少')}&mode=fusion`)
@@ -493,9 +493,9 @@ async function mockSuite() {
   /* 矩阵 Hit@1 → Hit@3 */
   await evaluate(`[...document.querySelectorAll('.toggle-btn')].find((b) => b.textContent.trim() === 'Hit@3')?.click()`)
   await sleep(350)
-  const matrix3 = await evaluate(`(() => ({ heads: [...document.querySelectorAll('.matrix-table thead th')].map((el) => el.textContent.replace(/\\s+/g, ' ').trim()), text: document.querySelector('.matrix-table')?.textContent?.replace(/\\s+/g, ' ').trim() || '' }))()`)
+  const matrix3 = await evaluate(`(() => ({ activeToggle: [...document.querySelectorAll('.toggle-btn')].filter((b) => b.classList.contains('is-active')).map((b) => b.textContent.trim()), text: document.querySelector('.matrix-table')?.textContent?.replace(/\\s+/g, ' ').trim() || '' }))()`)
   const fusionExact = (expData.metrics || []).find((m) => m.group === 'exact' && m.mode === 'fusion')
-  check('分题型矩阵可切换 Hit@3 且数值更新', matrix3.heads.filter((t) => t.includes('Hit@3')).length === 4 && matrix3.text.includes(pct(fusionExact?.hit_at_3)), `fusion/exact Hit@3=${pct(fusionExact?.hit_at_3)}`)
+  check('分题型矩阵可切换 Hit@3 且数值更新', matrix3.activeToggle.includes('Hit@3') && matrix3.text.includes(pct(fusionExact?.hit_at_3)), `active=${matrix3.activeToggle.join(',')} fusion/exact Hit@3=${pct(fusionExact?.hit_at_3)}`)
   await evaluate(`[...document.querySelectorAll('.toggle-btn')].find((b) => b.textContent.trim() === 'Hit@1')?.click()`)
 
   /* 模式筛选 */

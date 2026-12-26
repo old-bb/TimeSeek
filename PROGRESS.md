@@ -66,3 +66,10 @@
 - 交付材料目录终态：`README_提交前必读.md`、项目文档（22 页）、项目展示 PPT（15 页/15 页备注）、系统运行说明、小组任务分工表、个人贡献说明模板、完整源代码 ZIP。
 - 已确认 docx/pptx 可被 python-docx/python-pptx 读取并可被 LibreOffice 渲染；PPT 第 10 页图表注释重叠已修正并复核；仅余 `XX组` / `【待填】` 为用户必须补的真实信息（已在 README_提交前必读 §2 列出定位方式）。
 - 服务保持停止（8000/8010 空闲），无后台任务。**至此目标内可自动完成的交付全部完成；真实组号/成员/分工与最终提交需用户本人完成。**
+
+### 2026-12-27 补充：真实课程素材冒烟测试 & 前端视觉升级
+- **GitHub 发布**：`old-bb/TimeSeek`（private）通过 Git Data API 推送 157 文件；4 段样片放 Release `v1.0-samples`；本机直连 `github.com` git push 被重置，改用 API 上传 + fetch 同步；本地 main 与远端一致。
+- **真实素材冒烟测试（非受控）**：下载 B 站李宏毅 CNN 第 9 讲（公开课，`no_reprint=1`，仅本地验证）→ 裁 00:07:30–00:17:30 → 600s/960×720/H.264/AAC 12.18MB → 上传成功（库中第 5 条 `李宏毅_CNN_10分钟节选.mp4`）。解析 611.1s（ASR 319.1s、OCR 290.6s/25 页/跳过 265 近同帧、index 1.0s）；257 ASR、25 OCR、99 窗、282 行。19 条手挑问题 × 4 模式粗测：fusion top-1 相关 15/16、ok 15/16、3 条无答案全 weak；`Need to see the whole image?` fusion 被 ASR 带偏（21.5s 错，OCR 单路 146s 对）；`卷积核的典型大小是多少` top-1 对但 0.459 判 weak；ASR 术语错字/繁体、0/1 网格噪声 452 token。**未计入 test_frozen_v1**。证据在 `_analysis/bili_search_results.json`、`bili_asr_transcript.txt`、`_analysis/shots/v2/`。
+- **前端视觉升级（2026-12-27）**：暖纸/墨/朱砂编辑风（思源宋体 Heavy 标题 + Noto Sans SC 正文）；顶栏极简品牌标与下划线导航；视频库真实首帧封面卡片 + Hero 统计；工作台 48px 搜索框、下划线模式切换、墨色选中证据卡、「回到原片」「详情与关键帧」；实验页细线数据表、去编号/英文小标签、配置与校准 `<details>` 折叠、指标说明保留；全站隐藏 `.eyebrow` 等 AI 风小字；弱证据/元信息文案收敛。改 `web/src/style.css`、`AppHeader/HealthBadge/VideoCover/VideoCard/EvidenceCard`、三视图与 `web/README.md` §11；`typecheck`+`build` 通过。
+- **前端验证**：`scripts/ui-e2e.mjs` 真实套件 **25/25**（`web/screenshots/e2e-report-real.json`）、mock 套件 **28/28**（`e2e-report-mock.json`，重跑前需重启 mock 保证初始状态）；`ui-capture` 重截 `real-*` / `mock-*` 截图（删旧版 empty 截图与临时 redesign 文件）；390px 设备视口 CDP 实测 `scrollWidth=390`（无横向溢出）、`<960px` 纵排、首屏可见播放器/输入框/首条命中、点击 seek 误差 0ms、IME 防误触、过期响应丢弃等均通过。`ui-e2e.mjs` 断言同步新文案/墨色选中态（原断言依赖已删的英文代码与靛蓝色）。
+- 因 `real-watch.png` / `real-experiments.png` 换新，已用 `docs/build_report.py` & `docs/build_ppt.py` 重生成 docx/PPT（PPT 第 7、13 页新截图已渲染复核）；系统运行说明/项目文档中旧按钮名（跳到证据/检索证据等）同步改为新名；README、web/README 已加升级说明；源码 ZIP 将重建（见下条）。

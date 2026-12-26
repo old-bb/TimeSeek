@@ -2,7 +2,7 @@
   "suite": "real",
   "base": "http://127.0.0.1:8000",
   "tag": "real",
-  "generated_at": "2026-12-22T15:55:40.956Z",
+  "generated_at": "2026-12-26T19:40:42.859Z",
   "passed": 25,
   "failed": 0,
   "pageErrors": [],
@@ -26,37 +26,37 @@
     {
       "name": "1366×768 首屏可见播放器",
       "ok": true,
-      "detail": "{\"top\":144,\"bottom\":610,\"left\":25,\"right\":854,\"width\":829,\"height\":466}"
+      "detail": "{\"top\":187,\"bottom\":623,\"left\":36,\"right\":811,\"width\":775,\"height\":436}"
     },
     {
       "name": "1366×768 首屏可见输入框",
       "ok": true,
-      "detail": "{\"top\":219,\"bottom\":259,\"left\":892,\"right\":1210,\"width\":318,\"height\":40}"
+      "detail": "{\"top\":260,\"bottom\":306,\"left\":864,\"right\":1211,\"width\":347,\"height\":46}"
     },
     {
       "name": "1366×768 首屏可见首条命中",
       "ok": true,
-      "detail": "card.top=509"
+      "detail": "card.top=506"
     },
     {
       "name": "宽屏两列约 64% / 36%",
       "ok": true,
-      "detail": "left=831px right=467px ratio=0.640"
+      "detail": "left=777px right=491px ratio=0.613"
     },
     {
       "name": "<960px 改为纵排（右侧检索区位于播放器下方）",
       "ok": true,
-      "detail": "{\"leftBottom\":955,\"rightTop\":969,\"rightLeft\":24,\"leftLeft\":24}"
+      "detail": "{\"leftBottom\":996,\"rightTop\":1024,\"rightLeft\":32,\"leftLeft\":32}"
     },
     {
-      "name": "证据详情含窗口 / 锚点 / 预播点 / 三路分数",
+      "name": "证据详情含窗口 / 锚点 / 跳转起点 / 三路分数",
       "ok": true,
       "detail": ""
     },
     {
       "name": "详情分数保留三位小数",
       "ok": true,
-      "detail": "8.048, 7.047, 0.521, 0.521"
+      "detail": "0.521, 0.521"
     },
     {
       "name": "关键帧通过 rev 参数加载成功（naturalWidth>0）",
@@ -66,7 +66,7 @@
     {
       "name": "点击证据后仅 1 张卡片选中且有明显边框",
       "ok": true,
-      "detail": "selected=1 border=rgb(79, 70, 229) shadow=rgb(79, 70, 229) 0px 0px 0px 2px, rgba(79, 70, 229, 0.16) 0p"
+      "detail": "selected=1 border=rgb(31, 28, 23) shadow=rgb(31, 28, 23) 0px 0px 0px 1px, rgba(31, 28, 23, 0.55) 0px "
     },
     {
       "name": "seeked 后校验位置误差 ≤ 1s 并尝试播放",
@@ -76,7 +76,7 @@
     {
       "name": "播放位置落在目标 seek_ms 附近（首条）",
       "ok": true,
-      "detail": "目标=47000ms 实际=47693ms"
+      "detail": "目标=47000ms 实际=47704ms"
     },
     {
       "name": "未选中时无卡片高亮（仅当前卡片）",
@@ -91,7 +91,7 @@
     {
       "name": "timeupdate 只读位置：播放继续前进、没有反复 set currentTime",
       "ok": true,
-      "detail": "第一次=47693ms → 第二次=48653ms"
+      "detail": "第一次=47704ms → 第二次=48657ms"
     },
     {
       "name": "播放时按 currentTime 高亮字幕/当前时间",
@@ -101,12 +101,12 @@
     {
       "name": "选中 OCR 证据只滚动「关键画面」列表内部，不把整页/播放器顶出视口",
       "ok": true,
-      "detail": "scrollY=0 panelScrollTop=0 video=144..610"
+      "detail": "scrollY=0 panelScrollTop=0 video=187..623"
     },
     {
       "name": "选中卡片保留明显边框（视觉选中态）",
       "ok": true,
-      "detail": "{\"borderColor\":\"rgb(79, 70, 229)\",\"boxShadow\":\"rgb(79, 70, 229) 0px 0px 0px 2px, rgba(79, 70, 229, 0.16) 0px 12px 28px 0px\"}"
+      "detail": "{\"borderColor\":\"rgb(31, 28, 23)\",\"boxShadow\":\"rgb(31, 28, 23) 0px 0px 0px 1px, rgba(31, 28, 23, 0.55) 0px 18px 34px -28px\"}"
     },
     {
       "name": "输入法 composing 时按 Enter 不误触发检索",

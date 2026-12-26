@@ -499,10 +499,9 @@ onBeforeUnmount(() => {
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">TimeSeek · 本地视频知识库</p>
-        <h1>把长视频，变成可以回看的证据</h1>
+        <h1>把长视频，<br />变成可以回看的证据</h1>
         <p class="hero-lead">
-          上传一段本地教学视频，用一句话提问：定位到第几分钟讲过、原话怎么说、哪一页写过——点击证据即可跳回原片核对。
+          上传一段本地教学视频，问一句你记得的话——<br />定位到第几分钟、原话与课件原文，点开证据回到原片。
         </p>
       </div>
       <div class="hero-side">
@@ -513,13 +512,23 @@ onBeforeUnmount(() => {
           @click="onPickClick"
         >
           <span v-if="uploading" class="spinner" aria-hidden="true"></span>
-          <Icon v-else name="upload" :size="18" />
+          <Icon v-else name="upload" :size="17" />
           {{ uploading ? '正在上传…' : '导入视频' }}
         </button>
-        <p class="hero-trust">
-          <Icon name="shield-check" :size="14" />
-          <span>本机解析，视频文件不离开本机</span>
-        </p>
+        <dl class="hero-stats">
+          <div>
+            <dt>视频</dt>
+            <dd class="num">{{ videos.length || '—' }}</dd>
+          </div>
+          <div>
+            <dt>评测题</dt>
+            <dd class="num">54</dd>
+          </div>
+          <div>
+            <dt>检索模式</dt>
+            <dd class="num">4</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
@@ -558,7 +567,7 @@ onBeforeUnmount(() => {
           >
             <span :style="{ width: `${uploadPercent}%` }"></span>
           </div>
-          <p class="upload-note">正在上传到本机服务… 上传完成后自动进入解析队列。</p>
+          <p class="upload-note">正在上传到本机…完成后自动解析。</p>
         </div>
         <button type="button" class="btn btn-ghost btn-sm upload-cancel" @click="cancelUpload">
           取消上传
@@ -609,10 +618,9 @@ onBeforeUnmount(() => {
         <span class="empty-art-float"><Icon name="search" :size="17" /></span>
         <span class="empty-art-spark"><Icon name="sparkles" :size="16" /></span>
       </div>
-      <p class="eyebrow">从一段视频开始</p>
       <h2>视频库还是空的</h2>
       <p class="empty-lead">
-        导入一段本地 MP4 教学视频。系统会在本机完成语音转写、关键帧 OCR 与向量索引，之后你就能用一句话定位到第几分钟讲过、原话怎么说、哪一页写过。
+        导入一段本地 MP4 教学视频。语音转写、关键帧 OCR 与向量索引都在本机完成，之后就能用一句话定位到原话与课件。
       </p>
       <button
         type="button"
@@ -622,7 +630,7 @@ onBeforeUnmount(() => {
       >
         <span class="dz-icon dz-icon--big"><Icon name="upload" :size="22" /></span>
         <span class="dz-main">{{ uploading ? '正在上传视频…' : '拖拽 MP4 到这里，或点击选择文件' }}</span>
-        <span class="dz-hint">仅支持 .mp4 · 一次导入一个文件 · 上传后自动解析</span>
+        <span class="dz-hint">仅支持 .mp4 · 一次导入一个文件</span>
       </button>
       <ol class="steps">
         <li>
@@ -682,9 +690,9 @@ onBeforeUnmount(() => {
         :disabled="uploading"
         @click="onPickClick"
       >
-        <span class="dz-icon"><Icon name="upload" :size="16" /></span>
+        <span class="dz-icon"><Icon name="upload" :size="15" /></span>
         <span class="dz-main">把 MP4 拖到这里，或点击选择文件</span>
-        <span class="dz-hint">仅支持 .mp4 · 上传后自动解析</span>
+        <span class="dz-hint">仅支持 .mp4</span>
       </button>
 
       <div class="video-grid">
@@ -707,7 +715,7 @@ onBeforeUnmount(() => {
           <div class="drag-card">
             <span class="drag-icon"><Icon name="upload" :size="30" /></span>
             <p class="drag-title">松开鼠标，导入视频</p>
-            <p class="drag-sub">仅支持 .mp4 · 一次导入一个文件</p>
+            <p class="drag-sub">仅支持 .mp4</p>
           </div>
         </div>
       </Transition>
@@ -1388,6 +1396,249 @@ onBeforeUnmount(() => {
   }
   .library-toolbar {
     margin-bottom: 8px;
+  }
+}
+/* ===== 2026-12 视觉升级：暖纸编辑风 ===== */
+
+.library-page {
+  max-width: 1360px;
+}
+
+.hero {
+  align-items: flex-end;
+  gap: 40px;
+  padding: 54px 2px 30px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-copy {
+  max-width: 820px;
+}
+
+.hero h1 {
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.5vw, 62px);
+  font-weight: 900;
+  line-height: 1.17;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.hero-lead {
+  max-width: 660px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.hero-side {
+  align-items: flex-end;
+  gap: 22px;
+  padding-bottom: 4px;
+}
+
+.hero-upload {
+  min-width: 148px;
+  height: 46px;
+  box-shadow: none;
+}
+
+.hero-trust {
+  display: none;
+}
+
+.hero-stats {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.hero-stats > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
+.hero-stats dt {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+
+.hero-stats dd {
+  margin: 0;
+  font-family: var(--font-serif-num);
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.notice-banner {
+  margin: 18px 0 0;
+}
+
+.upload-panel {
+  margin-top: 18px;
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.upload-icon {
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--primary-strong);
+  border: 1px solid var(--border);
+}
+
+.dropzone--compact {
+  width: 100%;
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0 2px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 12.5px;
+}
+
+.dropzone--compact:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: transparent;
+}
+
+.dropzone--compact .dz-icon {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.dropzone--compact .dz-main {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.dropzone--compact:hover:not(:disabled) .dz-main {
+  color: var(--primary-strong);
+}
+
+.dropzone--compact .dz-hint {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.library-toolbar {
+  margin-bottom: 18px;
+  padding: 0 2px;
+}
+
+.toolbar-title {
+  gap: 4px 10px;
+}
+
+.toolbar-title h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.count-pill {
+  display: inline;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-family: var(--font-serif-num);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.toolbar-sub {
+  color: var(--muted-2);
+  font-size: 11.5px;
+}
+
+.toolbar-refresh {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.video-grid {
+  gap: 34px 24px;
+  align-items: start;
+}
+
+.loading-grid {
+  gap: 34px 24px;
+}
+
+.drag-overlay {
+  background: rgba(31, 28, 23, 0.6);
+}
+
+.drag-card {
+  border-color: rgba(255, 250, 244, 0.6);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.drag-icon {
+  border-radius: 10px;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--primary-strong);
+}
+
+.drag-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+@media (max-width: 860px) {
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 26px;
+    padding: 36px 0 24px;
+  }
+  .hero-side {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero h1 {
+    font-size: 32px;
+  }
+  .hero-stats {
+    gap: 18px;
+  }
+  .hero-stats > div + div {
+    padding-left: 18px;
   }
 }
 </style>

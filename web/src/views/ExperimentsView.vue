@@ -583,22 +583,10 @@ onBeforeUnmount(() => {
     <!-- 页头 -->
     <header class="exp-head">
       <div class="exp-head-copy">
-        <p class="eyebrow">评测与校准</p>
         <h1>实验报告</h1>
         <p class="exp-lead">
-          先在开发集（dev）上校准各模式的证据阈值，再冻结阈值在测试集（test）上报告。本页只渲染接口返回的真实结果与真实分母，空分母显示为
-          —；样本量有限，比例仅作趋势参考。
+          在开发集上调好证据阈值，冻结后在测试集上只报告一次。下面的数字全部来自本次运行，可以逐题复算。
         </p>
-        <div class="exp-flow" aria-label="实验流程">
-          <span class="flow-step"><span class="flow-num">1</span>dev 开发集校准阈值</span>
-          <Icon name="arrow-right" :size="14" class="flow-arrow" />
-          <span class="flow-step"><span class="flow-num">2</span>冻结阈值</span>
-          <Icon name="arrow-right" :size="14" class="flow-arrow" />
-          <span class="flow-step flow-step--current"><span class="flow-num">3</span>test 测试集报告</span>
-          <span v-if="split" class="flow-split">
-            当前 split：<span class="mono">{{ split }}</span>
-          </span>
-        </div>
       </div>
       <div class="exp-head-actions">
         <button
@@ -609,7 +597,7 @@ onBeforeUnmount(() => {
           @click="load(true)"
         >
           <Icon name="refresh" :size="14" :class="{ 'is-spinning': refreshing }" />
-          {{ refreshing ? '刷新中…' : '刷新数据' }}
+          {{ refreshing ? '刷新中…' : '刷新' }}
         </button>
       </div>
     </header>
@@ -732,7 +720,7 @@ onBeforeUnmount(() => {
           <div class="run-title-wrap">
             <span class="run-status">
               <span class="run-status-dot" aria-hidden="true"></span>
-              {{ isReady ? '实验已就绪' : '实验状态未知' }}
+              {{ isReady ? '已就绪' : '状态未知' }}
             </span>
             <h2 id="run-title">
               运行
@@ -742,7 +730,7 @@ onBeforeUnmount(() => {
           <div class="run-meta">
             <span class="run-meta-item"><Icon name="clock" :size="13" />生成于 {{ fmtDateTime(createdAt) }}</span>
             <span v-if="split" class="run-meta-item">
-              <Icon name="flask" :size="13" />split <span class="mono">{{ split }}</span>
+              {{ split === 'test' ? '测试集' : split === 'dev' ? '开发集' : split }}
             </span>
             <button
               type="button"
@@ -759,10 +747,7 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="threshold-row">
-          <span class="threshold-title">
-            <Icon name="target" :size="14" />
-            证据阈值 <span class="mono">thresholds</span>
-          </span>
+          <span class="threshold-title">证据阈值</span>
           <div class="threshold-chips">
             <span
               v-for="item in thresholdEntries"
@@ -770,7 +755,7 @@ onBeforeUnmount(() => {
               class="threshold-chip"
               :class="{ 'is-null': item.value === null }"
             >
-              <span class="threshold-mode">{{ item.label }} <span class="mono">{{ item.mode }}</span></span>
+              <span class="threshold-mode">{{ item.label }}</span>
               <span v-if="item.value !== null" class="threshold-value num">{{ fmtScore(item.value) }}</span>
               <span v-else-if="item.known" class="threshold-value threshold-value--null">未校准</span>
               <span v-else class="threshold-value threshold-value--null">未提供</span>
@@ -800,10 +785,8 @@ onBeforeUnmount(() => {
       <section class="report-section" aria-labelledby="core-title">
         <div class="section-head">
           <div>
-            <p class="section-index">01 / 核心对照</p>
-            <h2 id="core-title">四种检索模式在全部题目上的表现</h2>
+            <h2 id="core-title">四种模式，整体表现</h2>
           </div>
-          <span class="section-tag"><span class="mono">group = all</span></span>
         </div>
         <div class="report-card card">
           <p class="report-caption">
@@ -828,8 +811,8 @@ onBeforeUnmount(() => {
                   <th scope="col">Hit@3</th>
                   <th scope="col">无答案误报率</th>
                   <th scope="col">正例拒答率</th>
-                  <th scope="col">首条定位误差中位数</th>
-                  <th scope="col">延迟中位数 / P95</th>
+                  <th scope="col">定位误差中位</th>
+                  <th scope="col">延迟 中位 / P95</th>
                   <th scope="col">样本（正例 / 无答案）</th>
                 </tr>
               </thead>
@@ -898,7 +881,7 @@ onBeforeUnmount(() => {
                     <td>
                       <div class="ms-cell">
                         <span class="ms-value num">{{ fmtMs(row.metric.median_ms) }}</span>
-                        <span class="cell-sub">P95 {{ fmtMs(row.metric.p95_ms) }}</span>
+                        <span class="ms-p95 num"> / {{ fmtMs(row.metric.p95_ms) }}</span>
                       </div>
                     </td>
                     <td>
@@ -931,8 +914,7 @@ onBeforeUnmount(() => {
       <section class="report-section" aria-labelledby="matrix-title">
         <div class="section-head">
           <div>
-            <p class="section-index">02 / 分题型表现</p>
-            <h2 id="matrix-title">按题型拆开看：哪些题靠语音，哪些题靠画面</h2>
+            <h2 id="matrix-title">分题型看：画面到底有没有用</h2>
           </div>
           <div class="matrix-toggle" role="group" aria-label="切换正例题型的命中指标">
             <button
@@ -974,9 +956,7 @@ onBeforeUnmount(() => {
                   <th scope="col">模式</th>
                   <th v-for="type in QUESTION_TYPE_ORDER" :key="type" scope="col">
                     <span class="th-main">{{ questionTypeLabel(type) }}</span>
-                    <span class="th-sub">
-                      {{ type === 'absent' ? '误报率 · 越低越好' : matrixMetricLabel }}
-                    </span>
+                    <span v-if="type === 'absent'" class="th-sub">误报率</span>
                   </th>
                 </tr>
               </thead>
@@ -1025,10 +1005,8 @@ onBeforeUnmount(() => {
       <section class="report-section" aria-labelledby="trials-title">
         <div class="section-head">
           <div>
-            <p class="section-index">03 / 逐题明细</p>
-            <h2 id="trials-title">每一道题的命中、误差与延迟</h2>
+            <h2 id="trials-title">逐题明细</h2>
           </div>
-          <span class="section-tag"><span class="mono">trials · {{ trials.length }} 行</span></span>
         </div>
         <div class="report-card card">
           <div v-if="!trials.length" class="trials-empty">
@@ -1123,11 +1101,11 @@ onBeforeUnmount(() => {
                   <tr>
                     <th scope="col">题号</th>
                     <th scope="col">题型</th>
-                    <th scope="col">问题 query</th>
+                    <th scope="col">问题</th>
                     <th scope="col">模式</th>
                     <th scope="col">Hit@1</th>
                     <th scope="col">Hit@3</th>
-                    <th scope="col">top_anchor</th>
+                    <th scope="col">定位</th>
                     <th scope="col">状态</th>
                     <th v-if="hasErrorLatency" scope="col">错误 / 延迟</th>
                     <th scope="col">查看视频</th>
@@ -1390,34 +1368,35 @@ onBeforeUnmount(() => {
         v-if="configPairs.length || calibrationPairs.length || summaryText || summaryPairs.length"
         class="run-extra-grid run-extra-grid--tail"
       >
-        <section v-if="configPairs.length" class="run-extra card-flat">
-          <h3>
-            <Icon name="list" :size="15" />配置快照 <span class="mono">config</span>
-            <span class="extra-count">
-              {{ configPairs.length }} 项<span v-if="configPairs.length > 9"> · 可滚动</span>
-            </span>
-          </h3>
-          <dl class="kv-grid" :class="{ 'kv-grid--scroll': configPairs.length > 9 }">
+        <details v-if="configPairs.length" class="run-extra card-flat">
+          <summary class="extra-summary">
+            <span class="extra-title">配置快照</span>
+            <span class="extra-count">{{ configPairs.length }} 项</span>
+          </summary>
+          <dl class="kv-grid">
             <div v-for="pair in configPairs" :key="pair.key" class="kv-item">
               <dt>{{ pair.label }}<span v-if="pair.showKey" class="mono kv-key">{{ pair.key }}</span></dt>
               <dd>{{ pair.value }}</dd>
             </div>
           </dl>
-        </section>
-        <section v-if="calibrationPairs.length" class="run-extra card-flat">
-          <h3>
-            <Icon name="target" :size="15" />校准记录 <span class="mono">calibration</span>
+        </details>
+        <details v-if="calibrationPairs.length" class="run-extra card-flat">
+          <summary class="extra-summary">
+            <span class="extra-title">校准记录</span>
             <span class="extra-count">{{ calibrationPairs.length }} 项</span>
-          </h3>
+          </summary>
           <dl class="kv-grid">
             <div v-for="pair in calibrationPairs" :key="pair.key" class="kv-item">
               <dt>{{ pair.label }}<span v-if="pair.showKey" class="mono kv-key">{{ pair.key }}</span></dt>
               <dd>{{ pair.value }}</dd>
             </div>
           </dl>
-        </section>
-        <section v-if="summaryText || summaryPairs.length" class="run-extra card-flat">
-          <h3><Icon name="info" :size="15" />运行摘要 <span class="mono">summary</span></h3>
+        </details>
+        <details v-if="summaryText || summaryPairs.length" class="run-extra card-flat">
+          <summary class="extra-summary">
+            <span class="extra-title">运行摘要</span>
+            <span class="extra-count">{{ summaryPairs.length }} 项</span>
+          </summary>
           <p v-if="summaryText" class="summary-text">{{ summaryText }}</p>
           <dl v-else class="kv-grid">
             <div v-for="pair in summaryPairs" :key="pair.key" class="kv-item">
@@ -1425,14 +1404,14 @@ onBeforeUnmount(() => {
               <dd>{{ pair.value }}</dd>
             </div>
           </dl>
-        </section>
+        </details>
       </div>
 
       <!-- 口径 -->
       <section class="defs-card card-flat" aria-labelledby="defs-title">
         <div class="defs-head">
           <Icon name="info" :size="16" />
-          <h3 id="defs-title">指标口径与阅读提示</h3>
+          <h3 id="defs-title">指标说明</h3>
         </div>
         <ul class="defs-list">
           <li>
@@ -3209,6 +3188,822 @@ onBeforeUnmount(() => {
   }
   .defs-card {
     padding: 13px 13px 11px;
+  }
+}
+/* ===== 2026-12 视觉升级：实验报告（编辑式数据页） ===== */
+
+.exp-page {
+  max-width: 1360px;
+}
+
+.exp-head {
+  align-items: flex-end;
+  padding: 46px 2px 24px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.exp-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.exp-lead {
+  max-width: 640px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.exp-flow {
+  display: none;
+}
+
+.exp-head-actions .btn {
+  border-color: var(--border-strong);
+  background: transparent;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.run-card {
+  margin-top: 26px;
+  padding: 24px 26px 20px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.run-status {
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.run-status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--ok);
+  box-shadow: none;
+}
+
+.run-title-wrap h2 {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -0.012em;
+}
+
+.run-title-wrap h2 .run-id {
+  margin-left: 6px;
+}
+
+.run-id {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.run-meta {
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.copy-mini {
+  height: 26px;
+  border-color: var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.copy-mini:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+
+.threshold-row {
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.threshold-title {
+  gap: 0;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+
+.threshold-chips {
+  gap: 8px 22px;
+}
+
+.threshold-chip {
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.threshold-mode {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.threshold-mode .mono {
+  display: none;
+}
+
+.threshold-value {
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-serif-num);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.threshold-warning,
+.threshold-note {
+  margin-top: 10px;
+  font-size: 11.5px;
+}
+
+.run-notes {
+  display: none;
+}
+
+/* 章节 */
+.report-section {
+  margin-top: 36px;
+}
+
+.section-head {
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 0 2px;
+}
+
+.section-index,
+.section-tag {
+  display: none;
+}
+
+.section-head h2 {
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 900;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+.report-card {
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.report-caption,
+.report-foot {
+  display: none;
+}
+
+.table-scroll {
+  margin: 0;
+  padding: 0;
+}
+
+.data-table {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.data-table thead th {
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0 !important;
+  background: transparent;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.mode-row td,
+.mode-cell {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.metrics-table tbody tr:last-child td,
+.metrics-table tbody tr:last-child .mode-cell,
+.matrix-table tbody tr:last-child td,
+.matrix-table tbody tr:last-child .mode-cell {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.mode-cell {
+  min-width: 104px;
+}
+
+.mode-keyword {
+  --mc: #6e6657;
+  --mc-soft: var(--surface-2);
+  --mc-border: var(--border);
+}
+.mode-asr {
+  --mc: var(--speech);
+  --mc-soft: var(--speech-soft);
+  --mc-border: var(--speech-border);
+}
+.mode-ocr {
+  --mc: var(--evidence-strong);
+  --mc-soft: var(--evidence-soft);
+  --mc-border: var(--evidence-border);
+}
+.mode-fusion {
+  --mc: #2c3f5e;
+  --mc-soft: #e9edf3;
+  --mc-border: #c7d1df;
+}
+
+.mode-tag {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.mode-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.mode-code,
+.mode-sub {
+  display: none;
+}
+
+.ratio-cell {
+  gap: 4px;
+  min-width: 68px;
+}
+
+.ratio-value {
+  font-family: var(--font-serif-num);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.bar {
+  width: 76px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.bar-fill {
+  border-radius: 2px;
+  background: var(--mc, var(--ink-2));
+}
+
+.bar-fill.is-negative {
+  background: var(--evidence);
+}
+
+.metrics-table .cell-sub {
+  display: none;
+}
+
+.cell-sub {
+  color: var(--muted-2);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+
+.ms-cell {
+  gap: 0;
+}
+
+.ms-value {
+  font-family: var(--font-serif-num);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.ms-p95 {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.sample-cell {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sample-cell b {
+  color: var(--ink);
+  font-family: var(--font-serif-num);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.matrix-table {
+  min-width: 860px;
+}
+
+.matrix-table th {
+  vertical-align: bottom;
+}
+
+.matrix-table thead th {
+  padding-bottom: 11px;
+}
+
+.matrix-table td {
+  padding: 12px 10px;
+}
+
+.matrix-cell .ratio-value {
+  font-size: 18px;
+}
+
+.matrix-table .cell-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--muted-2);
+}
+
+.th-main {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.th-sub {
+  margin-top: 2px;
+  color: var(--muted-2);
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.matrix-toggle {
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: transparent;
+  padding: 2px;
+}
+
+.toggle-btn {
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.toggle-btn.is-active {
+  background: var(--ink) !important;
+  color: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+/* 逐题明细 */
+.trials-toolbar {
+  padding: 4px 0 14px;
+  gap: 8px 16px;
+}
+
+.filter-row {
+  gap: 6px 8px;
+}
+
+.filter-label {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.filter-chip {
+  padding: 3px 9px;
+  border-color: var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.filter-chip:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.filter-chip.is-active {
+  border-color: var(--ink) !important;
+  background: var(--ink) !important;
+  color: var(--surface) !important;
+  box-shadow: none !important;
+}
+
+.filter-chip.is-active .filter-count {
+  background: rgba(251, 249, 244, 0.18) !important;
+  color: var(--surface) !important;
+}
+
+.filter-chip.is-active .filter-dot {
+  background: var(--surface) !important;
+}
+
+.filter-chip--fail.is-active {
+  border-color: var(--primary) !important;
+  background: var(--primary) !important;
+}
+
+.filter-code,
+.status-code,
+.trial-alias {
+  display: none;
+}
+
+.filter-count {
+  background: transparent;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.filter-select {
+  height: 28px;
+  border-color: var(--border);
+  border-radius: 5px;
+  background: transparent;
+  font-size: 11.5px;
+}
+
+.filter-result {
+  color: var(--muted-2);
+  font-size: 10.5px;
+}
+
+.filter-reset {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.trials-scroll {
+  margin: 0;
+  padding: 0;
+  max-height: 620px;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+}
+
+.trials-table {
+  min-width: 1000px;
+}
+
+.trials-table thead th {
+  background: var(--surface);
+  box-shadow: inset 0 -1px 0 var(--border);
+  border-bottom: 0;
+  padding: 9px 7px;
+}
+
+.trial-row td {
+  padding: 9px 7px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.trial-row:hover td {
+  background: var(--surface-2);
+}
+
+.trial-row.is-failure td {
+  background: #fbf1ed;
+}
+
+.trial-row.is-failure td:first-child {
+  box-shadow: inset 2px 0 0 var(--primary);
+}
+
+.trial-row.is-failure:hover td {
+  background: #f8eae4;
+}
+
+.trial-row.is-expanded td {
+  background: var(--surface-2);
+}
+
+.is-failure .trial-query {
+  color: var(--ink);
+}
+
+.question-id {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.type-tag {
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-weight: 500;
+}
+
+.type-tag.is-absent {
+  border: 0;
+  background: transparent;
+  color: var(--evidence-strong);
+}
+
+.trial-query {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.trial-link {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.trial-link:hover {
+  color: var(--primary-strong);
+}
+
+.trial-status {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 500;
+  gap: 3px;
+}
+
+.badge-ok.trial-status {
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+.badge-warn.trial-status {
+  color: var(--warn);
+  border-color: var(--warn-border);
+}
+
+.hit {
+  font-size: 11px;
+  font-weight: 500;
+  gap: 3px;
+}
+
+.hit--yes {
+  color: var(--ok);
+}
+
+.hit--no {
+  color: var(--primary-strong);
+}
+
+.hit-mark {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+.anchor-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.trial-error-cell {
+  font-size: 10.5px;
+}
+
+.err-key {
+  color: var(--muted-2);
+}
+
+.trial-detail {
+  background: var(--surface-2);
+  border-radius: 0;
+}
+
+.td-title {
+  color: var(--ink-2);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.td-title .mono {
+  display: none;
+}
+
+.td-hit {
+  font-size: 11.5px;
+}
+
+.td-meta {
+  font-size: 10.5px;
+  color: var(--muted-2);
+}
+
+/* 配置 / 校准 / 口径 */
+.run-extra-grid {
+  gap: 16px;
+  margin-top: 34px;
+  align-items: start;
+}
+
+.run-extra summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.run-extra summary::-webkit-details-marker {
+  display: none;
+}
+
+.run-extra summary::after {
+  content: "展开";
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.run-extra[open] summary::after {
+  content: "收起";
+}
+
+.run-extra .extra-title {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.run-extra .extra-count {
+  display: inline;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.run-extra .kv-grid {
+  margin-top: 12px;
+}
+
+.run-extra {
+  padding: 16px 18px 18px;
+  border-radius: 10px;
+  background: transparent;
+  border-top: 1px solid var(--ink);
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.run-extra h3 {
+  margin-bottom: 10px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.kv-grid--scroll {
+  max-height: none !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+}
+
+.run-extra h3 .mono,
+.extra-count {
+  display: none;
+}
+
+.kv-item dt {
+  color: var(--muted-2);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.kv-key {
+  display: none;
+}
+
+.kv-item dd {
+  color: var(--ink-2);
+  font-size: 11.5px;
+}
+
+.defs-card {
+  margin-top: 28px;
+  padding: 22px 2px 0;
+  border: 0;
+  border-top: 1px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.defs-head {
+  gap: 7px;
+  align-items: baseline;
+}
+
+.defs-head h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.defs-list {
+  margin-top: 10px;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+
+.defs-list b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.defs-list .mono {
+  color: var(--ink-2);
+  font-size: 0.95em;
+}
+
+@media (max-width: 720px) {
+  .exp-head {
+    padding-top: 32px;
+  }
+  .run-card {
+    padding: 18px 16px 15px;
+  }
+  .section-head h2 {
+    font-size: 24px;
   }
 }
 </style>

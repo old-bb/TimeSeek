@@ -2,7 +2,7 @@
   "suite": "mock",
   "base": "http://127.0.0.1:8010",
   "tag": "mock",
-  "generated_at": "2026-12-22T15:50:03.587Z",
+  "generated_at": "2026-12-26T19:41:03.728Z",
   "passed": 28,
   "failed": 0,
   "pageErrors": [],
@@ -14,9 +14,9 @@
       "detail": "{\"code\":\"CHANNEL_UNAVAILABLE\",\"message\":\"当前视频没有可用的语音通道（asr），无法使用仅语音模式。\",\"retryable\":false}"
     },
     {
-      "name": "仅含 ocr 通道时「仅语音 asr」按钮被禁用",
+      "name": "仅含 ocr 通道时「仅语音」按钮被禁用",
       "ok": true,
-      "detail": "[\"仅语音asr\"]"
+      "detail": "[\"仅语音\"]"
     },
     {
       "name": "禁用模式给出文字提示（不只靠颜色）",
@@ -51,7 +51,7 @@
     {
       "name": "阈值 4 个模式均展示（含 run_id）",
       "ok": true,
-      "detail": "关键词 keyword0.160 | 仅语音 asr0.550 | 仅画面 ocr0.620 | 语音+画面 fusion0.620"
+      "detail": "关键词0.160 | 仅语音0.550 | 仅画面0.620 | 语音+画面0.620"
     },
     {
       "name": "分题型矩阵 4 行 × 5 题型（含无答案误报率列）",
@@ -66,7 +66,7 @@
     {
       "name": "分题型矩阵可切换 Hit@3 且数值更新",
       "ok": true,
-      "detail": "fusion/exact Hit@3=83.3%"
+      "detail": "active=Hit@3 fusion/exact Hit@3=83.3%"
     },
     {
       "name": "按「仅语音 asr」筛选后仅 30 行",
@@ -116,7 +116,7 @@
     {
       "name": "重试后 UI 先出现排队/解析中状态（1s 轮询）",
       "ok": true,
-      "detail": "1ms:is-failed → 264ms:is-queued → 1635ms:is-processing → 2722ms:is-processing → 3528ms:is-processing → 4604ms:is-processing → 5704ms:is-processing → 6520ms:is-ready"
+      "detail": "1ms:is-failed → 266ms:is-queued → 1617ms:is-processing → 2683ms:is-processing → 3757ms:is-processing → 4823ms:is-processing → 5630ms:is-processing → 6705ms:is-ready"
     },
     {
       "name": "重试任务轮询到 ready 后卡片自动变为可打开",

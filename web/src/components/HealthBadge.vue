@@ -462,4 +462,67 @@ onBeforeUnmount(() => {
     font-size: 12px;
   }
 }
+/* ===== 2026-12 视觉升级 ===== */
+
+.health-pill {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+.health-pill:hover {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.health-caret {
+  opacity: 0.5;
+}
+
+.health-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.health-panel-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.health-panel-sub {
+  display: none;
+}
+
+.health-panel-head {
+  align-items: center;
+}
+
+.health-row dt {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.health-row dd {
+  font-size: 12px;
+}
+
+.health-note,
+.health-foot {
+  display: none;
+}
+
+.health-down-body {
+  padding-top: 4px;
+}
 </style>

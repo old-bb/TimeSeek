@@ -14,8 +14,7 @@ import AppHeader from './components/AppHeader.vue'
     <footer class="app-footer">
       <div class="app-footer-inner">
         <span class="footer-brand">TimeSeek 知识时光机</span>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        <span>只呈现可回看的证据，不生成无出处的答案</span>
+        <span class="footer-tag">本地离线检索 · 证据可回看</span>
       </div>
     </footer>
   </div>
@@ -52,7 +51,8 @@ import AppHeader from './components/AppHeader.vue'
 }
 
 .app-footer {
-  padding: 18px 24px 26px;
+  padding: 22px 32px 30px;
+  border-top: 1px solid var(--border);
   color: var(--muted-2);
   font-size: 12px;
 }
@@ -60,20 +60,23 @@ import AppHeader from './components/AppHeader.vue'
 .app-footer-inner {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 9px;
-  max-width: 1400px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  max-width: 1296px;
   margin: 0 auto;
-  text-align: center;
 }
 
 .footer-brand {
-  color: var(--muted);
-  font-weight: 600;
+  font-family: var(--font-display);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 900;
 }
 
-.footer-sep {
-  opacity: 0.6;
+.footer-tag {
+  color: var(--muted-2);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
 }
 </style>

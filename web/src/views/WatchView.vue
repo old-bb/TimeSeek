@@ -943,7 +943,7 @@ onBeforeUnmount(() => {
             <div class="watch-title-row">
               <h1>{{ video.name }}</h1>
               <span v-if="phase === 'ready'" class="badge badge-ok">
-                <Icon name="check-circle" :size="13" />索引就绪
+                <span class="status-dot" aria-hidden="true"></span>已就绪
               </span>
               <span v-else-if="phase === 'processing'" class="badge badge-info">
                 <span class="mini-pulse" aria-hidden="true"></span>解析中
@@ -959,21 +959,17 @@ onBeforeUnmount(() => {
               <span v-else class="badge badge-info">载入中</span>
             </div>
             <div class="watch-meta">
-              <span><Icon name="clock" :size="13" />时长 {{ video.duration_ms > 0 ? fmtTime(video.duration_ms) : '—' }}</span>
-              <span v-if="activeRev"><Icon name="target" :size="13" />索引版本 <span class="mono">{{ activeRev }}</span></span>
+              <span v-if="video.duration_ms > 0">{{ fmtTime(video.duration_ms) }}</span>
               <template v-if="phase === 'ready'">
                 <span v-for="ch in channels" :key="ch" class="channel-meta">
-                  <Icon :name="CHANNEL_META[ch].icon" :size="13" />{{ CHANNEL_META[ch].label }}通道
+                  {{ CHANNEL_META[ch].label }}
                 </span>
                 <span v-if="!channels.length" class="meta-muted">未识别到可用通道</span>
               </template>
-              <span v-else-if="phase === 'failed' && job">
-                <span class="code-chip">{{ job.error_code || 'UNKNOWN' }}</span>
-              </span>
+              <span v-else-if="phase === 'failed' && job" class="code-chip">{{ job.error_code || 'UNKNOWN' }}</span>
             </div>
           </div>
         </div>
-        <span class="watch-mode-tag"><Icon name="search" :size="13" />证据工作台</span>
       </header>
 
       <!-- 就绪：两列工作台 -->
@@ -1014,7 +1010,7 @@ onBeforeUnmount(() => {
             </div>
 
             <div v-if="resultHits.length" class="anchor-strip">
-              <span class="anchor-strip-label"><Icon name="target" :size="14" />命中锚点</span>
+              <span class="anchor-strip-label">定位</span>
               <div class="anchor-chips">
                 <button
                   v-for="(hit, index) in resultHits"
@@ -1044,8 +1040,7 @@ onBeforeUnmount(() => {
                 aria-controls="panel-transcript"
                 @click="activeTab = 'transcript'"
               >
-                <Icon name="captions" :size="16" />
-                原始字幕
+                字幕
                 <span class="tab-count num">{{ utterances.length }}</span>
               </button>
               <button
@@ -1058,7 +1053,6 @@ onBeforeUnmount(() => {
                 aria-controls="panel-frames"
                 @click="activeTab = 'frames'"
               >
-                <Icon name="screen" :size="16" />
                 关键画面
                 <span class="tab-count num">{{ frames.length }}</span>
               </button>
@@ -1166,11 +1160,7 @@ onBeforeUnmount(() => {
         <section class="right-col" aria-label="证据检索">
           <section class="search-panel card" aria-labelledby="search-title">
             <div class="search-panel-head">
-              <div>
-                <p class="eyebrow search-eyebrow">提问定位</p>
-                <h2 id="search-title">用一句话找到它</h2>
-              </div>
-              <span class="kbd-hint"><kbd>Enter</kbd> 检索</span>
+              <h2 id="search-title">用一句话找到它</h2>
             </div>
 
             <form class="search-form" @submit.prevent="onFormSubmit">
@@ -1212,8 +1202,8 @@ onBeforeUnmount(() => {
                 :aria-busy="searching ? 'true' : 'false'"
               >
                 <span v-if="searching" class="spinner" aria-hidden="true"></span>
-                <Icon v-else name="search" :size="16" />
-                {{ searching ? '检索中…' : '检索证据' }}
+                <Icon v-else name="search" :size="15" />
+                {{ searching ? '检索中…' : '检索' }}
               </button>
             </form>
             <p v-if="inputError" id="query-help" class="field-error" role="alert">
@@ -1222,11 +1212,7 @@ onBeforeUnmount(() => {
             </p>
 
             <div class="mode-block">
-              <div class="mode-head">
-                <span id="mode-label" class="field-label">检索模式</span>
-                <span class="mode-desc">{{ MODE_META[mode].desc }}</span>
-              </div>
-              <div class="mode-grid" role="radiogroup" aria-labelledby="mode-label">
+              <div class="mode-grid" role="radiogroup" aria-label="检索模式">
                 <button
                   v-for="option in modeOptions"
                   :key="option.mode"
@@ -1245,7 +1231,6 @@ onBeforeUnmount(() => {
                       <Icon name="check" :size="11" :stroke-width="2.6" />
                     </span>
                   </span>
-                  <span class="mode-btn-code mono">{{ option.code }}</span>
                 </button>
               </div>
               <p v-if="channelNotice" class="mode-note">
@@ -1255,31 +1240,21 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="search-foot">
-              <label class="topk-field" for="topk-select">
-                返回证据数
-                <span class="topk-hint mono">top_k</span>
-              </label>
+              <label class="topk-field" for="topk-select">显示结果</label>
               <select id="topk-select" v-model.number="topK" class="topk-select">
                 <option v-for="k in topKOptions" :key="k" :value="k">{{ k }} 条</option>
               </select>
-              <span class="search-foot-hint">
-                <Icon name="corner-down-right" :size="13" />
-                按 Enter 提交
-              </span>
             </div>
           </section>
 
           <section class="results-section" aria-label="检索结果">
             <!-- 未检索 -->
-            <div v-if="searchState === 'idle'" class="results-idle card-flat">
-              <span class="idle-icon"><Icon name="sparkles" :size="20" /></span>
+            <div v-if="searchState === 'idle'" class="results-idle">
               <div class="idle-body">
-                <h3>还没有检索</h3>
-                <p>
-                  输入问题或关键词后按 Enter，系统会从语音原话与画面文字里找出证据片段，并按相似度排序；点击证据即可回到原片核对。
-                </p>
+                <h3>从一句话开始</h3>
+                <p>输入你记得的那句话，或课件上出现的词，剩下的交给证据。</p>
                 <div class="example-row">
-                  <span class="example-cap">试试：</span>
+                  <span class="example-cap">试试</span>
                   <button
                     v-for="example in exampleQueries"
                     :key="example"
@@ -1344,38 +1319,24 @@ onBeforeUnmount(() => {
             <template v-else-if="searchState === 'done' && result">
               <div class="results-head">
                 <div class="results-head-row">
-                  <h2>证据卡</h2>
+                  <h2>找到的证据</h2>
                   <span
                     class="result-status"
                     :class="`tone-${statusInfo.tone}`"
                     :title="statusInfo.note"
                   >
-                    <Icon :name="statusInfo.icon" :size="15" />
+                    <Icon :name="statusInfo.icon" :size="14" />
                     {{ statusInfo.label }}
                   </span>
                 </div>
                 <p class="results-query" :title="submittedQuery">“{{ submittedQuery }}”</p>
-                <div class="result-facts">
-                  <span class="fact-chip">
-                    <span class="fact-key">模式</span>
-                    {{ modeLabel(result.mode ?? evaluatedMode) }}
-                    <span class="mono">{{ result.mode ?? evaluatedMode }}</span>
-                  </span>
-                  <span class="fact-chip"><span class="fact-key">用时</span>{{ result.elapsed_ms }} ms</span>
-                  <span class="fact-chip">
-                    <span class="fact-key">版本</span><span class="mono">{{ result.rev || activeRev }}</span>
-                  </span>
-                  <span v-if="result.hits.length" class="fact-chip">
-                    <span class="fact-key">命中</span>{{ result.hits.length }} 条
-                  </span>
-                </div>
               </div>
 
               <div v-if="result.status === 'weak'" class="banner banner-warn weak-banner" role="note">
                 <Icon name="alert-circle" :size="17" />
                 <div class="banner-body">
                   <p class="banner-title">弱证据 · 请核对原文</p>
-                  <p>{{ statusInfo.note }}</p>
+                  <p>未达到「证据充分」标准，以下仅为候选，请回看原片核实。</p>
                 </div>
               </div>
 
@@ -1420,8 +1381,7 @@ onBeforeUnmount(() => {
               </div>
 
               <p v-if="result.hits.length" class="results-foot-note">
-                <Icon name="info" :size="13" />
-                <span>相似度只用于排序，不是正确答案的概率；证据是否可靠，请以原片与原话为准。</span>
+                <span>相似度只用于排序，不是正确概率。请以原片为准核对。</span>
               </p>
             </template>
           </section>
@@ -1434,11 +1394,8 @@ onBeforeUnmount(() => {
           <div class="process-top">
             <span class="process-icon"><span class="spinner spinner-lg" aria-hidden="true"></span></span>
             <div>
-              <p class="eyebrow">正在准备你的证据工作台</p>
-              <h2>{{ job.state === 'queued' ? '排队中，等待解析资源…' : '视频正在本机解析…' }}</h2>
-              <p class="process-desc">
-                解析完成后会自动进入检索工作台，无需手动刷新。也可以先返回视频库，稍后再打开此页继续查看。
-              </p>
+              <h2>{{ job.state === 'queued' ? '排队中' : '视频正在本机解析…' }}</h2>
+              <p class="process-desc">解析完成后会自动进入工作台，无需刷新；也可以先回视频库，稍后再来。</p>
             </div>
           </div>
 
@@ -1463,11 +1420,6 @@ onBeforeUnmount(() => {
           <div class="process-track" role="progressbar" aria-label="解析进行中，不显示百分比">
             <span></span>
           </div>
-          <p class="process-note">
-            <Icon name="info" :size="13" />
-            <span>阶段值来自服务端（probe / asr / ocr / index）；不同视频耗时差异较大，因此不显示推测的百分比。</span>
-          </p>
-
           <ul v-if="warnings.length" class="watch-warn-list">
             <li v-for="(warning, index) in warnings" :key="index">
               <Icon name="info" :size="12" /><span>{{ warning }}</span>
@@ -1497,11 +1449,8 @@ onBeforeUnmount(() => {
               <Icon :name="isInterrupted ? 'alert-circle' : 'alert-triangle'" :size="28" />
             </span>
             <div>
-              <p class="eyebrow eyebrow--evidence">{{ isInterrupted ? '解析被中断' : '解析未完成' }}</p>
-              <h2>{{ isInterrupted ? '解析任务被中断了' : '这段视频没能完成解析' }}</h2>
-              <p class="process-desc">
-                可以查看失败原因后重试；若是文件本身的问题，请换一个可正常播放的 MP4 再导入。
-              </p>
+              <h2>{{ isInterrupted ? '解析被中断了' : '这段视频没能完成解析' }}</h2>
+              <p class="process-desc">查看原因后可重试；若文件本身有问题，请换一个可正常播放的 MP4。</p>
             </div>
           </div>
 
@@ -1563,7 +1512,6 @@ onBeforeUnmount(() => {
               <Icon name="alert-triangle" :size="28" />
             </span>
             <div>
-              <p class="eyebrow eyebrow--evidence">无法打开工作台</p>
               <h2>{{ pageError?.title || '加载失败' }}</h2>
               <p class="process-desc">{{ pageError?.message || '发生未知错误，请稍后重试。' }}</p>
             </div>
@@ -1591,9 +1539,8 @@ onBeforeUnmount(() => {
           <div class="process-top">
             <span class="process-icon"><span class="spinner spinner-lg" aria-hidden="true"></span></span>
             <div>
-              <p class="eyebrow">正在载入</p>
               <h2>正在读取视频时间轴…</h2>
-              <p class="process-desc">正在获取字幕、关键画面与索引版本，请稍候。</p>
+              <p class="process-desc">正在获取字幕与关键画面。</p>
             </div>
           </div>
         </section>
@@ -3209,6 +3156,625 @@ kbd {
   }
   .results-idle {
     padding: 13px;
+  }
+}
+/* ===== 2026-12 视觉升级：证据工作台 ===== */
+
+.watch-page {
+  max-width: 1360px;
+  padding-top: 26px;
+  padding-bottom: 58px;
+}
+
+.watch-head {
+  align-items: center;
+  margin-bottom: 22px;
+  padding: 0 2px;
+}
+
+.watch-head-left {
+  align-items: center;
+  gap: 14px;
+}
+
+.back-btn {
+  width: 38px;
+  height: 38px;
+  margin-top: 0;
+  border-color: var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+}
+
+.back-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.watch-title-row {
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.watch-title-row h1 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+}
+
+.watch-title-row .badge {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ok);
+  font-size: 11.5px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+.watch-meta {
+  gap: 2px 0;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.watch-meta > span + span::before {
+  content: "·";
+  margin: 0 8px;
+  color: var(--muted-2);
+}
+
+.channel-meta {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.watch-mode-tag {
+  display: none;
+}
+
+.watch-grid {
+  grid-template-columns: minmax(0, 1.58fr) minmax(350px, 1fr);
+  gap: 28px;
+}
+
+.right-col {
+  gap: 20px;
+}
+
+/* 播放器与时间轴 */
+.player-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.player-shell {
+  background: #100e0c;
+}
+
+.player-video {
+  background: #100e0c;
+}
+
+.seek-feedback {
+  margin: 10px 14px 0;
+  border-radius: 7px;
+}
+
+.anchor-strip {
+  padding: 11px 16px 2px;
+}
+
+.anchor-strip-label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.anchor-chip {
+  border-radius: 6px;
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.anchor-chip.is-selected {
+  background: var(--primary-soft);
+}
+
+.timeline-tabs {
+  align-items: center;
+  gap: 22px;
+  padding: 0 16px;
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  gap: 5px;
+}
+
+.tab-btn.is-active {
+  color: var(--ink);
+  font-weight: 700;
+  background: transparent;
+}
+
+.tab-btn.is-active::after {
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 0;
+  background: var(--ink);
+}
+
+.tab-count {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+
+.tab-btn.is-active .tab-count {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.timeline-current {
+  color: var(--muted-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+.timeline-panel {
+  padding: 8px 10px 12px;
+  background: var(--surface);
+}
+
+.utterance-item {
+  border-radius: 6px;
+  padding: 9px 10px;
+}
+
+.utterance-item.is-current {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.u-time {
+  font-family: var(--font-mono);
+}
+
+.u-text {
+  font-size: 13px;
+  line-height: 1.72;
+}
+
+.ev-tag {
+  border-radius: 4px;
+}
+
+.frame-list {
+  gap: 10px;
+}
+
+.frame-item {
+  border-radius: 8px;
+}
+
+.frame-thumb,
+.frame-thumb img {
+  border-radius: 6px;
+}
+
+/* 检索面板 */
+.search-panel {
+  padding: 22px 22px 18px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.search-panel-head {
+  margin-bottom: 16px;
+}
+
+.search-panel-head h2 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+.search-form {
+  gap: 8px;
+}
+
+.query-field {
+  height: 48px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.query-field:focus-within {
+  border-color: var(--ink-2);
+  box-shadow: 0 0 0 3px rgba(31, 28, 23, 0.07);
+}
+
+.query-icon {
+  left: 13px;
+  color: var(--muted-2);
+}
+
+.query-input {
+  padding: 0 36px 0 39px;
+  font-size: 13.5px;
+  font-weight: 400;
+}
+
+.search-submit {
+  height: 48px;
+  min-width: 88px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.mode-block {
+  margin-top: 16px;
+}
+
+.mode-grid {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.mode-btn {
+  flex: 1;
+  align-items: center;
+  padding: 7px 4px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mode-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.mode-btn.is-active {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+
+.mode-btn-top {
+  justify-content: center;
+  gap: 4px;
+}
+
+.mode-btn-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.mode-btn:hover:not(:disabled) .mode-btn-label {
+  color: var(--ink);
+}
+
+.mode-btn.is-active .mode-btn-label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mode-btn-code {
+  display: none;
+}
+
+.mode-check {
+  color: var(--ink);
+}
+
+.mode-btn:disabled,
+.mode-btn.is-disabled {
+  background: transparent;
+  opacity: 0.4;
+}
+
+.mode-note {
+  margin-top: 9px;
+  font-size: 11.5px;
+}
+
+.search-foot {
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.topk-field {
+  color: var(--muted-2);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.topk-hint,
+.search-foot-hint {
+  display: none;
+}
+
+.topk-select {
+  height: 27px;
+  border-color: transparent;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+/* 结果区 */
+.results-section {
+  min-height: 100px;
+}
+
+.results-head {
+  margin: 0 2px 10px;
+}
+
+.results-head-row {
+  align-items: center;
+}
+
+.results-head h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.result-status {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.results-query {
+  margin-top: 2px;
+  color: var(--muted-2);
+  font-size: 12.5px;
+}
+
+.result-facts {
+  display: none;
+}
+
+.weak-banner {
+  margin-bottom: 12px;
+  padding: 9px 11px;
+}
+
+.evidence-list {
+  gap: 12px;
+}
+
+.results-foot-note {
+  margin: 14px 2px 0;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+
+.results-idle {
+  display: block;
+  padding: 22px 2px 8px;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.idle-body h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+
+.idle-body p {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+
+.example-row {
+  gap: 8px 10px;
+  margin-top: 14px;
+}
+
+.example-cap {
+  color: var(--muted-2);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.example-chip {
+  padding: 3px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.example-chip:hover {
+  border-color: var(--ink);
+  background: transparent;
+  color: var(--primary-strong);
+}
+
+.skeleton-result {
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.search-error,
+.empty-result {
+  border-radius: 12px;
+}
+
+.empty-result {
+  padding: 26px 20px;
+  text-align: center;
+}
+
+.empty-result h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.empty-result-icon {
+  border-radius: 50%;
+}
+
+.empty-tips {
+  text-align: left;
+}
+
+/* 解析中 / 失败状态 */
+.process-card {
+  padding: 30px 32px;
+  border-radius: 14px;
+}
+
+.process-top {
+  gap: 18px;
+}
+
+.process-icon {
+  border-radius: 50%;
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--ink-2);
+}
+
+.process-top h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.process-desc {
+  max-width: 620px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.process-facts {
+  gap: 0;
+  margin-top: 22px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 0;
+}
+
+.process-fact {
+  padding: 0 22px;
+}
+
+.process-fact:first-child {
+  padding-left: 0;
+}
+
+.pf-key {
+  color: var(--muted-2);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+
+.pf-val {
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+.process-card .eyebrow {
+  display: none;
+}
+
+.process-card .state-actions-row {
+  margin-top: 20px;
+}
+
+.fail-detail {
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+
+@media (max-width: 1040px) {
+  .watch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .right-col {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .watch-page {
+    padding-top: 16px;
+  }
+  .watch-head {
+    align-items: flex-start;
+  }
+  .search-panel {
+    padding: 18px 16px 14px;
   }
 }
 </style>

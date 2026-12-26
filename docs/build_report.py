@@ -390,7 +390,7 @@ def build_project_report():
             ["P0", "本地视频库与解析任务", "上传 MP4 后返回 video/job；状态机 queued→processing→ready/failed/interrupted；页面轮询到终态；重启后可复用；失败可定位、可重试"],
             ["P0", "带时间戳字幕与关键帧", "ASR 语句含起止毫秒与原话；抽帧保留真实 PTS、画面文字、关键帧图；两路共用同一时间原点"],
             ["P0", "四模式语义检索", "keyword / asr / ocr / fusion 可切换；返回证据卡（原话、画面原文、关键帧、锚点、预播点、分数、来源）；弱证据/空结果有明确状态"],
-            ["P0", "证据回看联动", "点击证据卡/跳到证据：currentTime=seek_ms/1000，seeked 后校验位置并播放；字幕、关键帧随播放高亮；过期响应不覆盖新结果"],
+            ["P0", "证据回看联动", "点击证据卡/回到原片：currentTime=seek_ms/1000，seeked 后校验位置并播放；字幕、关键帧随播放高亮；过期响应不覆盖新结果"],
             ["P0", "可复算实验页", "dev 校准阈值 → 冻结 test；四模式 × 六组指标 + 逐题明细；报告文件可复算；空分母显示“—”；失败样例保留"],
             ["P0", "离线与可复现", "模型本地加载、无外网请求；doctor 自检；pytest；真实 e2e；全部命令与证据写入 README/PROGRESS"],
             ["P1（未做）", "有出处的问答、章节标题、分段笔记", "时间不足；首版明确不实现、不保留空按钮"],
@@ -496,7 +496,7 @@ def build_project_report():
     bullet(doc, "全部校验通过后在一个 SQLite 事务里替换 units/frames/windows、切 active_rev 并把 job 置 ready；任务状态 queued / processing / ready / failed / interrupted；失败写 error_code、中文 error_message、warnings 与 traceback 日志。", bold_prefix="原子发布：")
     bullet(doc, "启动时把遗留 processing 标为 interrupted（可重试），queued 重新入队；单 worker 串行消费；后台线程预热 BGE。", bold_prefix="重启恢复：")
     h2(doc, "4.4　前后端与证据联动")
-    bullet(doc, "三页面：视频库 `/`（拖拽上传、真实进度、1s 轮询阶段与耗时、失败原因、重试、缓存提示）；工作台 `/watch/{id}`（播放器 + 原始字幕/关键帧页签 + 提问框 + 四模式 + 证据卡）；实验页 `/experiments`（阈值、四模式主表、分题型矩阵、逐题明细、失败标记）。", bold_prefix="页面：")
+    bullet(doc, "三页面：视频库 `/`（拖拽上传、真实进度、1s 轮询阶段与耗时、失败原因、重试、缓存提示）；工作台 `/watch/{id}`（播放器 + 字幕/关键画面页签 + 提问框 + 四模式 + 证据卡）；实验页 `/experiments`（阈值、四模式主表、分题型矩阵、逐题明细、失败标记）。2026-12-27 前端完成视觉升级（暖纸编辑风；标题用思源宋体；实验表改为编辑式排版；配置/校准折叠），并精简了界面小字。", bold_prefix="页面：")
     bullet(doc, "点击证据卡才设置 `currentTime = seek_ms/1000`，`seeked` 后校验位置（误差 ≤1s）再尝试播放；不在 `timeupdate` 中反复 seek。用 AbortController + 请求序号丢弃过期响应；切换视频清空旧选中；输入法 composing 时不误触发 Enter。", bold_prefix="播放器：")
     bullet(doc, "宽屏约 64%/36% 两列（实测 64.0/36.0），<960px 纵排；1366×768 首屏同时可见播放器、输入框与首条证据；标签不只靠颜色（语音/画面/弱证据均有文字）；离线自包含，无外部字体/图标。", bold_prefix="布局：")
     bullet(doc, "11 个接口与交接 `contract.json` 对齐；统一错误体 `{code,message,retryable}`；404/409/413/415/422/503 状态语义；`error_message`、`thresholds`、`hits` 等为向后兼容的扩展字段。", bold_prefix="接口：")
@@ -923,10 +923,10 @@ def build_runbook():
     numbered(doc, "点击“导入视频”或把 MP4 拖入虚线区；只支持 H.264 视频 + AAC 音轨（或无音轨）的 MP4。上传有真实进度条；完成后卡片显示阶段（probe/asr/ocr/index）与已用时间，每秒刷新；不伪造百分比。")
     numbered(doc, "成功：卡片显示“已就绪”、时长与可用通道（语音 asr / 画面 ocr）、索引版本；点击“打开工作台”。失败：显示 error_code、中文 error_message 与 warnings，可点击重试；重试复用已验证阶段。重复上传同一文件会提示缓存命中（已有可复用索引）。")
     h2(doc, "6.2　证据工作台（/watch/{id}）")
-    numbered(doc, "左侧为原生播放器（支持拖动/全屏；媒体接口支持 HTTP Range），下方有两个页签：“原始字幕”（ASR 语句，点击可跳转）与“关键画面”（关键帧缩略图 + OCR 原文，点击可看原帧）。")
-    numbered(doc, "右侧输入问题（中文自然语言，例如“为什么训练变好了，新数据却更差”“Early Stopping”），选择模式：关键词 / 仅语音 / 仅画面 / 语音+画面（默认 fusion），top_k 默认 3。按 Enter 或点“检索证据”。")
-    numbered(doc, "结果卡：时间窗、锚点、预播点、来源（语音/画面）、原话与画面原文、相似度（展开详情保留三位小数）、关键帧。状态：绿色“证据充分”（ok）、橙色“弱证据·请核对原文”（weak）、空结果提示（empty）。")
-    numbered(doc, "点击卡片或“跳到证据”：播放器跳到 `seek_ms/1000`（目标前 1 秒预播），`seeked` 后校验位置并尝试播放；若浏览器阻止自动播放，保留位置并提示点播放。播放时字幕/关键帧随 currentTime 高亮；顶部显示本次命中的锚点标记。")
+    numbered(doc, "左侧为原生播放器（支持拖动/全屏；媒体接口支持 HTTP Range），下方有两个页签：“字幕”（ASR 语句，点击可跳转）与“关键画面”（关键帧缩略图 + OCR 原文，点击可看原帧）。")
+    numbered(doc, "右侧输入问题（中文自然语言，例如“为什么训练变好了，新数据却更差”“Early Stopping”），选择模式：关键词 / 仅语音 / 仅画面 / 语音+画面（默认 fusion），显示结果默认 3 条。按 Enter 或点“检索”。")
+    numbered(doc, "结果卡：时间窗、锚点、跳转起点、来源（语音/画面）、原话与画面原文、相似度（展开详情保留三位小数）、关键帧。状态：绿色“证据充分”、橙色“弱证据·请核对原文”、空结果提示。")
+    numbered(doc, "点击卡片或“回到原片”：播放器跳到 `seek_ms/1000`（目标前 1 秒预播），`seeked` 后校验位置并尝试播放；若浏览器阻止自动播放，保留位置并提示点播放。播放时字幕/关键帧随 currentTime 高亮；顶部显示本次定位的锚点标记。展开“详情与关键帧”可看原帧、窗口与三路分数。")
     numbered(doc, "快速连续搜索会取消旧请求/丢弃过期响应；切换视频清空旧选中。直接刷新 /watch/{id} 可正常恢复。")
     h2(doc, "6.3　实验页（/experiments）")
     numbered(doc, "打开“实验报告”：显示最近一次完整报告（run_id test_frozen_v1）、生成时间、split=test、各模式阈值，以及“证据充分/弱证据”口径说明。")
