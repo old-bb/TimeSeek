@@ -2,7 +2,7 @@
   "suite": "mock",
   "base": "http://127.0.0.1:8010",
   "tag": "mock",
-  "generated_at": "2026-12-26T19:41:03.728Z",
+  "generated_at": "2026-12-27T07:15:55.723Z",
   "passed": 28,
   "failed": 0,
   "pageErrors": [],
@@ -116,12 +116,12 @@
     {
       "name": "重试后 UI 先出现排队/解析中状态（1s 轮询）",
       "ok": true,
-      "detail": "1ms:is-failed → 266ms:is-queued → 1617ms:is-processing → 2683ms:is-processing → 3757ms:is-processing → 4823ms:is-processing → 5630ms:is-processing → 6705ms:is-ready"
+      "detail": "3ms:is-queued → 1615ms:is-processing → 2703ms:is-processing → 3526ms:is-processing → 4615ms:is-processing → 5693ms:is-processing → 6763ms:is-processing → 7575ms:is-ready"
     },
     {
       "name": "重试任务轮询到 ready 后卡片自动变为可打开",
       "ok": true,
-      "detail": "is-failed → is-queued → is-processing → is-processing → is-processing → is-processing → is-processing → is-ready"
+      "detail": "is-queued → is-processing → is-processing → is-processing → is-processing → is-processing → is-processing → is-ready"
     },
     {
       "name": "重试就绪后卡片显示可用通道与「打开工作台」",

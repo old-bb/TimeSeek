@@ -4,6 +4,7 @@ import { frameImageUrl } from '../api'
 import type { Hit, SearchStatus } from '../types'
 import { CHANNEL_META, hitKey } from '../utils/labels'
 import { clamp01, fmtScore, fmtTime, fmtTimePrecise } from '../utils/format'
+import { tidyOcrText } from '../utils/text'
 import Icon from './Icon.vue'
 
 /**
@@ -22,6 +23,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'select', hit: Hit): void }>()
 
 const expanded = ref(false)
+const contextExpanded = ref(false)
 const frameLoaded = ref(false)
 const frameError = ref(false)
 
@@ -29,13 +31,16 @@ const isWeak = computed(() => props.status === 'weak')
 const sourceMeta = computed(() => CHANNEL_META[props.hit.source] ?? { label: props.hit.source, full: props.hit.source, icon: 'info' })
 const primaryText = computed(() => {
   const raw = props.hit.source === 'asr' ? props.hit.asr_text : props.hit.ocr_text
-  return (raw ?? '').trim()
+  // 画面证据是 OCR 原文：展示时清掉 0/1 网格等噪声；原始值仍在 hit.ocr_text 里
+  return props.hit.source === 'ocr' ? tidyOcrText(raw) : (raw ?? '').trim()
 })
 const primaryMissing = computed(() => primaryText.value === '')
 const contextText = computed(() => {
   const raw = props.hit.source === 'asr' ? props.hit.ocr_text : props.hit.asr_text
-  return (raw ?? '').trim()
+  return props.hit.source === 'asr' ? tidyOcrText(raw) : (raw ?? '').trim()
 })
+const contextLong = computed(() => contextText.value.length > 110)
+const frameCaptionText = computed(() => tidyOcrText(props.hit.ocr_text))
 const contextMeta = computed(() =>
   props.hit.source === 'asr'
     ? { label: '同窗画面', code: 'ocr', icon: 'screen' }
@@ -57,6 +62,7 @@ watch(
   () => props.hit,
   () => {
     expanded.value = false
+    contextExpanded.value = false
     frameLoaded.value = false
     frameError.value = false
   },
@@ -118,7 +124,16 @@ function select(): void {
         <Icon :name="contextMeta.icon" :size="12" />
         {{ contextMeta.label }}
       </span>
-      <p class="ctx-text">{{ contextText }}</p>
+      <p class="ctx-text" :class="{ 'is-clamped': contextLong && !contextExpanded }">{{ contextText }}</p>
+      <button
+        v-if="contextLong"
+        type="button"
+        class="ctx-toggle"
+        :aria-expanded="contextExpanded"
+        @click.stop="contextExpanded = !contextExpanded"
+      >
+        {{ contextExpanded ? '收起' : '展开全文' }}
+      </button>
     </div>
 
     <div class="ev-actions">
@@ -174,7 +189,7 @@ function select(): void {
             </div>
           </div>
           <p class="ev-frame-caption">
-            <template v-if="hit.frame_id">关键帧 · 画面文字：{{ hit.ocr_text || '无' }}</template>
+            <template v-if="hit.frame_id">关键帧 · 画面文字：{{ frameCaptionText || '无' }}</template>
             <template v-else>该证据来自语音，无关联关键帧</template>
           </p>
         </div>
@@ -860,6 +875,34 @@ function select(): void {
   color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+
+.ctx-text.is-clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.ctx-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 5px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.ctx-toggle:hover {
+  color: var(--primary-strong);
+  border-color: var(--primary);
 }
 
 .ev-actions {

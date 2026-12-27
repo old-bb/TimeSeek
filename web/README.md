@@ -352,3 +352,13 @@ web/
 - 根因：`VideoCover.vue` 的 `watch(() => [props.video.id, props.video.active_rev], ...)` 返回新数组。Vue 3 对 getter 返回的新数组按引用比较，**每次列表刷新**（`videos.value` 被新对象替换）都会触发回调，把 `ready=false`；但 `<video>` 元素并未重新加载（`readyState=4`、未报错），`loadeddata` 不会再触发，于是 `is-video-ready` 永远为 false，`v-if="!ready"` 的首字占位一直显示。旧版浅色渐变占位也在，只是不明显；换成深色放映卡后暴露。
 - 修复：watch 源改为原始字符串 `` `${props.video.id}@${props.video.active_rev ?? ''}` ``，只有身份/索引版本真的变化才重置；`src` 带 `?v=rev`，版本变化时仍会重新加载并触发 `loadeddata`。
 - 验证：新增 `ui-e2e.mjs` 回归断言「刷新列表不丢已加载的真实封面」，CDP 实测刷新前后 `coversReady` 均为 5/5、同一 `<video>` 元素保持 `readyState=4`；真实套件 **26/26**。浏览器若缓存了旧 `index.html`，需 **Ctrl+F5** 一次才能拿到新 JS（`index-n3HIcZm0.js`）。
+
+
+### 11.2 2026-12-27 下午：同窗画面 OCR 噪声展示清理
+
+- 用户反馈：李宏毅课程片段（Simplification 1 页）里「同窗画面」把 0/1 网格的几十行 OCR 原文全铺出来，又长又丑。
+- 新增 `src/utils/text.ts` 的 `tidyOcrText()`：**仅展示层**清洗——丢掉纯数字/符号行、单/双字符碎片（L / T / xi / xN…）和重复行，保留有信息的文字并拼成一段；不修改 `hit.ocr_text`、索引、检索或任何指标。
+- `EvidenceCard.vue`：OCR 主证据、同窗画面（OCR context）、详情关键帧说明都走 tidy；同窗画面超过 110 字符时默认 3 行截断并提供「展开全文 / 收起」。
+- `WatchView.vue`：左侧「关键画面」列表的 OCR 文本与图片 alt 同步 tidy；`ExperimentsView.vue`：逐题明细展开后的 OCR hits 文本同步 tidy。
+- 效果：`receptive field` 的同窗画面从 30+ 行变为一行「Simplification 1 3 x3 x3 weights Receptive field」（见 `_analysis/shots/v2/ocrfix-watch-full.png`）。
+- 复验：真实套件 **26/26**、mock 套件 **28/28**；新 dist 为 `index-Bg-ogN_K.js` / `index-CIcYQcmr.css`。

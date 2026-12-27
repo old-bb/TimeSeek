@@ -2,7 +2,7 @@
   "suite": "real",
   "base": "http://127.0.0.1:8000",
   "tag": "real",
-  "generated_at": "2026-12-27T06:55:00.592Z",
+  "generated_at": "2026-12-27T07:15:29.772Z",
   "passed": 26,
   "failed": 0,
   "pageErrors": [],
@@ -76,7 +76,7 @@
     {
       "name": "播放位置落在目标 seek_ms 附近（首条）",
       "ok": true,
-      "detail": "目标=47000ms 实际=47711ms"
+      "detail": "目标=47000ms 实际=47727ms"
     },
     {
       "name": "未选中时无卡片高亮（仅当前卡片）",
@@ -91,7 +91,7 @@
     {
       "name": "timeupdate 只读位置：播放继续前进、没有反复 set currentTime",
       "ok": true,
-      "detail": "第一次=47711ms → 第二次=48675ms"
+      "detail": "第一次=47727ms → 第二次=48689ms"
     },
     {
       "name": "播放时按 currentTime 高亮字幕/当前时间",

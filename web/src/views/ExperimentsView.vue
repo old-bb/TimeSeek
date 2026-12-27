@@ -22,6 +22,7 @@ import {
   fmtTimePrecise,
   pickText,
 } from '../utils/format'
+import { tidyOcrText } from '../utils/text'
 import Icon from '../components/Icon.vue'
 
 /**
@@ -1307,7 +1308,7 @@ onBeforeUnmount(() => {
                                 <span class="td-hit-time num">
                                   {{ hit.anchorMs !== null ? fmtTimePrecise(hit.anchorMs) : '—' }}
                                 </span>
-                                <span class="td-hit-text">{{ hit.primaryText }}</span>
+                                <span class="td-hit-text">{{ hit.source === 'ocr' ? tidyOcrText(hit.primaryText) : hit.primaryText }}</span>
                                 <span class="td-hit-score num">score {{ fmtScore(hit.score) }}</span>
                               </li>
                             </ol>

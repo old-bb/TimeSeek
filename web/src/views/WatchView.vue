@@ -40,6 +40,7 @@ import {
   searchErrorHint,
 } from '../utils/labels'
 import { fmtTime, fmtTimePrecise } from '../utils/format'
+import { tidyOcrText } from '../utils/text'
 import EvidenceCard from '../components/EvidenceCard.vue'
 import Icon from '../components/Icon.vue'
 
@@ -1127,7 +1128,7 @@ onBeforeUnmount(() => {
                     <img
                       v-if="!brokenFrames[item.frame_id] && frameSrc(item)"
                       :src="frameSrc(item)"
-                      :alt="`关键帧 ${fmtTime(item.pts_ms)}：${item.ocr_text || '无画面文字'}`"
+                      :alt="`关键帧 ${fmtTime(item.pts_ms)}：${tidyOcrText(item.ocr_text) || '无画面文字'}`"
                       loading="lazy"
                       decoding="async"
                       @error="brokenFrames[item.frame_id] = true"
@@ -1142,8 +1143,8 @@ onBeforeUnmount(() => {
                     </span>
                   </span>
                   <span class="frame-body">
-                    <span class="frame-ocr" :class="{ 'is-empty': !(item.ocr_text || '').trim() }">
-                      {{ (item.ocr_text || '').trim() || '（该帧未识别到文字）' }}
+                    <span class="frame-ocr" :class="{ 'is-empty': !tidyOcrText(item.ocr_text) }">
+                      {{ tidyOcrText(item.ocr_text) || '（该帧未识别到文字）' }}
                     </span>
                     <span v-if="frameEvidenceRanks[item.frame_id]?.length" class="ev-tag">
                       <Icon name="target" :size="11" />

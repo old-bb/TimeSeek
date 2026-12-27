@@ -82,3 +82,10 @@
 - 验证：新增 e2e 断言「刷新列表不丢已加载的真实封面」→ 真实套件 **26/26**；CDP 刷新前后 coversReady 5/5、同一 video 元素 readyState=4。
 - 同时说明：卡片上的「语音」「画面」是两条已建好的证据通道（asr 语音字幕 / ocr 课件文字）；悬停有 title；两者都有时 fusion 才用双路。
 - 重新构建后 dist 为 `index-n3HIcZm0.js` / `index-Cra7wcKE.css`；需 Ctrl+F5 或强刷一次。
+
+
+### 2026-12-27 下午：同窗画面 OCR 噪声美化
+- 用户反馈「同窗画面」把 0/1 网格 OCR 原文（30+ 行）全铺出来太丑。
+- 新增 `web/src/utils/text.ts` `tidyOcrText()` 展示层清洗（纯数字/符号行、单双字符碎片、重复行丢弃；保留有信息行），不改 `hit.ocr_text`/索引/指标。
+- `EvidenceCard` 主 OCR 证据/同窗画面/关键帧说明、`WatchView` 关键画面列表、`ExperimentsView` 展开 hits 统一 tidy；同窗画面 >110 字默认 3 行截断 + 展开全文。
+- 效果：`receptive field` 同窗画面 30+ 行 → 一行「Simplification 1 3 x3 x3 weights Receptive field」；验证真实 26/26、mock 28/28；dist `index-Bg-ogN_K.js` / `index-CIcYQcmr.css`。
