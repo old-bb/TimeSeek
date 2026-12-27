@@ -413,6 +413,16 @@ async function realSuite() {
   const emptyQuery = await evaluate(`(() => ({ error: document.querySelector('.field-error')?.textContent?.trim() || '', cards: document.querySelectorAll('.evidence-card').length, query: document.querySelector('.results-query')?.textContent?.trim() || '' }))()`)
   check('空查询不发请求并给出内联提示', emptyQuery.error.includes('请输入问题或关键词') && emptyQuery.cards > 0, `error="${emptyQuery.error}"`)
 
+  /* 视频库：点击「刷新」只刷新数据，不应把已加载的真实首帧封面打回首字占位 */
+  await navigate(`${BASE}/`)
+  await waitFor(`document.querySelectorAll('.cover.is-video-ready').length >= 1`, '视频库封面首帧加载', 15000).catch(() => {})
+  await sleep(1500)
+  const coverBefore = await evaluate(`({ ready: document.querySelectorAll('.cover.is-video-ready').length, total: document.querySelectorAll('.cover').length })`)
+  await evaluate(`document.querySelector('.toolbar-refresh')?.click()`)
+  await sleep(1200)
+  const coverAfter = await evaluate(`({ ready: document.querySelectorAll('.cover.is-video-ready').length, total: document.querySelectorAll('.cover').length, notice: document.querySelector('.notice-banner')?.textContent?.trim() || '' })`)
+  check('刷新列表不丢已加载的真实封面', coverBefore.ready > 0 && coverAfter.ready >= coverBefore.ready && coverAfter.total === coverBefore.total, `before=${coverBefore.ready}/${coverBefore.total} after=${coverAfter.ready}/${coverAfter.total}`)
+
   /* 搜索错误 / 空结果由 mock 套件覆盖；此处检查真实页无 JS 异常 */
   check('真实后端工作台无页面 JS 异常 / console.error', pageErrors.length === 0 && consoleErrors.length === 0, [...pageErrors, ...consoleErrors].slice(0, 2).join(' | '))
 }

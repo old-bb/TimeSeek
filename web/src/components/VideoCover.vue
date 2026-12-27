@@ -36,8 +36,11 @@ const tone = computed(() => {
   return hash % 6
 })
 
+// 只有“视频身份 / 索引版本”真的变化时才重置封面状态。
+// 之前 watch 返回新数组，每次“刷新”列表都会误触发：ready 被清成 false，
+// 但 <video> 并没有重新加载，于是 loadeddata 不再触发，封面永远退回首字占位。
 watch(
-  () => [props.video.id, props.video.active_rev],
+  () => `${props.video.id}@${props.video.active_rev ?? ''}`,
   () => {
     ready.value = false
     failed.value = false

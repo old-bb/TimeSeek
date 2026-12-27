@@ -342,5 +342,13 @@ web/
 - 实验报告：改为编辑式数据页（宋体大标题、无卡片壳的细线表格、史册式数字）；去掉 `01/02/03` 编号、`group = all`、`trials · 120 行`、`config/calibration/summary` 等英文小标签与重复口径段落；主表隐藏每格重复的 `正例 n=`（样本列保留真实分母）、模式英文代码；配置快照 / 校准记录改为 `<details>` 折叠（默认收起）；`指标说明` 保留。
 - 清除 AI 风格小字：全站隐藏 `.eyebrow` 眉标；删除「TimeSeek · 本地视频知识库」「提问定位」「评测与校准」等 kicker、`kbd Enter`、`按 Enter 提交`、`返回证据数 top_k` 等；必要的数据标签（分母、分数、阈值、口径）保留。
 - 文案：`检索证据`→`检索`、`跳到证据`→`回到原片`、`查看详情与关键帧`→`详情与关键帧`、`原始字幕`→`字幕`、`命中锚点`→`定位`；弱证据说明改为一句。
-- 验证：`npm run typecheck`、`npm run build` 通过；真实后端 UI 走查 **25/25**（`screenshots/e2e-report-real.json`），mock 套件 **28/28**（`screenshots/e2e-report-mock.json`）；真实截图 `real-*.png` 全部重截；无页面 JS 异常；390px 设备视口无横向溢出（CDP 实测 `scrollWidth=390`）。
+- 验证：`npm run typecheck`、`npm run build` 通过；真实后端 UI 走查 **26/26**（`screenshots/e2e-report-real.json`；含“刷新列表不丢已加载的真实封面”回归断言），mock 套件 **28/28**（`screenshots/e2e-report-mock.json`）；真实截图 `real-*.png` 全部重截；无页面 JS 异常；390px 设备视口无横向溢出（CDP 实测 `scrollWidth=390`）。
 - 测试脚本同步：`scripts/ui-capture.mjs` / `ui-e2e.mjs` 的断言同步新文案与墨色选中态；未改后端、未改数据/实验指标。
+
+
+### 11.1 2026-12-27 下午修复：点「刷新」后真实封面退回占位字的问题
+
+- 现象：视频库首屏封面显示真实首帧；点击「刷新」后封面变成深色首字占位卡（李 / N / 从 / 模）。
+- 根因：`VideoCover.vue` 的 `watch(() => [props.video.id, props.video.active_rev], ...)` 返回新数组。Vue 3 对 getter 返回的新数组按引用比较，**每次列表刷新**（`videos.value` 被新对象替换）都会触发回调，把 `ready=false`；但 `<video>` 元素并未重新加载（`readyState=4`、未报错），`loadeddata` 不会再触发，于是 `is-video-ready` 永远为 false，`v-if="!ready"` 的首字占位一直显示。旧版浅色渐变占位也在，只是不明显；换成深色放映卡后暴露。
+- 修复：watch 源改为原始字符串 `` `${props.video.id}@${props.video.active_rev ?? ''}` ``，只有身份/索引版本真的变化才重置；`src` 带 `?v=rev`，版本变化时仍会重新加载并触发 `loadeddata`。
+- 验证：新增 `ui-e2e.mjs` 回归断言「刷新列表不丢已加载的真实封面」，CDP 实测刷新前后 `coversReady` 均为 5/5、同一 `<video>` 元素保持 `readyState=4`；真实套件 **26/26**。浏览器若缓存了旧 `index.html`，需 **Ctrl+F5** 一次才能拿到新 JS（`index-n3HIcZm0.js`）。

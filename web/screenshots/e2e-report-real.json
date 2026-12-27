@@ -2,8 +2,8 @@
   "suite": "real",
   "base": "http://127.0.0.1:8000",
   "tag": "real",
-  "generated_at": "2026-12-26T19:40:42.859Z",
-  "passed": 25,
+  "generated_at": "2026-12-27T06:55:00.592Z",
+  "passed": 26,
   "failed": 0,
   "pageErrors": [],
   "consoleErrors": [],
@@ -76,7 +76,7 @@
     {
       "name": "播放位置落在目标 seek_ms 附近（首条）",
       "ok": true,
-      "detail": "目标=47000ms 实际=47704ms"
+      "detail": "目标=47000ms 实际=47711ms"
     },
     {
       "name": "未选中时无卡片高亮（仅当前卡片）",
@@ -91,7 +91,7 @@
     {
       "name": "timeupdate 只读位置：播放继续前进、没有反复 set currentTime",
       "ok": true,
-      "detail": "第一次=47704ms → 第二次=48657ms"
+      "detail": "第一次=47711ms → 第二次=48675ms"
     },
     {
       "name": "播放时按 currentTime 高亮字幕/当前时间",
@@ -127,6 +127,11 @@
       "name": "空查询不发请求并给出内联提示",
       "ok": true,
       "detail": "error=\"请输入问题或关键词后再检索。\""
+    },
+    {
+      "name": "刷新列表不丢已加载的真实封面",
+      "ok": true,
+      "detail": "before=5/5 after=5/5"
     },
     {
       "name": "真实后端工作台无页面 JS 异常 / console.error",
