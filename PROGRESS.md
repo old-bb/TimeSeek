@@ -89,3 +89,12 @@
 - 新增 `web/src/utils/text.ts` `tidyOcrText()` 展示层清洗（纯数字/符号行、单双字符碎片、重复行丢弃；保留有信息行），不改 `hit.ocr_text`/索引/指标。
 - `EvidenceCard` 主 OCR 证据/同窗画面/关键帧说明、`WatchView` 关键画面列表、`ExperimentsView` 展开 hits 统一 tidy；同窗画面 >110 字默认 3 行截断 + 展开全文。
 - 效果：`receptive field` 同窗画面 30+ 行 → 一行「Simplification 1 3 x3 x3 weights Receptive field」；验证真实 26/26、mock 28/28；dist `index-Bg-ogN_K.js` / `index-CIcYQcmr.css`。
+
+
+### 2026-12-27 晚：项目文档按用户提供的设计样例重写（22 页 → 27 页）
+- 用户提供样例 `D:\ai+pdf\设计方案_学情诊断与个性化学习智能体.pdf`（20 页、约 37 表、15 图），要求“按这种来写”；先确认了写法与老师各材料格式（项目文档/运行说明 .docx，PPT .pptx，源码 .zip，分工表/个人贡献纸质）。
+- 新写 `docs/build_report_v2.py`（python-docx）：黑白学术版式（宋体正文、黑体标题、页眉页码、三线表、图注表注），重构为：标题+产品速览 → 1 需求分析 → 2 方案设计（2.1 架构 / 2.2 数据流 / 2.3 时间轴 / 2.4 四模式融合 / 2.5 校准冻结 / 2.6 索引恢复 / 2.7 OCR 采样 / 2.8 深度学习模型与技术选型）→ 3 功能说明 → 4 结果验证（4.1 框架 / 4.2 样片题库 / 4.3 主结果 / 4.4 分题型与敏感性 / 4.5 失败样例 / 4.6 工程验证 / 4.7 真实素材冒烟 / 4.8 局限）→ 5 创新点（6 项，明确“非新模型”）→ 6 平台/完成方式/数据范围/结果依据/来源登记 → 参考文献 → 附录 A 编号约定 / B 文件索引 / C 复现命令。
+- 新写 `docs/make_figures_v2.py` 生成黑白图 1–5（架构、数据流、校准曲线、Hit 柱状、分题型热图）到 `docs/figures_v2/`；图 4–7 为真实新版截图（video library / watch / detail / experiments）。共 **36 表、9 图、27 页**（LibreOffice 渲染；`_analysis/report_v2_preview.pdf`）。
+- 数据核对：修正 q01 解释（46 s 窗含弱 ASR 0.323，融合≈0.482；48 s 窗无 ASR 取 OCR 单路 0.5215 → fusion 选 48 s）；0/1 噪声是片段共 452 个（单页 33–36 个），非单页 452；bt14 的 `√d_k` OCR 成 `√d k`（screen 词 11 题 0 进 ASR；10 题全命中 OCR，bt14 公式项变形）；其余数字全部取自 reports/ 与真实运行。
+- 旧版 22 页文档备份 `_analysis/backup_项目文档_v1.docx`；`docs/build_report.py` 的 `build_project_report()` 已停用并抛错，main 改为 `runpy` 调用 v2 后再生成运行说明/分工表/贡献模板；`docs/figures/` 旧彩色图保留给 PPT，不覆盖。
+- 同步更新 `README.md`、`交付材料/README_提交前必读.md`、`docs/答辩提纲与演示脚本.md`、`docs/明日待办与当前状态.md`；重建 `完整源代码.zip`、`GitHub 快照`；提交并 API 推送 GitHub。

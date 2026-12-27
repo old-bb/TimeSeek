@@ -291,6 +291,8 @@ def regen_scripts(doc):
 
 # =========================================================================== 项目文档
 def build_project_report():
+    # 旧版（22 页靛蓝版式）已停用；项目文档由 docs/build_report_v2.py 生成（27 页学术报告版式）。
+    raise RuntimeError("旧版项目文档生成器已停用：请运行 docs/build_report_v2.py；python docs/build_report.py 的 main 已自动调用 v2。")
     doc = new_doc()
     add_page_number_footer(doc)
 
@@ -1048,6 +1050,8 @@ def build_division_and_contribution():
 
 
 if __name__ == "__main__":
-    build_project_report()
+    import runpy
+
+    runpy.run_path(str(Path(__file__).with_name("build_report_v2.py")), run_name="__main__")
     build_runbook()
     build_division_and_contribution()
