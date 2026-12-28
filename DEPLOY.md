@@ -3,7 +3,7 @@
 > 适用：把 TimeSeek 传到 GitHub、给同学/老师一个可访问的网址，以及“数据能不能不放在我电脑上”。
 > 先说结论：**前端是 Vue 静态页，但它依赖 FastAPI 后端（Whisper/OCR/BGE/SQLite/本地视频），所以不能只靠 GitHub Pages；“把整个项目放到一台服务器/公网可访问的机器”是最稳的方式。**
 >
-> **本仓库已发布（2026-12-23）**：`https://github.com/old-bb/TimeSeek`（private，账号 `old-bb` / HS）。代码、文档、报告、截图在 Git 中；4 段样片 mp4（约 77MB）放在 Release `v1.0-samples`（`https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples`）。详见文末 §8“本次实际执行结果”。
+> **本仓库已发布（2026-12-23；2026-12-28 设为 public）**：`https://github.com/old-bb/TimeSeek`（公开，账号 `old-bb` / HS）。代码、文档、报告、截图在 Git 中；4 段样片 mp4（约 77MB）放在 Release `v1.0-samples`（`https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples`）。详见文末 §8“本次实际执行结果”。
 
 ---
 
@@ -214,7 +214,7 @@ git push -u origin main
 ## 7. 我（AI）已为 GitHub 部署准备/未做的事
 
 - ✅ 已更新 `.gitignore`（排除运行环境、模型权重、运行索引/DB、样片 mp4、缓存、提交 ZIP）。
-- ✅ 已 `git init -b main`、提交本地 commit、创建 GitHub 仓库 `old-bb/TimeSeek`（private）并把全部代码/文档/报告推上去；样片 mp4 作为 Release `v1.0-samples` 的 4 个资产上传（见 §4.2、§8）。
+- ✅ 已 `git init -b main`、提交本地 commit、创建 GitHub 仓库 `old-bb/TimeSeek`（2026-12-28 已设为 public）并把全部代码/文档/报告推上去；样片 mp4 作为 Release `v1.0-samples` 的 4 个资产上传（见 §4.2、§8）。
 - ✅ 已写本文件 `DEPLOY.md`；README 顶部已加“部署/在线访问”链接与 Release 下载说明。
 - ❌ 未替你购买/连接云服务器或开启隧道（涉及账号/费用/公网暴露；按上面步骤你自己 10 分钟可完成；需要的话我可以帮你开 Cloudflare 临时隧道试一次，但会临时公开这台电脑的 8000 端口）。
 - ❌ 未在 Linux 上实跑 Docker/systemd（本机无 Docker）；上面命令为标准写法，首次部署请按 §3.5 逐项验证。
@@ -224,9 +224,9 @@ git push -u origin main
 ## 8. 本次实际执行结果（2026-12-23）
 
 - **GitHub 账号**：本机保存的 GitHub 凭据属于 `old-bb`（显示名 HS，id 266442884），有 `repo, workflow, gist` 权限；**不是** `Meatball222`。`Meatball222/Intelligent-Learning-Partner` 是 **private 仓库**，`old-bb` 只有 push/triage/pull（非 admin）权限，不能在其中新建或改设置；所以本次发到 `old-bb/TimeSeek`。若想放到 `Meatball222` 名下：让 `Meatball222` 新建空仓库并把 `old-bb` 加为 collaborator，或把当前仓库 Transfer 过去。
-- **仓库**：`https://github.com/old-bb/TimeSeek`（**private**），描述与 topics 已设置（`multimodal-retrieval`, `video-search`, `whisper`, `rapidocr`, `bge`, `fastapi`, `vue3`, `evidence-retrieval`, `course-project`）。
+- **仓库**：`https://github.com/old-bb/TimeSeek`（**public**，2026-12-28 设为公开），描述与 topics 已设置（`multimodal-retrieval`, `video-search`, `whisper`, `rapidocr`, `bge`, `fastapi`, `vue3`, `evidence-retrieval`, `course-project`）。
 - **内容**：约 150 文件；`app/ scripts/ tests/ web/ docs/ reports/ data/{questions,videos}.json samples/{manifest,README} _work/media 生成脚本 models/models.json`、`交付材料/*.docx|pptx|md`、`README/PROGRESS/DEPLOY`、`.gitignore`。不含 `.venv`、`node_modules`、模型权重、运行 DB/索引、提交 ZIP。
 - **样片**：`https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples`，附件 4 个：`demo.mp4`（3.2MB）、`lecture_main.mp4`（44.2MB）、`blind_test.mp4`（31.1MB）、`new_demo.mp4`（2.4MB）。下载放回 `samples/local/`。
 - **提交方式**：因本机 git push 被重置，改用 GitHub Git Data API 创建 tree/commit 并更新 `main`（提交信息：`feat: TimeSeek 知识时光机 — 多模态长视频知识定位与证据回看系统`；作者 HS <266442884+old-bb@users.noreply.github.com>）。本地 `.git` 已与远端同步。
-- **如何查看**：浏览器登录 GitHub（`old-bb`）→ `https://github.com/old-bb/TimeSeek`（private，只有你/受邀协作者可见）；要公开：该仓库 Settings → General → Danger Zone → Change visibility → Public（或把 `old-bb` 换成你的账号后让我改）。
+- **如何查看**：浏览器直接打开 `https://github.com/old-bb/TimeSeek`（public，无需登录）；2026-12-28 已把可见性设为 Public。大文件（模型/样片/索引）仍不在 Git 中，见 README §2.3.1 与 `docs/组员离线包使用教程.md`。
 - **公开前建议**：`交付材料/` 与 `docs/明日待办与当前状态.md` 里仍有 `【待填】`/过程口吻，公开前可先填组员信息或删掉这些文件（本地保留交作业版）。

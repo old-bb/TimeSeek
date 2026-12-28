@@ -118,3 +118,11 @@
 - `scripts/start_demo.ps1` 重写：自动在 `TIMESEEK_PY` → 项目 `.venv` → `D:\TimeSeek_venv` → PATH 中寻找**依赖完整**的 Python（不再硬编码只认本机 venv）；缺依赖/缺模型/缺前端 dist 时给出准确命令；启动后查询 `/api/videos`，若库内 0 条则明确提示“clone 不带模型/样片/索引”，并给出 Release v1.0-samples、组长数据包与 index_video 三条路径；保留 UTF-8 BOM 以兼容 Windows PowerShell 5.1，已实测。
 - `README.md` 新增 **§2.3.1 组员从 GitHub 克隆后怎么跑**：说明仓库包含 `web/dist`（无需 Node/npm 即可演示）、不包含模型(~580MB)/样片(~77MB)/索引(DB+videos)，private 仓库需先加 collaborator；给出最短路径（向组长要 `models/ + data/ + samples/local/`，或自行 prepare_models + 下载 Release 样片 + 首页导入/命令行建库）与只改前端时的 Node 路径。
 - 结论：**clone 后不能零准备一键看到 demo 视频**；但按 README §2.3.1 可跑通；最快是组长直接发 `models/`、`data/`、`samples/local/` 三个目录给组员覆盖到项目根。
+
+
+### 2026-12-28 晚：仓库公开 + 组员离线包与教程
+- **仓库公开**：`old-bb/TimeSeek` 由 private 改为 public（公开前审计 tracked 文件无 token/密钥/.env/模型/样片/真实片段；Git 历史未含 `_analysis` 与运行期数据）。
+- **组员离线包**：`D:\深度学习实践期末\组员离线包\TimeSeek_组员离线包_v1.zip`，打包 `models/`（faster-whisper-small + bge-small-zh-v1.5，约 556MB）、`data/timeseek.db` + `data/videos/`（**仅 4 段自制样片**，真实 10 分钟公开课片段按 no_reprint 不放入）、`samples/local/`（4 mp4，约 77MB）与教程/说明；`data/timeseek.db` 用 SQLite backup 复制后删除真实片段行并 VACUUM；**不含** Python 依赖（首次安装依赖仍需联网）。
+- **教程**：新增 `docs/组员离线包使用教程.md`（也在压缩包内）：公开 clone → 合并 models/data/samples → `.venv` + requirements → `启动演示.bat` → 验收 4 条视频/Early Stopping/无答案/实验页；含常见问题与边界。README §2.3.1 补充 public 与离线包路径；DEPLOY.md 的 private 描述更新为 public。
+- **验证**：将离线包解压到干净 clone 的临时副本，用独立端口启动，`/api/videos` 应为 4 条、`/api/experiments/latest` 为 test_frozen_v1、demo 搜 Early Stopping 正常；详见最终校验记录。
+- 注：离线包与教程的完整校验记录同步在 `D:\深度学习实践期末\组员离线包\`。

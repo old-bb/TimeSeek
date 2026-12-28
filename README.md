@@ -98,9 +98,11 @@ $vpy = "D:\TimeSeek_venv\Scripts\python.exe"
 
 ### 2.3.1 组员从 GitHub 克隆后怎么跑（2026-12-28）
 
-**先说结论：`git clone` 后不能“一键直接看到 demo 视频”**——仓库已包含**构建好的前端 `web/dist`**、全部前后端源码、题库、报告与文档，但**故意不包含**三类大文件：Python 运行环境/依赖、模型权重（约 580 MB）、运行期索引与样片（`data/timeseek.db`、`data/videos/`、`samples/local/*.mp4`）。GitHub 仓库是 private：先让组长在 **Settings → Collaborators** 邀请你的 GitHub 账号，或由组长给你项目压缩包/网盘。
+**先说结论：`git clone` 后不能“一键直接看到 demo 视频”**——仓库已包含**构建好的前端 `web/dist`**、全部前后端源码、题库、报告与文档，但**故意不包含**三类大文件：Python 运行环境/依赖、模型权重（约 580 MB）、运行期索引与样片（`data/timeseek.db`、`data/videos/`、`samples/local/*.mp4`）。**仓库已于 2026-12-28 设为 public**：直接 `git clone https://github.com/old-bb/TimeSeek.git` 即可，无需 collaborator。组长另有一份 **组员离线包**（`models + data + samples`，约 700 MB，由组长发送，不在 GitHub 仓库里）——见 **`docs/组员离线包使用教程.md`**；用离线包可跳过下面第 2、3 步的模型下载与建库。
 
-**最短路径（推荐，10–20 分钟）**
+**最短路径 A（有离线包，约 5 分钟）：** clone → 解压离线包把 `models/`、`data/`、`samples/` 合并到项目根 → 装 Python 依赖（下面第 1 步）→ 双击 `启动演示.bat`（应显示“已就绪 4 条视频”）。详见 `docs/组员离线包使用教程.md`。
+
+**最短路径 B（没有离线包，从 GitHub 自己准备，10–20 分钟）**
 1. 安装 **Python 3.12**；在项目根目录建虚拟环境并装依赖（首次一次，建议用镜像）：
    ```powershell
    py -3.12 -m venv .venv
