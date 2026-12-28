@@ -1336,7 +1336,7 @@ table(
         ["web/src/{views,components,utils}", "视频库 / 证据工作台 / 实验报告；证据卡、OCR 文本清理（utils/text.ts）", "3.1–3.5"],
         ["web/screenshots/real-*.png、e2e-report-*.json", "真实截图（图 4–7）与浏览器回归报告", "3、4.6"],
         ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–9 与文档/图的生成脚本（表 37–42 由 build_report_v2.py 生成）", "图 1–9、附录 D–E"],
-        ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 14 页答辩 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
+        ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 17 页产品讲解 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
         ["samples/、_work/media/", "4 段样片、manifest、讲稿 scripts.json、题目草稿与生成脚本", "4.2、6.3"],
         ["docs/设计评审与选题评估.md、设计书_原始.md、handoff/", "选题评审与交接包参考（交接包排序夹具 10/10）", "1.1、4.6"],
     ],

@@ -391,7 +391,7 @@ PEOPLE = {
             "`python -m pytest -q` → 58 passed；`python docs/handoff/check_ranking.py --module app.services.rank` → 10/10。",
             "`python -m scripts.doctor --offline` → 8/8；`python -m scripts.e2e_check --port 8010` → 26/26。",
             "`python -m scripts.evaluate_real_ext` → 24 题；核对 rx16 修正后 fusion 83.3%、Hit@3 94.4%、无答案误报 0/6；`reports/latest.json` 仍为 test_frozen_v1。",
-            "核对交付文件：项目文档 32 页/42 表/9 图；PPT 14 页/14 页备注；源码 ZIP 目录结构；材料命名与 README 清单一致。",
+            "核对交付文件：项目文档 32 页/42 表/9 图；PPT 17 页/17 页备注（PPT 8.5 分钟 + 演示 3 分钟）；源码 ZIP 目录结构；材料命名与 README 清单一致。",
         ],
         "problems": [
             "**真实外测把最新运行指针改走。** 首轮用 `--run-id real_ext_v1` 评测时，`run_frozen_test` 把 `reports/latest.json` 写成 real_ext，`/experiments` 会显示外测；发现后恢复为 test_frozen_v1，并加 `--no-latest` 开关与 latest 指针优先读取逻辑，令真实外测与正式冻结测试彻底分离；复验 `/api/experiments/latest` 返回 test_frozen_v1（30 题），58 项 pytest 仍全过。",
