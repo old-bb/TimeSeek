@@ -34,7 +34,7 @@
 - ✅ 冻结测试（`reports/test_frozen_v1/`，24 正例 + 6 无答案）：**fusion Hit@1 83.3%、Hit@3 100%、MRR@3 0.910**，ocr 79.2%/95.8%，keyword 75.0%/95.8%，asr 70.8%/87.5%；四模式无答案误报 0/6；fusion 正例拒答 1/24、延迟中位 37ms/P95 40.6ms。仅画面题 asr 16.7% → ocr 100%；改述题 ocr 83.3% > fusion 66.7%（融合并非每题最好）。补充统计：oracle asr∨ocr 24/24 vs fusion 20/24；McNemar 对 keyword/asr/ocr 的 p=.625/.375/1.000（不显著）。完整表格见 `交付材料/XX组_TimeSeek知识时光机_项目文档.docx` 与 `/experiments`。
 - ✅ **真实素材外测**（`reports/real_ext_v1/`，李宏毅 CNN 10 分钟节选，24 题 = 18 正例 + 6 无答案；项目组事后标注、非独立盲标）：**fusion Hit@1 83.3% / Hit@3 94.4%、MRR .880、无答案误报 0/6**；keyword 33.3/44.4、asr 61.1/72.2、ocr 55.6/77.8%；另账、不参与调参、不覆盖 `test_frozen_v1`（`--no-latest`）。
 - ✅ **Whisper 领域提示 dev 消融**（`reports/asr_prompt_ablation/`）：baseline CER 5.5% / asr Hit@1 61.1% / fusion 83.3%；initial_prompt 6.3% / 72.2% / 83.3%；hotwords 19.7% / 66.7% / 88.9%——hotwords 的 fusion 略高但转写退化，**不采用、不改主配置**。
-- ✅ 文档：设计评审、项目文档（**32 页、42 表、9 图**，六章 + 附录 A–E；源 `docs/build_report_v2.py`）、系统运行说明、**17 页新版产品讲解 PPT**（`docs/build_ppt_v2.py`；主讲 8.5 分钟 + 演示 3 分钟；逐页讲稿见 `docs/PPT_逐页讲稿_17页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A 为组长/项目负责人，A–D 为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。
+- ✅ 文档：设计评审、项目文档（**32 页、42 表、9 图**，六章 + 附录 A–E；源 `docs/build_report_v2.py`）、系统运行说明、**17 页新版产品讲解 PPT**（`docs/build_ppt_v2.py`；主讲 8.5 分钟 + 演示 3 分钟；逐页讲稿见 `docs/PPT_逐页讲稿_17页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A 为组长/项目负责人，A–D 为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。四份个人贡献说明已嵌入真实成果截图（A 2 张、B/C/D 各 1 张）；截图均来自 `web/screenshots/` 与 `docs/figures_v2/`。
 - ⚠️ **未验证/已知边界**：受控样片仍为干净白底课件+合成语音；真实素材外测只有一段 10 分钟公开课、24 题，项目组事后标注、非独立盲标，阈值沿用合成 dev，只作外部抽测；样本量小（dev 24 / test 30 / 外测 18 正例），结论只作趋势参考；未重训/未微调模型；未实现生成式问答、章节、笔记等 P1。详见项目文档 §4.9。
 
 ---

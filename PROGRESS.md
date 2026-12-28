@@ -140,3 +140,10 @@
 - 说明：17 页只是 PPT 页数，**不是 17 分钟**；建议严格按 8:30 + 3:00 排练，别把“客户讲解”讲成逐页念稿。
 
 - **离线包 20:10 重建**：仅更新教程/PDF 以同步 PPT 17 页产品讲解版（PPT 第 11 页、17 页新版）；模型/数据/样片/索引未变；新 SHA-256 `0e7ed449107f2a2f9cc59439534055259f12c4e4f3976d88bc6e5c33964329fd`（653.8 MB / 122 文件）；`SHA256SUMS.txt`、`验证记录.txt` 与 `docs/组员离线包验证记录.txt` 已更新。
+
+
+### 2026-12-28 晚：个人贡献说明补真实成果截图
+- 用户指出个人贡献说明没有成果截图；核对《期末考核说明》附录：“个人贡献说明……成果截图等”，确实要求成果截图/等。原先只在“三、成果文件与截图”列了文件路径，未嵌入图片——已补。
+- `docs/build_team_docs.py` 新增 `SHOTS` + `add_figure()`：A 嵌入 2 张（`web/screenshots/real-experiments.png` test_frozen_v1 主表 + `docs/figures_v2/fig5_type_heatmap.png` 分题型热图）；B 1 张（`real-watch-detail.png`：关键帧/OCR 原文/三路分数）；C 1 张（`real-watch-seek.png`：点击后 00:47、seeked 误差 0 ms）；D 1 张（`real-experiments.png`：修复 latest 指针后实验页仍为 test_frozen_v1）。四份均有真实成果截图；每张图下有说明与对应成员工作。
+- 重新生成 4 份 docx 并渲染检查：A 3 页（2 图）；B 2 页、C 2 页、D 2 页（D 截图缩至 9.8cm 并合并一条不足，避免第 3 页只剩一行）；A 仍承担最多内容；仍无“贡献度/占比/百分比/多少”类字段，姓名/学号仍占位。
+- README_提交前必读已更新为“已嵌入真实成果截图（A 2 张、B/C/D 各 1 张）”，并加核对项；`_analysis/team_{A,B,C,D}_preview.pdf` 已更新；源码 ZIP 重建并推 GitHub。

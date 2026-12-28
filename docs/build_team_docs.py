@@ -398,11 +398,51 @@ PEOPLE = {
             "**rx16 区间边界误差 1.22 s。** 初始按目标页起点 220 s 标注，但答案 ASR 句 a94 从 218.78 s 起、a107 至 256.24 s；按页面切会误伤正确命中。按证据单元边界修正区间后重跑，并在文档中注明区间标注依据。",
         ],
         "gaps": [
-            "验收主要在本机完成，未在第二台机器上从零复建模型与依赖；跨机器复现仍需按运行说明验证。",
-            "真实素材外测题库 24 题由项目组标注，未做第二人独立盲标；错误分析仍有主观成分。",
+            "验收主要在本机完成，未在第二台机器上从零复建模型与依赖；真实外测 24 题由项目组标注、未做第二人独立盲标——错误分析仍有主观成分。",
         ],
     },
 }
+
+
+SHOTS = {
+    "A": [
+        (ROOT / "web" / "screenshots" / "real-experiments.png",
+         "成果截图 1：真实后端 /experiments —— test_frozen_v1 主表（fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6；A 负责的冻结评测与报告）", 15.6),
+        (ROOT / "docs" / "figures_v2" / "fig5_type_heatmap.png",
+         "成果图 2：分题型 Hit@1 热图（项目文档 图 9；仅画面题 ASR 16.7% → OCR 100%；A 负责的补充统计与误差分析）", 14.4),
+    ],
+    "B": [
+        (ROOT / "web" / "screenshots" / "real-watch-detail.png",
+         "成果截图：真实后端证据详情 —— 关键画面（关键帧）、OCR 原文与三路分数（B 负责的 OCR / 证据单元 / 关键帧生成）", 15.6),
+    ],
+    "C": [
+        (ROOT / "web" / "screenshots" / "real-watch-seek.png",
+         "成果截图：真实后端工作台 —— 点击首条证据后回到 00:47（锚点 48.0 s、预播 1 s、seeked 误差 0 ms；C 负责的播放器联动与证据交互）", 15.6),
+    ],
+    "D": [
+        (ROOT / "web" / "screenshots" / "real-experiments.png",
+         "成果截图：修复 latest 指针后，真实后端 /experiments 仍显示 test_frozen_v1（30 题 / 120 条明细；D 负责的评测脚本小修与验收复核）", 9.8),
+    ],
+}
+
+
+def add_figure(d, path: Path, caption: str, width_cm: float = 15.6):
+    """Insert a real screenshot/figure with a caption (keeps image+caption together)."""
+    path = Path(path)
+    if not path.exists():
+        p(d, f"[缺图：{path}]", size=9, color=GRAY, indent=False)
+        return
+    para = d.add_paragraph()
+    para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    para.paragraph_format.keep_with_next = True
+    para.paragraph_format.space_before = Pt(5)
+    para.paragraph_format.space_after = Pt(1)
+    para.add_run().add_picture(str(path), width=Cm(width_cm))
+    cap = d.add_paragraph()
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.space_after = Pt(7)
+    r = cap.add_run(caption)
+    font(r, size=8.2, color=GRAY)
 
 
 def build_person(key: str):
@@ -423,6 +463,9 @@ def build_person(key: str):
     heading(d, "三、成果文件与截图")
     for x in info["files"]:
         bullet(d, x)
+    p(d, "以下为本人参与成果的真实页面截图 / 图示（截图文件保存在 web/screenshots/ 与 docs/figures_v2/；如本人有更直接的操作截图，可在 Word 中追加/替换）。", size=8.8, color=GRAY, indent=False, before=2, after=2)
+    for shot_path, caption, width_cm in SHOTS.get(key, []):
+        add_figure(d, shot_path, caption, width_cm)
     heading(d, "四、测试记录")
     for x in info["tests"]:
         bullet(d, x)

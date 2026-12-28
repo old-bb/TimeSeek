@@ -35,3 +35,6 @@ samples/local/*.mp4
 # ===== 本地分析草稿 / 安装日志 =====
 _analysis/
 web/_npm-install.log
+
+# Office 临时锁文件（打开 docx/pptx 时生成，不能提交）
+~$*
