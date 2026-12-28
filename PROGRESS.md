@@ -126,3 +126,7 @@
 - **教程**：新增 `docs/组员离线包使用教程.md`（也在压缩包内）：公开 clone → 合并 models/data/samples → `.venv` + requirements → `启动演示.bat` → 验收 4 条视频/Early Stopping/无答案/实验页；含常见问题与边界。README §2.3.1 补充 public 与离线包路径；DEPLOY.md 的 private 描述更新为 public。
 - **验证**：将离线包解压到干净 clone 的临时副本，用独立端口启动，`/api/videos` 应为 4 条、`/api/experiments/latest` 为 test_frozen_v1、demo 搜 Early Stopping 正常；详见最终校验记录。
 - 注：离线包与教程的完整校验记录同步在 `D:\深度学习实践期末\组员离线包\`。
+
+- **离线包最终成品（2026-12-28 晚）**：`D:\深度学习实践期末\组员离线包\TimeSeek_组员离线包_v1.zip`，**653.8 MB（Windows 显示 623.6 MB）**，SHA-256 `0c1aa075e75a85283b8214cb310f1a7998585dc091af14913003994f53b618bb`，解压约 751 MB / 122 个文件；含 `models/`（582.6 MB）、`data/`（87.3 MB：4 条自制视频索引，真实课片段行已删）、`samples/local/`（80.8 MB，4 mp4）、教程 md + **教程 PDF（0.5 MB）** + `先看这里.txt`。同目录有 `SHA256SUMS.txt`、`验证记录.txt`（副本 `docs/组员离线包验证记录.txt`）。
+- **验证**：`git archive HEAD` 到空目录（195 文件）→ 覆盖离线包（121 文件）→ 独立端口 8001 启动：health 全 ready、`/api/videos` 4 条、`/api/experiments/latest` test_frozen_v1（30 题 / 120 trials）、demo 搜 Early Stopping `ok` 48000ms / OCR 0.521、`/media` Range 206、首页 200；无真实片段；SQLite integrity ok；VALIDATION PASS。随后只在包内补了教程 PDF（数据未变）。
+- **公开仓库**：`old-bb/TimeSeek` 已由 private 改为 **public**（2026-12-28 18:4x）；匿名 API/raw 教程/Release 均 200；README §2.3.1、DEPLOY 的 private 描述与离线包尺寸已更新；`docs/组员离线包使用教程.md`、`docs/组员离线包使用教程.pdf`、`docs/组员离线包验证记录.txt` 已入库。

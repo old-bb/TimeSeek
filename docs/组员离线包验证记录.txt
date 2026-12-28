@@ -1,0 +1,40 @@
+TimeSeek 组员离线包 v1 · 构建与验证记录
+==========================================
+
+构建时间：2026-12-28
+文件：TimeSeek_组员离线包_v1.zip
+大小：653.8 MB（十进制）/ 623.6 MB（Windows 资源管理器）
+SHA-256：0c1aa075e75a85283b8214cb310f1a7998585dc091af14913003994f53b618bb
+SHA256SUMS.txt 已同目录提供，可用 `Get-FileHash .\TimeSeek_组员离线包_v1.zip -Algorithm SHA256` 校验。
+
+内容清单（解压约 751 MB，122 个文件）
+- models/                 约 583 MB   faster-whisper-small + bge-small-zh-v1.5 + models.json
+- data/                   约 87 MB    timeseek.db（4 条视频）、data/videos/（4 个索引目录）、videos.json、questions.jsonl
+- samples/local/          约 81 MB    demo.mp4、lecture_main.mp4、blind_test.mp4、new_demo.mp4
+- 组员离线包使用教程.md、组员离线包使用教程.pdf、先看这里.txt
+
+安全/范围
+- 真实 10 分钟公开课片段（no_reprint=1）及其索引行已从离线包剔除：不含 b621384b-2fbf-4e6c-98f5-60eea8edbb32；
+- 不含 Python 依赖包（首次 pip install 依赖需联网）、不含账号/token/个人数据。
+- 仅组内使用；不需要上传 GitHub 或公开网盘。源码仓库本身已公开：https://github.com/old-bb/TimeSeek
+
+干净克隆验证（2026-12-28，实际执行）
+1) 用 `git archive HEAD` 把当前公开仓库解到空目录（195 个文件，模拟组员 clone）→ 解压离线包覆盖（121 个文件；成品包随后加入了 0.5 MB 教程 PDF，共 122 个文件，数据/模型/样片与验证时完全一致）。
+2) 从该临时目录启动后端（独立端口 8001，使用本机已验证的 Python 环境）。
+3) 结果：
+   - /api/health：offline=true，asr_ready / ocr_ready / embed_ready 均 true；
+   - /api/videos：4 条（demo r2、lecture_main r1、blind_test r1、new_demo r1）；
+   - /api/experiments/latest：run_id=test_frozen_v1，state=ready，trials=120（30 题 × 4 模式）；
+   - demo 搜索 "Early Stopping"：status=ok，首条 anchor_ms=48000（OCR，final=0.521）；
+   - /api/videos/{demo}/media Range: bytes=0-1023 → 206，返回 1024 字节；
+   - 首页 `/`：200，引用 index-Bg-ogN_K.js / index-CIcYQcmr.css，SPA 正常；
+   - 真实片段 ID 目录不存在；
+   - SQLite `PRAGMA integrity_check` = ok；videos=4、jobs=7、revisions=5、units=430、frames=40、windows=249。
+4) 结论：VALIDATION PASS。
+
+说明
+- 该验证是在“clone 源码 + 离线包”后的真实数据/接口层，不是只读静态页面。
+- 组员机器仍需：安装 Python 3.12 → `.venv` + `pip install -r requirements.txt`（首次联网）→ 双击 `启动演示.bat`。
+- 详细步骤、预期与排障见 `组员离线包_使用教程.md`；仓库内同步在 `docs/组员离线包使用教程.md`。
+
+成品补充：最终压缩包加入 `组员离线包使用教程.pdf`（0.5 MB），压缩包 122 个文件、653.8 MB（Windows 623.6 MB）；数据/模型/样片与上面 121 文件的验证包一致。SHA256SUMS.txt 已更新为最终包哈希。
