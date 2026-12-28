@@ -79,7 +79,7 @@ scp -r D:\深度学习实践期末\TimeSeek user@IP:~/TimeSeek
 ```
 > 只传运行必需也行：`app/ scripts/ web/ web/dist/ models/ samples/ data/ reports/ config.json requirements.txt …`；其中 `models/`（580MB）与 `data/`（含 `timeseek.db`、`data/videos/` 索引约 83MB）都在。传之前先**停掉本地服务**（Windows 上 SQLite WAL 文件才干净；或用 `sqlite3 timeseek.db ".backup ..."`）。建议打包：`tar -czf timeseek-deploy.tar.gz --exclude=.venv --exclude=node_modules --exclude=.git --exclude=交付材料 --exclude=_work TimeSeek`，再 `scp` 这一个包。
 
-**方式 B（从 GitHub clone + 重建，干净）**：服务器 `git clone` 后：
+**方式 B（从 GitHub clone + 重建，干净）**：服务器 `git clone` 后（Windows 组员的克隆运行说明另见 README §2.3.1；本节是 Linux 服务器版）：
 ```bash
 sudo apt update && sudo apt install -y python3.12-venv python3-pip nginx
 cd TimeSeek

@@ -112,3 +112,9 @@
 - 复验：`pytest` 58 未改；`scripts.evaluate_real_ext`、`scripts.extra_stats`、`scripts.asr_prompt_ablation` 成功；`docs/build_report_v2.py` → 32 页/42 表/9 图；`docs/build_ppt_v2.py` → 14 页；四个 personal docs 渲染 2 页/份。
 
 - **补充修复（2026-12-28 15:2x）**：真实外测写进 `reports/real_ext_v1/` 后，`/api/experiments/latest` 曾返回 real_ext_v1（`latest_experiment` 只按 created_at 取最新目录、忽略 `reports/latest.json`）。已改为优先读取 latest.json 指针（回退到最新目录），重启后验证 `/api/experiments/latest` 返回 `test_frozen_v1`（30 题、fusion 83.3/100）、58 项 pytest 通过；`--no-latest` 语义现在成立。该小修写入项目文档 §4.7、§4.6 与成员 D 贡献说明。
+
+
+### 2026-12-28 傍晚：组员从 GitHub 克隆运行的可移植性修正
+- `scripts/start_demo.ps1` 重写：自动在 `TIMESEEK_PY` → 项目 `.venv` → `D:\TimeSeek_venv` → PATH 中寻找**依赖完整**的 Python（不再硬编码只认本机 venv）；缺依赖/缺模型/缺前端 dist 时给出准确命令；启动后查询 `/api/videos`，若库内 0 条则明确提示“clone 不带模型/样片/索引”，并给出 Release v1.0-samples、组长数据包与 index_video 三条路径；保留 UTF-8 BOM 以兼容 Windows PowerShell 5.1，已实测。
+- `README.md` 新增 **§2.3.1 组员从 GitHub 克隆后怎么跑**：说明仓库包含 `web/dist`（无需 Node/npm 即可演示）、不包含模型(~580MB)/样片(~77MB)/索引(DB+videos)，private 仓库需先加 collaborator；给出最短路径（向组长要 `models/ + data/ + samples/local/`，或自行 prepare_models + 下载 Release 样片 + 首页导入/命令行建库）与只改前端时的 Node 路径。
+- 结论：**clone 后不能零准备一键看到 demo 视频**；但按 README §2.3.1 可跑通；最快是组长直接发 `models/`、`data/`、`samples/local/` 三个目录给组员覆盖到项目根。

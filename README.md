@@ -96,6 +96,40 @@ $vpy = "D:\TimeSeek_venv\Scripts\python.exe"
 
 首次请求语义检索时若模型尚未预热，约需数秒加载 BGE；服务启动后会在后台预热（日志 `embedding model warmed up`），之后 fusion 检索约 30–100 ms。
 
+### 2.3.1 组员从 GitHub 克隆后怎么跑（2026-12-28）
+
+**先说结论：`git clone` 后不能“一键直接看到 demo 视频”**——仓库已包含**构建好的前端 `web/dist`**、全部前后端源码、题库、报告与文档，但**故意不包含**三类大文件：Python 运行环境/依赖、模型权重（约 580 MB）、运行期索引与样片（`data/timeseek.db`、`data/videos/`、`samples/local/*.mp4`）。GitHub 仓库是 private：先让组长在 **Settings → Collaborators** 邀请你的 GitHub 账号，或由组长给你项目压缩包/网盘。
+
+**最短路径（推荐，10–20 分钟）**
+1. 安装 **Python 3.12**；在项目根目录建虚拟环境并装依赖（首次一次，建议用镜像）：
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   # torch / torchvision 按平台单独装（CPU 版即可），见 requirements.txt 注释
+   ```
+   `启动演示.bat` 会自动寻找可用的 Python（`TIMESEEK_PY` → `.venv` → `D:\TimeSeek_venv` → PATH）。
+2. 下载模型（首次联网一次，约 580 MB）：
+   ```powershell
+   python -m scripts.prepare_models --root models --endpoint https://hf-mirror.com
+   python -m scripts.doctor --offline
+   ```
+   或直接向组长要已下载好的 `models/` 文件夹，放到项目根目录。
+3. 准备样片与索引（二选一）：
+   - **最快**：向组长要打包好的 `data/`（含 `timeseek.db`、`data/videos/`）与 `samples/local/`（4 段 mp4），解压到项目根目录，免建库。
+   - **从 GitHub 自己来**：到 [Release `v1.0-samples`](https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples) 下载 `demo.mp4`、`lecture_main.mp4`、`blind_test.mp4`、`new_demo.mp4` 放到 `samples/local/`；双击 `启动演示.bat` 打开首页后逐个“导入视频”等待解析（CPU 约 15–20 分钟）；或命令行：
+     ```powershell
+     python -m scripts.index_video --file samples/local/demo.mp4 --alias demo
+     python -m scripts.index_video --file samples/local/lecture_main.mp4 --alias lecture_main
+     python -m scripts.index_video --file samples/local/blind_test.mp4 --alias blind_test
+     ```
+4. 双击项目根目录 **`启动演示.bat`**（自动找 Python → 检查依赖/模型 → 起 8000 后端 → 健康检查 → 查视频库 → 开浏览器）；脚本会对缺失项给出明确命令。
+5. 浏览器 `http://127.0.0.1:8000/`；`/experiments` 为 `test_frozen_v1`。**真实 10 分钟公开课片段未随仓库分发**，所以 clone 后库内只有 4 段自制样片；`reports/real_ext_v1/` 报告仍在，但 `real_ext_v1` 视频与索引只在组长本机。
+
+**只改前端时**才需要 Node 24.21：`cd web; npm ci; npm run dev`（或 `npm run build` 重建 `web/dist`；正常演示直接托管仓库里的 `web/dist`，不需要 Node/npm）。
+
+> 说明：`data/videos.json` 虽在 Git 中，但索引与样片不在；因此 clone 后首次启动 `启动演示.bat` 会提示“库内没有视频”。这是预期行为，按上面第 3 步补齐即可。旧文档里的 `E:\python`、`C:\db\node.exe`、`D:\TimeSeek_venv` 是本机路径示例，组员请用 `.venv` 或自己的环境。
+
 ### 2.4 三步验收（设计书第 01 节）
 
 1. **视频库** `/`：点“导入视频”，选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化）。等待阶段 `probe → asr → ocr → index` 走完变“已就绪”。（也可直接使用已建库的 demo / lecture_main / blind_test。）
