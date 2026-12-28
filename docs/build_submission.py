@@ -17,7 +17,7 @@ OUT = ROOT / "交付材料"
 OUT.mkdir(parents=True, exist_ok=True)
 TARGET = OUT / "XX组_TimeSeek知识时光机_完整源代码.zip"
 
-TOP_FILES = ["README.md", "PROGRESS.md", "DEPLOY.md", "requirements.txt", "requirements-lock.txt", "config.json", "pytest.ini", ".gitignore"]
+TOP_FILES = ["README.md", "PROGRESS.md", "DEPLOY.md", "requirements.txt", "requirements-lock.txt", "config.json", "pytest.ini", ".gitignore", "启动演示.bat"]
 TREES = {
     "app": ["__pycache__", ".pytest_cache"],
     "scripts": ["__pycache__", ".pytest_cache"],
@@ -58,7 +58,11 @@ def main() -> None:
             if p.suffix in (".pyc", ".pyo") or p.name == ".DS_Store":
                 continue
             if tree == "data":
-                if p.parent != ROOT / "data" or p.name not in DATA_FILES:
+                if p.parent == ROOT / "data" and p.name in DATA_FILES:
+                    pass
+                elif p.parent == ROOT / "data" / "real_ext_v1" and p.name in ("questions.jsonl", "videos.json", "meta.json", "README.md"):
+                    pass
+                else:
                     continue
             if tree == "samples":
                 if p.parent.name == "local" and p.suffix.lower() == ".mp4":

@@ -28,7 +28,7 @@ def empty_experiment() -> dict:
 
 def _read_json(path: Path) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return None
 
@@ -105,6 +105,15 @@ def latest_experiment(settings: Settings) -> dict:
     runs = list_runs(settings.reports_path)
     if not runs:
         return empty_experiment()
+    # Explicit pointer wins: the frozen test run writes reports/latest.json only when
+    # `--no-latest` is NOT passed. Auxiliary runs (real_ext_v1, ASR ablations, ...) must
+    # not silently replace the official /experiments report merely by being newer.
+    pointer = _read_json(settings.reports_path / "latest.json")
+    rid = pointer.get("run_id") if isinstance(pointer, dict) else None
+    if rid:
+        matched = [r for r in runs if r["dir"].name == rid or str(r["summary"].get("run_id")) == rid]
+        if matched:
+            runs = matched
     try:
         return load_experiment(runs[0]["dir"])
     except Exception:  # noqa: BLE001 - an incomplete run must never break the endpoint

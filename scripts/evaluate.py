@@ -46,6 +46,7 @@ def main(argv=None) -> int:
     ap.add_argument("--videos", default=None, help="default: <data_dir>/videos.json")
     ap.add_argument("--reports-dir", default=None, help="default: <reports_dir>")
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--no-latest", action="store_true", help="不更新 reports/latest.json（真实素材外测等附加评测使用）")
     ap.add_argument("--repeats", type=int, default=3, help="test latency repeats per question after warm-up (default 3)")
     ap.add_argument("--top-k", type=int, default=3)
     ap.add_argument("--root", default=str(ROOT))
@@ -104,6 +105,7 @@ def main(argv=None) -> int:
             top_k=args.top_k,
             repeats=args.repeats,
             run_id=args.run_id,
+            update_latest=not args.no_latest,
         )
         summary = result["summary"]
         print(f"run_id: {summary['run_id']}  dir: {result['dir']}")

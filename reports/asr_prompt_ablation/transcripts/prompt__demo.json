@@ -1,0 +1,41 @@
+{
+ "variant": "prompt",
+ "video": "demo",
+ "video_id": "6dc0c0bf-96e6-4f14-b5fb-a1f68dd77866",
+ "rev": "r2",
+ "duration_ms": 90000,
+ "offset_ms": 0,
+ "info": {
+  "language": "zh",
+  "elapsed_ms": 5228
+ },
+ "segments_count": 5,
+ "split_count": 5,
+ "split_segments": [
+  {
+   "start_ms": 80,
+   "end_ms": 6500,
+   "text": "我们把一批样本留出来,不参与训练,用它检查模型,在新数据上的表现。"
+  },
+  {
+   "start_ms": 20420,
+   "end_ms": 24900,
+   "text": "训练误差还在下降,可怀一批样本后,误差却升高了。"
+  },
+  {
+   "start_ms": 25460,
+   "end_ms": 27640,
+   "text": "模型可能记住了训练样本。"
+  },
+  {
+   "start_ms": 45440,
+   "end_ms": 48220,
+   "text": "请记下这项方法的英文名和参数。"
+  },
+  {
+   "start_ms": 65390,
+   "end_ms": 72090,
+   "text": "连续几轮没有改善时,保留验证表现最好的那个版本,最后再做一次独立测试。"
+  }
+ ]
+}

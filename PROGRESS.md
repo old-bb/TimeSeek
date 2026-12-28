@@ -98,3 +98,17 @@
 - 数据核对：修正 q01 解释（46 s 窗含弱 ASR 0.323，融合≈0.482；48 s 窗无 ASR 取 OCR 单路 0.5215 → fusion 选 48 s）；0/1 噪声是片段共 452 个（单页 33–36 个），非单页 452；bt14 的 `√d_k` OCR 成 `√d k`（screen 词 11 题 0 进 ASR；10 题全命中 OCR，bt14 公式项变形）；其余数字全部取自 reports/ 与真实运行。
 - 旧版 22 页文档备份 `_analysis/backup_项目文档_v1.docx`；`docs/build_report.py` 的 `build_project_report()` 已停用并抛错，main 改为 `runpy` 调用 v2 后再生成运行说明/分工表/贡献模板；`docs/figures/` 旧彩色图保留给 PPT，不覆盖。
 - 同步更新 `README.md`、`交付材料/README_提交前必读.md`、`docs/答辩提纲与演示脚本.md`、`docs/明日待办与当前状态.md`；重建 `完整源代码.zip`、`GitHub 快照`；提交并 API 推送 GitHub。
+
+
+### 2026-12-28：P0 全量 + P1 两项增补（第二版）
+- **补充统计**：新增 `scripts/extra_stats.py` → `reports/{test_frozen_v1,real_ext_v1}/extra_stats.json`。冻结 test：MRR@3 fusion .910 / ocr .868 / keyword .833 / asr .785；oracle asr∨ocr 24/24 vs fusion 20/24（差 4 题）；McNemar 对 keyword/asr/ocr：3胜1负 p=.625、4胜1负 p=.375、4胜3负 p=1.000；ok 首条正确 fusion 20/23；错题距离 280.5/190.3/71.1/41.9 s。已写入文档 §4.3/§5.2/附录 D 表 39。
+- **真实素材外测 real_ext_v1**：`data/real_ext_v1/` 24 题（exact 4 / paraphrase 5 / screen 5 / mixed 4 / absent 6；18 正例 + 6 无答案），按李宏毅 CNN 第 9 讲 07:30–17:30 幻灯片/ASR 事后标注；新增 `scripts/evaluate_real_ext.py`、`scripts/evaluate.py --no-latest`、`run_frozen_test(update_latest=...)`；结果：fusion Hit@1 83.3% / Hit@3 94.4% / MRR .880 / 误报 0/6，keyword 33.3/44.4，asr 61.1/72.2，ocr 55.6/77.8；oracle 17/18；fusion vs keyword 9胜0负 p=.0039。rx16 区间按 ASR 证据边界修正为 218000–256500 后重跑；`reports/latest.json` 保持 test_frozen_v1。写入文档 §4.7/表 28/附录 E 表 42。
+- **Whisper 领域提示 dev 消融**：新增 `scripts/asr_prompt_ablation.py`；demo+lecture_main；baseline CER 5.5%，initial_prompt 6.3%（asr Hit@1 61.1→72.2%，fusion 83.3/88.9 不变），hotwords 19.7%（fusion 88.9/94.4，但转写退化、keyword 83.3→66.7）；**不采用 hotwords，不改主配置**。写入文档 §4.8/附录 D 表 41。
+- **项目文档第二版**：32 页、42 表、9 图；新增 §4.7 真实外测、§4.8 领域提示、§4.9 局限；增补 4.2 泄漏检查、4.3 补充统计、5.2 oracle 差距、6.2 四人分工、6.3/6.4 数据与依据；新增附录 D（关键设计取舍、方案对比、补充统计、术语、ASR 消融）与附录 E（real_ext 24 题）；正文补 [1]–[10] 引用。PDF 预览 `_analysis/report_v2_preview.pdf`。
+- **新版 PPT**：`docs/build_ppt_v2.py` → 14 页暖纸/墨色/朱砂编辑式（旧 15 页版备份 `_analysis/backup_项目展示_old.pptx`）；含深度学习技术地图、oracle 差距、真实外测、ASR 消融、四人分工与讲稿备注；PPTX→PDF 14 页逐页渲染检查。
+- **演示保底**：`启动演示.bat` + `scripts/start_demo.ps1`（自检模型、起 8000、健康检查、开浏览器；用当前已启动服务验证）；`docs/演示操作卡.md`（预置链接、期望锚点、Q&A、回退）；`docs/演示备用_截图回放.mp4`（7 帧 ×7 s ≈49 s，截图+字幕无声版，`docs/demo_backup/` 源帧）。
+- **四人分工与四份个人贡献说明**：`docs/build_team_docs.py`；成员A（组长/项目负责人，方案+检索评测+真实外测+文档统稿，篇幅与交付更重）、成员B（语音/画面管线）、成员C（前端/交互）、成员D（测试/运行/材料）；姓名学号待填，不设“贡献度/占比/百分比/多少”类字段；`docs/build_report.py` 与 `docs/build_ppt.py` 旧生成器已停用并转调 v2/团队脚本；旧模板备份 `_analysis/backup_个人贡献说明_模板.docx`、旧分工表备份。
+- **新版答辩脚本**：重写 `docs/答辩提纲与演示脚本.md`（14 页逐页要点、两人 12 分钟分配、20 条追问、数字速查、回退）。
+- 复验：`pytest` 58 未改；`scripts.evaluate_real_ext`、`scripts.extra_stats`、`scripts.asr_prompt_ablation` 成功；`docs/build_report_v2.py` → 32 页/42 表/9 图；`docs/build_ppt_v2.py` → 14 页；四个 personal docs 渲染 2 页/份。
+
+- **补充修复（2026-12-28 15:2x）**：真实外测写进 `reports/real_ext_v1/` 后，`/api/experiments/latest` 曾返回 real_ext_v1（`latest_experiment` 只按 created_at 取最新目录、忽略 `reports/latest.json`）。已改为优先读取 latest.json 指针（回退到最新目录），重启后验证 `/api/experiments/latest` 返回 `test_frozen_v1`（30 题、fusion 83.3/100）、58 项 pytest 通过；`--no-latest` 语义现在成立。该小修写入项目文档 §4.7、§4.6 与成员 D 贡献说明。

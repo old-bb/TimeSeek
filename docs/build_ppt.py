@@ -598,6 +598,8 @@ def slide_team():
 
 
 def build():
+    # 旧版 15 页靛蓝 PPT 已停用：新版 14 页 editorial 版由 docs/build_ppt_v2.py 生成。
+    raise RuntimeError("旧版 PPT 生成器已停用：请运行 docs/build_ppt_v2.py；python docs/build_ppt.py 的 main 已自动调用。")
     slide_cover()
     slide_pain()
     slide_answer()
@@ -619,4 +621,6 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    import runpy
+
+    runpy.run_path(str(Path(__file__).with_name("build_ppt_v2.py")), run_name="__main__")

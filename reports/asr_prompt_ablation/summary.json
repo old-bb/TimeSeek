@@ -1,0 +1,248 @@
+{
+  "meta": {
+    "date": "2026-12-28",
+    "dev_only": true,
+    "note": "仅用 demo + lecture_main（dev）做领域提示消融；不触碰 test_frozen_v1、阈值、生产索引与 config_hash。",
+    "prompt": "以下是机器学习课程的中文讲解，内容涉及模型评估、训练集、验证集、测试集、欠拟合、过拟合、偏差、方差、早停 Early Stopping、L2 正则化、L1 正则化、Dropout、数据增强、批归一化 Batch Normalization、学习率调度、余弦退火 Cosine Annealing、混淆矩阵、精确率、召回率、F1。",
+    "hotwords": "Early Stopping, patience, Dropout, Batch Normalization, Cosine Annealing, L1, L2, F1, TP, FP, FN, TN, ReLU",
+    "variants": [
+      "prompt",
+      "hotwords"
+    ],
+    "reference": "_work/media/scripts.json 的 slides[].narration（TTS 输入原稿），去标点/空白后全片 CER"
+  },
+  "baseline": {
+    "demo": {
+      "cer": 0.0093,
+      "ref_chars": 107,
+      "asr_chars": 107,
+      "segments": 5,
+      "units": 5,
+      "exact_coverage": {
+        "q03": 1.0
+      }
+    },
+    "lecture_main": {
+      "cer": 0.0566,
+      "ref_chars": 3357,
+      "asr_chars": 3383,
+      "segments": 194,
+      "units": 203,
+      "exact_coverage": {
+        "lm01": 1.0,
+        "lm02": 1.0,
+        "lm03": 0.857
+      }
+    },
+    "retrieval": {
+      "keyword": {
+        "hit_at_1": 0.8333,
+        "hit_at_3": 1.0,
+        "hits1": 15,
+        "hits3": 18,
+        "n_positive": 18,
+        "status_counts": {
+          "ok": 15,
+          "weak": 3,
+          "empty": 0
+        }
+      },
+      "asr": {
+        "hit_at_1": 0.6111,
+        "hit_at_3": 0.7778,
+        "hits1": 11,
+        "hits3": 14,
+        "n_positive": 18,
+        "status_counts": {
+          "ok": 10,
+          "weak": 8,
+          "empty": 0
+        }
+      },
+      "ocr": {
+        "hit_at_1": 0.6111,
+        "hit_at_3": 0.8889,
+        "hits1": 11,
+        "hits3": 16,
+        "n_positive": 18,
+        "status_counts": {
+          "ok": 17,
+          "weak": 1,
+          "empty": 0
+        }
+      },
+      "fusion": {
+        "hit_at_1": 0.8333,
+        "hit_at_3": 0.8889,
+        "hits1": 15,
+        "hits3": 16,
+        "n_positive": 18,
+        "status_counts": {
+          "ok": 18,
+          "weak": 0,
+          "empty": 0
+        }
+      }
+    },
+    "exact_coverage": {
+      "q03": 1.0,
+      "lm01": 1.0,
+      "lm02": 1.0,
+      "lm03": 0.857
+    }
+  },
+  "variants": {
+    "prompt": {
+      "videos": {
+        "demo": {
+          "cer": 0.0093,
+          "ref_chars": 107,
+          "asr_chars": 107,
+          "segments": 5,
+          "split_units": 5,
+          "transcribe_elapsed_ms": 5228
+        },
+        "lecture_main": {
+          "cer": 0.0652,
+          "ref_chars": 3357,
+          "asr_chars": 3383,
+          "segments": 247,
+          "split_units": 251,
+          "transcribe_elapsed_ms": 98513
+        }
+      },
+      "exact_coverage": {
+        "q03": 1.0,
+        "lm01": 1.0,
+        "lm02": 0.857,
+        "lm03": 0.857
+      },
+      "retrieval": {
+        "keyword": {
+          "hit_at_1": 0.7222,
+          "hit_at_3": 0.8889,
+          "hits1": 13,
+          "hits3": 16,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 15,
+            "weak": 3,
+            "empty": 0
+          }
+        },
+        "asr": {
+          "hit_at_1": 0.7222,
+          "hit_at_3": 0.7778,
+          "hits1": 13,
+          "hits3": 14,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 11,
+            "weak": 7,
+            "empty": 0
+          }
+        },
+        "ocr": {
+          "hit_at_1": 0.6111,
+          "hit_at_3": 0.8889,
+          "hits1": 11,
+          "hits3": 16,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 17,
+            "weak": 1,
+            "empty": 0
+          }
+        },
+        "fusion": {
+          "hit_at_1": 0.8333,
+          "hit_at_3": 0.8889,
+          "hits1": 15,
+          "hits3": 16,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 18,
+            "weak": 0,
+            "empty": 0
+          }
+        }
+      }
+    },
+    "hotwords": {
+      "videos": {
+        "demo": {
+          "cer": 0.0093,
+          "ref_chars": 107,
+          "asr_chars": 107,
+          "segments": 1,
+          "split_units": 4,
+          "transcribe_elapsed_ms": 3736
+        },
+        "lecture_main": {
+          "cer": 0.2032,
+          "ref_chars": 3357,
+          "asr_chars": 3250,
+          "segments": 235,
+          "split_units": 245,
+          "transcribe_elapsed_ms": 194060
+        }
+      },
+      "exact_coverage": {
+        "q03": 1.0,
+        "lm01": 0.667,
+        "lm02": 0.857,
+        "lm03": 0.857
+      },
+      "retrieval": {
+        "keyword": {
+          "hit_at_1": 0.6667,
+          "hit_at_3": 0.8889,
+          "hits1": 12,
+          "hits3": 16,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 14,
+            "weak": 4,
+            "empty": 0
+          }
+        },
+        "asr": {
+          "hit_at_1": 0.6667,
+          "hit_at_3": 0.8333,
+          "hits1": 12,
+          "hits3": 15,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 10,
+            "weak": 8,
+            "empty": 0
+          }
+        },
+        "ocr": {
+          "hit_at_1": 0.6111,
+          "hit_at_3": 0.8889,
+          "hits1": 11,
+          "hits3": 16,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 17,
+            "weak": 1,
+            "empty": 0
+          }
+        },
+        "fusion": {
+          "hit_at_1": 0.8889,
+          "hit_at_3": 0.9444,
+          "hits1": 16,
+          "hits3": 17,
+          "n_positive": 18,
+          "status_counts": {
+            "ok": 18,
+            "weak": 0,
+            "empty": 0
+          }
+        }
+      }
+    }
+  }
+}

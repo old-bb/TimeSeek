@@ -947,8 +947,9 @@ def build_runbook():
         r = p.add_run(line); set_font(r, name="Consolas", size=8.6, color=RGBColor(0x0F, 0x17, 0x2A))
 
     h1(doc, "7　离线演示与重启复用")
+    bullet(doc, "一键启动：双击项目根目录 `启动演示.bat`（调用 `scripts/start_demo.ps1`）：检查模型与数据 → 若 8000 未运行则后台启动 uvicorn → 等 `/api/health` → 打开浏览器；现场演示前推荐先运行它。")
     bullet(doc, "所有模型、前端资源、字体都在本地；连接器只监听 127.0.0.1；`offline=true` 会设置 HF_HUB_OFFLINE=1；代码中没有任何外部 API 调用或遥测。")
-    bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 4 条视频（实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。")
+    bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。")
     bullet(doc, "演示新上传：选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化），等待 1–2 分钟解析；搜索“知识蒸馏”/“剪枝与量化”，或切换模式比较。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖与模型已就绪，再断网启动；首次检索仍可用。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
@@ -991,6 +992,8 @@ def build_runbook():
 
 # =========================================================================== 分工表 + 个人贡献模板
 def build_division_and_contribution():
+    # 旧版分工表/空白贡献模板已停用：四成员分工表与四份个人贡献说明由 docs/build_team_docs.py 生成。
+    raise RuntimeError("旧版团队文档生成器已停用：请运行 docs/build_team_docs.py；python docs/build_report.py 的 main 已自动调用。")
     # --- 分工表 ---
     doc = new_doc()
     add_page_number_footer(doc, "TimeSeek 知识时光机 · 小组任务分工表")
@@ -1054,4 +1057,4 @@ if __name__ == "__main__":
 
     runpy.run_path(str(Path(__file__).with_name("build_report_v2.py")), run_name="__main__")
     build_runbook()
-    build_division_and_contribution()
+    runpy.run_path(str(Path(__file__).with_name("build_team_docs.py")), run_name="__main__")

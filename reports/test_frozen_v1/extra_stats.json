@@ -1,0 +1,387 @@
+{
+  "predictions": "D:\\深度学习实践期末\\TimeSeek\\reports\\test_frozen_v1\\predictions.jsonl",
+  "n_positive": 24,
+  "n_absent": 6,
+  "modes": {
+    "keyword": {
+      "hit_at_1": 0.75,
+      "hit_at_3": 0.958333,
+      "mrr_at_3": 0.833333,
+      "ok_count": 20,
+      "ok_top1_correct": 17,
+      "ok_precision": 0.85,
+      "status_counts": {
+        "ok": 20,
+        "weak": 4,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "bt09",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 504830,
+          "interval_ms": [
+            181200,
+            224320
+          ],
+          "distance_ms": 280510,
+          "score": 0.1304
+        },
+        {
+          "question_id": "bt15",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 512290,
+          "interval_ms": [
+            343480,
+            376200
+          ],
+          "distance_ms": 136090,
+          "score": 0.1364
+        },
+        {
+          "question_id": "bt10",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 463100,
+          "interval_ms": [
+            303960,
+            343480
+          ],
+          "distance_ms": 119620,
+          "score": 0.3226
+        },
+        {
+          "question_id": "bt21",
+          "type": "mixed",
+          "status": "weak",
+          "anchor_ms": 130410,
+          "interval_ms": [
+            181200,
+            224320
+          ],
+          "distance_ms": 50790,
+          "score": 0.0857
+        },
+        {
+          "question_id": "bt23",
+          "type": "mixed",
+          "status": "weak",
+          "anchor_ms": 349590,
+          "interval_ms": [
+            264320,
+            303960
+          ],
+          "distance_ms": 45630,
+          "score": 0.08
+        },
+        {
+          "question_id": "bt13",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 99110,
+          "interval_ms": [
+            31600,
+            67400
+          ],
+          "distance_ms": 31710,
+          "score": 0.04
+        }
+      ]
+    },
+    "asr": {
+      "hit_at_1": 0.708333,
+      "hit_at_3": 0.875,
+      "mrr_at_3": 0.784722,
+      "ok_count": 14,
+      "ok_top1_correct": 13,
+      "ok_precision": 0.928571,
+      "status_counts": {
+        "ok": 14,
+        "weak": 10,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "bt13",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 524770,
+          "interval_ms": [
+            31600,
+            67400
+          ],
+          "distance_ms": 457370,
+          "score": 0.4538
+        },
+        {
+          "question_id": "bt09",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 504830,
+          "interval_ms": [
+            181200,
+            224320
+          ],
+          "distance_ms": 280510,
+          "score": 0.6908
+        },
+        {
+          "question_id": "bt15",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 146190,
+          "interval_ms": [
+            343480,
+            376200
+          ],
+          "distance_ms": 197290,
+          "score": 0.5469
+        },
+        {
+          "question_id": "bt10",
+          "type": "paraphrase",
+          "status": "weak",
+          "anchor_ms": 414590,
+          "interval_ms": [
+            303960,
+            343480
+          ],
+          "distance_ms": 71110,
+          "score": 0.609
+        },
+        {
+          "question_id": "bt14",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 264640,
+          "interval_ms": [
+            303960,
+            343480
+          ],
+          "distance_ms": 39320,
+          "score": 0.5536
+        },
+        {
+          "question_id": "bt16",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 483500,
+          "interval_ms": [
+            410800,
+            447320
+          ],
+          "distance_ms": 36180,
+          "score": 0.55
+        },
+        {
+          "question_id": "bt17",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 414590,
+          "interval_ms": [
+            376200,
+            410800
+          ],
+          "distance_ms": 3790,
+          "score": 0.5157
+        }
+      ]
+    },
+    "ocr": {
+      "hit_at_1": 0.791667,
+      "hit_at_3": 0.958333,
+      "mrr_at_3": 0.868056,
+      "ok_count": 22,
+      "ok_top1_correct": 18,
+      "ok_precision": 0.818182,
+      "status_counts": {
+        "ok": 22,
+        "weak": 2,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "bt12",
+          "type": "paraphrase",
+          "status": "weak",
+          "anchor_ms": 0,
+          "interval_ms": [
+            447320,
+            489720
+          ],
+          "distance_ms": 447320,
+          "score": 0.436
+        },
+        {
+          "question_id": "bt05",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 68000,
+          "interval_ms": [
+            376200,
+            410800
+          ],
+          "distance_ms": 308200,
+          "score": 0.5306
+        },
+        {
+          "question_id": "bt24",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 182000,
+          "interval_ms": [
+            410800,
+            447320
+          ],
+          "distance_ms": 228800,
+          "score": 0.5011
+        },
+        {
+          "question_id": "bt01",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 140000,
+          "interval_ms": [
+            0,
+            31600
+          ],
+          "distance_ms": 108400,
+          "score": 0.6633
+        },
+        {
+          "question_id": "bt06",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 448000,
+          "interval_ms": [
+            489720,
+            536320
+          ],
+          "distance_ms": 41720,
+          "score": 0.6094
+        }
+      ]
+    },
+    "fusion": {
+      "hit_at_1": 0.833333,
+      "hit_at_3": 1.0,
+      "mrr_at_3": 0.909722,
+      "ok_count": 23,
+      "ok_top1_correct": 20,
+      "ok_precision": 0.869565,
+      "status_counts": {
+        "ok": 23,
+        "weak": 1,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "bt09",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 504830,
+          "interval_ms": [
+            181200,
+            224320
+          ],
+          "distance_ms": 280510,
+          "score": 0.6276
+        },
+        {
+          "question_id": "bt13",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 257720,
+          "interval_ms": [
+            31600,
+            67400
+          ],
+          "distance_ms": 190320,
+          "score": 0.4264
+        },
+        {
+          "question_id": "bt10",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 414590,
+          "interval_ms": [
+            303960,
+            343480
+          ],
+          "distance_ms": 71110,
+          "score": 0.5788
+        },
+        {
+          "question_id": "bt06",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 447780,
+          "interval_ms": [
+            489720,
+            536320
+          ],
+          "distance_ms": 41940,
+          "score": 0.6729
+        }
+      ]
+    }
+  },
+  "oracle": {
+    "fusion": 0.833333,
+    "asr_or_ocr": 1.0,
+    "asr_or_ocr_or_keyword": 1.0,
+    "all_four": 1.0
+  },
+  "fusion_minus_oracle_asr_ocr": 0.166667,
+  "fusion_vs_baselines": {
+    "keyword": {
+      "wins": 3,
+      "win_ids": [
+        "bt15",
+        "bt21",
+        "bt23"
+      ],
+      "losses": 1,
+      "loss_ids": [
+        "bt06"
+      ],
+      "mcnemar_p": 0.625
+    },
+    "asr": {
+      "wins": 4,
+      "win_ids": [
+        "bt14",
+        "bt15",
+        "bt16",
+        "bt17"
+      ],
+      "losses": 1,
+      "loss_ids": [
+        "bt06"
+      ],
+      "mcnemar_p": 0.375
+    },
+    "ocr": {
+      "wins": 4,
+      "win_ids": [
+        "bt01",
+        "bt05",
+        "bt12",
+        "bt24"
+      ],
+      "losses": 3,
+      "loss_ids": [
+        "bt09",
+        "bt10",
+        "bt13"
+      ],
+      "mcnemar_p": 1.0
+    }
+  },
+  "absent": {
+    "n": 6,
+    "fusion_false_accept": 0
+  }
+}

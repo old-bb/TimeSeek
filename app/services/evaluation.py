@@ -353,6 +353,7 @@ def run_frozen_test(
     top_k: int = 3,
     repeats: int = 3,
     run_id: str | None = None,
+    update_latest: bool = True,
 ) -> dict:
     cal = load_calibration(reports_dir)
     if not cal:
@@ -446,7 +447,8 @@ def run_frozen_test(
     with (out_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
         for row in predictions:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-    _write_latest_pointer(reports_dir, rid)
+    if update_latest:
+        _write_latest_pointer(reports_dir, rid)
     return {"run_id": rid, "dir": str(out_dir), "summary": summary, "predictions": predictions, "config": config}
 
 

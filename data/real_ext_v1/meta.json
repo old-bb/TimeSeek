@@ -1,0 +1,15 @@
+{
+  "name": "real_ext_v1",
+  "description": "外部真实素材抽测：李宏毅 CNN 第 9 讲 07:30–17:30（600 s）。24 题 = 18 正例 + 6 无答案；项目组依据片段幻灯片与 ASR 事后标注，非独立盲标；不参与阈值校准，不替代 test_frozen_v1。",
+  "video": "real_clip",
+  "n_questions": 24,
+  "type_counts": {
+    "exact": 4,
+    "paraphrase": 5,
+    "screen": 5,
+    "mixed": 4,
+    "absent": 6
+  },
+  "split_label": "test（评测脚本要求的字段；run_id=real_ext_v1 独立保存，勿与 test_frozen_v1 混淆）",
+  "created_at": "2026-12-28"
+}

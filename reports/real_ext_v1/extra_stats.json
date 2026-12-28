@@ -1,0 +1,463 @@
+{
+  "predictions": "D:\\深度学习实践期末\\TimeSeek\\reports\\real_ext_v1\\predictions.jsonl",
+  "n_positive": 18,
+  "n_absent": 6,
+  "modes": {
+    "keyword": {
+      "hit_at_1": 0.333333,
+      "hit_at_3": 0.444444,
+      "mrr_at_3": 0.5,
+      "ok_count": 18,
+      "ok_top1_correct": 6,
+      "ok_precision": 0.333333,
+      "status_counts": {
+        "ok": 18,
+        "weak": 0,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "rx17",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 302940,
+          "interval_ms": [
+            576000,
+            600000
+          ],
+          "distance_ms": 273060,
+          "score": 0.4048
+        },
+        {
+          "question_id": "rx10",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 179560,
+          "interval_ms": [
+            0,
+            6000
+          ],
+          "distance_ms": 173560,
+          "score": 0.3256
+        },
+        {
+          "question_id": "rx06",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 289940,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 118060,
+          "score": 0.5
+        },
+        {
+          "question_id": "rx07",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 289940,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 118060,
+          "score": 0.4483
+        },
+        {
+          "question_id": "rx12",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 289940,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 118060,
+          "score": 0.3095
+        },
+        {
+          "question_id": "rx09",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 214940,
+          "interval_ms": [
+            322000,
+            354000
+          ],
+          "distance_ms": 107060,
+          "score": 0.3556
+        },
+        {
+          "question_id": "rx05",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 241220,
+          "interval_ms": [
+            124000,
+            164000
+          ],
+          "distance_ms": 77220,
+          "score": 0.2273
+        },
+        {
+          "question_id": "rx16",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 289940,
+          "interval_ms": [
+            218000,
+            256500
+          ],
+          "distance_ms": 33440,
+          "score": 0.3714
+        },
+        {
+          "question_id": "rx04",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 306220,
+          "interval_ms": [
+            322000,
+            354000
+          ],
+          "distance_ms": 15780,
+          "score": 0.7083
+        },
+        {
+          "question_id": "rx15",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 289940,
+          "interval_ms": [
+            256000,
+            284000
+          ],
+          "distance_ms": 5940,
+          "score": 0.3714
+        }
+      ]
+    },
+    "asr": {
+      "hit_at_1": 0.611111,
+      "hit_at_3": 0.722222,
+      "mrr_at_3": 0.657407,
+      "ok_count": 13,
+      "ok_top1_correct": 8,
+      "ok_precision": 0.615385,
+      "status_counts": {
+        "ok": 13,
+        "weak": 5,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "rx17",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 214940,
+          "interval_ms": [
+            576000,
+            600000
+          ],
+          "distance_ms": 361060,
+          "score": 0.7308
+        },
+        {
+          "question_id": "rx10",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 150060,
+          "interval_ms": [
+            0,
+            6000
+          ],
+          "distance_ms": 144060,
+          "score": 0.5415
+        },
+        {
+          "question_id": "rx07",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 322400,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 85600,
+          "score": 0.659
+        },
+        {
+          "question_id": "rx11",
+          "type": "screen",
+          "status": "weak",
+          "anchor_ms": 36100,
+          "interval_ms": [
+            114000,
+            146000
+          ],
+          "distance_ms": 77900,
+          "score": 0.5007
+        },
+        {
+          "question_id": "rx15",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 218780,
+          "interval_ms": [
+            256000,
+            284000
+          ],
+          "distance_ms": 37220,
+          "score": 0.7448
+        },
+        {
+          "question_id": "rx12",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 375120,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 32880,
+          "score": 0.6568
+        },
+        {
+          "question_id": "rx05",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 184720,
+          "interval_ms": [
+            124000,
+            164000
+          ],
+          "distance_ms": 20720,
+          "score": 0.6648
+        }
+      ]
+    },
+    "ocr": {
+      "hit_at_1": 0.555556,
+      "hit_at_3": 0.777778,
+      "mrr_at_3": 0.666667,
+      "ok_count": 16,
+      "ok_top1_correct": 9,
+      "ok_precision": 0.5625,
+      "status_counts": {
+        "ok": 16,
+        "weak": 2,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "rx02",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            200000,
+            220000
+          ],
+          "distance_ms": 188000,
+          "score": 0.4669
+        },
+        {
+          "question_id": "rx03",
+          "type": "exact",
+          "status": "weak",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            164000,
+            220000
+          ],
+          "distance_ms": 188000,
+          "score": 0.412
+        },
+        {
+          "question_id": "rx17",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            576000,
+            600000
+          ],
+          "distance_ms": 168000,
+          "score": 0.5444
+        },
+        {
+          "question_id": "rx16",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            218000,
+            256500
+          ],
+          "distance_ms": 151500,
+          "score": 0.4675
+        },
+        {
+          "question_id": "rx18",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            510000,
+            576000
+          ],
+          "distance_ms": 102000,
+          "score": 0.5631
+        },
+        {
+          "question_id": "rx14",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            490000,
+            576000
+          ],
+          "distance_ms": 82000,
+          "score": 0.5962
+        },
+        {
+          "question_id": "rx04",
+          "type": "exact",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            322000,
+            354000
+          ],
+          "distance_ms": 54000,
+          "score": 0.5483
+        },
+        {
+          "question_id": "rx09",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 408000,
+          "interval_ms": [
+            322000,
+            354000
+          ],
+          "distance_ms": 54000,
+          "score": 0.5315
+        }
+      ]
+    },
+    "fusion": {
+      "hit_at_1": 0.833333,
+      "hit_at_3": 0.944444,
+      "mrr_at_3": 0.87963,
+      "ok_count": 18,
+      "ok_top1_correct": 15,
+      "ok_precision": 0.833333,
+      "status_counts": {
+        "ok": 18,
+        "weak": 0,
+        "empty": 0
+      },
+      "misses": [
+        {
+          "question_id": "rx17",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 347340,
+          "interval_ms": [
+            576000,
+            600000
+          ],
+          "distance_ms": 228660,
+          "score": 0.6849
+        },
+        {
+          "question_id": "rx07",
+          "type": "paraphrase",
+          "status": "ok",
+          "anchor_ms": 322400,
+          "interval_ms": [
+            408000,
+            490000
+          ],
+          "distance_ms": 85600,
+          "score": 0.6306
+        },
+        {
+          "question_id": "rx15",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 218780,
+          "interval_ms": [
+            256000,
+            284000
+          ],
+          "distance_ms": 37220,
+          "score": 0.7177
+        }
+      ]
+    }
+  },
+  "oracle": {
+    "fusion": 0.833333,
+    "asr_or_ocr": 0.944444,
+    "asr_or_ocr_or_keyword": 0.944444,
+    "all_four": 0.944444
+  },
+  "fusion_minus_oracle_asr_ocr": 0.111111,
+  "fusion_vs_baselines": {
+    "keyword": {
+      "wins": 9,
+      "win_ids": [
+        "rx04",
+        "rx05",
+        "rx06",
+        "rx09",
+        "rx10",
+        "rx12",
+        "rx14",
+        "rx16",
+        "rx18"
+      ],
+      "losses": 0,
+      "loss_ids": [],
+      "mcnemar_p": 0.003906
+    },
+    "asr": {
+      "wins": 4,
+      "win_ids": [
+        "rx05",
+        "rx10",
+        "rx11",
+        "rx12"
+      ],
+      "losses": 0,
+      "loss_ids": [],
+      "mcnemar_p": 0.125
+    },
+    "ocr": {
+      "wins": 7,
+      "win_ids": [
+        "rx02",
+        "rx03",
+        "rx04",
+        "rx09",
+        "rx14",
+        "rx16",
+        "rx18"
+      ],
+      "losses": 2,
+      "loss_ids": [
+        "rx07",
+        "rx15"
+      ],
+      "mcnemar_p": 0.179688
+    }
+  },
+  "absent": {
+    "n": 6,
+    "fusion_false_accept": 0
+  }
+}

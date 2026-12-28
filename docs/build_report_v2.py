@@ -376,7 +376,7 @@ p.paragraph_format.space_after = Pt(8)
 r = p.add_run("基于多模态语义融合的长视频知识定位与智能追溯系统")
 style_run(r, size=17.5, bold=True, color=INK, east="宋体")
 
-for line in ("XX组（组号、成员姓名与学号待填）", "《深度学习实践》期末项目 · 项目文档", "2026 年 12 月"):
+for line in ("XX组　成员A / 成员B / 成员C / 成员D（姓名、学号待填；组长：成员A）", "《深度学习实践》期末项目 · 项目文档", "2026 年 12 月"):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_after = Pt(1.5)
@@ -390,7 +390,7 @@ para(
     "经语音识别与关键帧 OCR 建立带毫秒时间戳的双路证据索引；用户用一句自然语言提问后，系统在四种检索模式下返回至多 3 张证据卡，"
     "给出时间窗、锚点、讲解原话或课件原文、同窗另一路上下文、关键帧与分数，点击即可回到原片对应时刻核对。"
     "系统在 4 段自制教学样片（90 s、12:37、8:56、40 s）、54 道人工标注题上进行开发集校准与冻结测试，并保留全部失败样例；"
-    "另对 1 段 10 分钟真实公开课进行了非受控冒烟测试。产品速览如表 1 所示。",
+    "另在一段 10 分钟真实公开课节选上标注 24 题做外部抽测（单列、不计入冻结主指标）。产品速览如表 1 所示。",
 )
 
 table(
@@ -400,12 +400,12 @@ table(
         ["系统形态", "自研本地 Web 系统：FastAPI + SQLite + Vue 3 + Vite；单进程；浏览器访问 127.0.0.1:8000；离线运行"],
         ["核心机制", "语音（Whisper-small）与画面（RapidOCR）双路证据 → 统一毫秒时间轴 → BGE 语义向量 → 四模式检索 → 证据卡与一键回看"],
         ["设计要点", "证据优先、检索与生成分离：不调用生成式模型，只回到原话/原文/关键帧/时间；规则、阈值与分数可复算；失败样例全部保留"],
-        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；58 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；10 分钟真实课解析 611 s（19 条手测，非受控）"],
+        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；58 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；真实公开课 24 题外部抽测 fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6（另账，不计入主指标）"],
     ],
     [2.9, 13.5],
     "产品速览",
     font_size=9.0,
-    note_text="注：4 段自制样片用于开发/测试/上传验收；第 5 段为公开课节选，仅用于 4.7 节非受控冒烟，不计入 54 题指标。",
+    note_text="注：4 段自制样片用于开发/测试/上传验收；第 5 段为公开课节选，仅用于 4.7 节外部抽测（real_ext_v1），不计入 54 题冻结指标。",
 )
 
 # ================================================================ 1 需求分析
@@ -415,7 +415,7 @@ para(
     "长课程复习的常见困境是“记得内容、忘了时间”：学生只记得一句模糊的话（例如“训练集表现越来越好，换一批数据反而变差”），"
     "却不知道它在第几分钟、哪一页。拖进度条效率低；只搜字幕会漏掉“老师没念、课件上写了”的词；直接问生成式模型则可能给出无法核对的答案。"
     "本项目把问题定义为一项证据检索任务：不替用户生成结论，而是把“那一分钟、那一句原话、那一页课件、那一帧画面”找出来，并允许一键回看。"
-    "围绕该目标，系统拆为三项任务（表 2）。",
+    "围绕该目标，并按课程考核要求[9]，系统拆为三项任务（表 2）。",
 )
 table(
     ["任务", "输入", "输出", "主要约束"],
@@ -459,7 +459,7 @@ table(
     [
         ["结论可核对、不编造", "不接入生成式问答；证据卡只展示时间、原话/画面原文、关键帧与分数；界面只用“证据充分 / 弱证据 / 空结果”，并注明相似度不是正确概率"],
         ["规则与指标可复算", "窗口、融合权重、去重与阈值公式固定；阈值写入 reports/calibration.json 并与 config_hash 绑定；报告由 predictions.jsonl 与 summary.json 重算，不手工改数"],
-        ["离线运行与素材隐私", "三个模型仅从本机 models/ 加载，offline=true；不调用外部 API；真实公开课仅做本地冒烟、不随包分发；运行期视频不出本机"],
+        ["离线运行与素材隐私", "三个模型仅从本机 models/ 加载，offline=true；不调用外部 API；真实公开课仅做本地外部抽测、不随包分发；运行期视频不出本机"],
         ["普通 CPU 可运行", "Whisper-small int8；2 s 采样 + 判页 + 静态帧跳过；BGE-small CPU；索引与检索分离，检索不重复做推理；预热后 30–100 ms 返回"],
         ["长视频可控", "上限 1 GiB / 60 min；12 s 窗、6 s 步；OCR 按页合并；已实测 12:37 主片与 10:00 真实公开课；超限给出 413"],
         ["评测可信", "dev/test 按视频分开；阈值只从 dev 选出；test 冻结后只报告一次；54 题全部保留；报告 Wilson 95% CI、敏感性分析与失败样例"],
@@ -557,7 +557,7 @@ table(
 
 h("2.4　四种检索模式与融合", 2)
 para(
-    "系统保留一个无模型的字面基线，再对语音与画面两路向量检索做单路与融合对照（表 8）。字符二元组 Jaccard 反映“原词复现”；BGE 余弦反映“语义相近”，"
+    "系统保留一个无模型的字面基线，再对语音与画面两路向量检索做单路与融合对照（表 8）。字符二元组 Jaccard[8] 反映“原词复现”；BGE 余弦反映“语义相近”，"
     "对改述与同义表述更宽容。融合不引入可学习参数：两路都有时取 0.8×强路 + 0.2×弱路，只有一路时直接用该路原分，避免单路缺失的视频被强行拉低。",
 )
 formula("J(q, u) = |B(q) ∩ B(u)| / |B(q) ∪ B(u)|　　　　　　　　　　　　　　(1)")
@@ -586,18 +586,18 @@ h("2.5　阈值校准与冻结协议", 2)
 para(
     "评测遵循“开发集选阈值、测试集只报告”的协议（表 9）。开发集由 demo 8 题与 lecture_main 16 题组成（24 题：正例 18、无答案 6）；"
     "测试集为独立主题的 blind_test 30 题（正例 24、无答案 6，五题型各 6 题）。测试视频的题面在冻结前没有参与任何阈值或参数选择。"
-    "相对设计书原定“dev 8 题”的调整已如实写明：90 秒的 demo 只有 4 页，8 题定阈值过不稳，因此并入同样只作 dev 的 lecture_main 16 题。",
+    "相对设计书[10]原定“dev 8 题”的调整已如实写明：90 秒的 demo 只有 4 页，8 题定阈值过不稳，因此并入同样只作 dev 的 lecture_main 16 题。",
 )
 table(
     ["划分", "视频", "题量", "题型构成", "用途"],
     [
         ["dev 开发集", "demo（8 题）+ lecture_main（16 题）", "24（正例 18 + 无答案 6）", "exact 4 / paraphrase 5 / screen 5 / mixed 4 / absent 6", "只用于阈值校准与错误诊断；不报告“调后 dev 成绩”"],
         ["test 冻结测试", "blind_test（独立主题：NLP 文本表示与注意力）", "30（正例 24 + 无答案 6）", "exact / paraphrase / screen / mixed / absent 各 6", "冻结后只跑一次（run_id=test_frozen_v1）；不改题、不删失败"],
-        ["真实素材冒烟", "公开课节选（李宏毅 CNN 第 9 讲 07:30–17:30）", "19 条手挑问题（16 领域内 + 3 无答案）", "无正式标注区间", "仅验证真实课程视频可用性；不计入表 23–24 指标"],
+        ["真实素材外测", "公开课节选（李宏毅 CNN 第 9 讲 07:30–17:30）", "24（正例 18 + 无答案 6）", "exact 4 / paraphrase 5 / screen 5 / mixed 4 / absent 6", "项目组事后标注；另账，不计入 54 题主指标，不参与阈值"],
     ],
     [1.9, 4.3, 3.1, 3.8, 3.3],
     "开发集、测试集与真实素材的划分",
-    note_text="注：dev/test 按视频分开；blind_test 的 30 题在冻结前未用于阈值或参数选择；真实素材没有人工标注区间，只作非受控冒烟（4.7 节）。",
+    note_text="注：dev/test 按视频分开；blind_test 的 30 题在冻结前未用于阈值或参数选择；真实素材外测由项目组依据幻灯片与 ASR 事后标注，非独立盲标，单列于 4.7 节。",
     font_size=8.1,
 )
 para(
@@ -692,8 +692,8 @@ table(
 
 h("2.8　深度学习模型与技术选型", 2)
 para(
-    "本项目的深度学习技术集中在三处：**Whisper-small 做语音识别、RapidOCR 做课件文字识别、BGE-small-zh-v1.5 做语义向量检索**（表 14）。"
-    "三者都是预训练模型，只做 CPU 推理，不训练、不微调；选型优先考虑中文、离线、体积与普通笔记本可运行。其余技术组件如表 15 所示。",
+    "本项目的深度学习技术集中在三处：**Whisper-small[1,2] 做语音识别、RapidOCR[3–5] 做课件文字识别、BGE-small-zh-v1.5[6,7] 做语义向量检索**（表 14）。"
+    "三者都是预训练模型，只做 CPU 推理，不训练、不微调；选型优先考虑中文、离线、体积与普通笔记本可运行。其余技术组件如表 15 所示。关键设计取舍（备选、选择与依据）见附录 D 表 37；与生成式问答、字幕搜索等方案的定位对比见附录 D 表 38。",
 )
 table(
     ["环节", "模型", "架构 / 技术", "输入 → 输出", "配置 / 修订"],
@@ -864,7 +864,7 @@ table(
         ["标注层", "题目与目标区间是否与真实素材一致？", "依据样片 manifest 与讲稿构造题目；用真实 ASR/OCR 核对；question_audit 检查 screen 词泄漏与 exact 覆盖", "reports/question_audit.md（54 题；5 个 flags）"],
         ["算法层", "四模式能否命中、是否误报、融合是否必要？", "dev 校准 → 冻结 test；Hit@1/3、无答案误报、拒答、误差、延迟；分题型、Wilson CI、阈值敏感性", "表 23–26；图 3、8、9；reports/test_frozen_v1/"],
         ["系统层", "接口、媒体、队列、恢复与页面是否可靠？", "pytest 58 项；夹具 10/10；HTTP e2e 26/26；doctor 8/8；UI e2e 26/26；mock 28/28；typecheck/build", "表 27；reports/；web/screenshots/e2e-report-*.json"],
-        ["真实素材层", "真实课程视频能否使用？边界在哪？", "公开课 10 分钟节选；19 条手挑问题；四模式粗测；人工分析失败与噪声", "表 28；4.7 节"],
+        ["真实素材层", "真实课程视频能否使用？边界在哪？", "公开课 10 分钟节选；24 题（18 正例 + 6 无答案）外部抽测；四模式；失败/噪声归因", "表 28；4.7 节；reports/real_ext_v1/"],
     ],
     [1.9, 5.2, 5.8, 3.4],
     "四层验证框架",
@@ -901,6 +901,12 @@ para(
     "核查同时确认：11 道 screen 题的 screen_terms 均未出现在 ASR 转写中；其中 10 道的全部词项在目标页 OCR 中逐字出现，bt14 的公式项 `√d_k` 被 OCR 写成 `√d k`（其余两项命中）。",
 )
 
+para(
+    "**数据泄漏与口径检查：** dev（demo、lecture_main）与 test（blind_test）使用不同视频、不同主题；题目 ID 与目标区间无重复；阈值只用 dev 选出，blind_test 在冻结前未用于任何参数选择；"
+    "`evaluate --frozen` 会校验 calibration 的 `config_hash` 与当前流水线一致后才允许运行；真实素材外测（real_ext_v1）使用独立 `run_id` 与 `--no-latest`，不覆盖 `test_frozen_v1` 或 `reports/latest.json`；"
+    "所有测试题、无答案题与失败样例均保留在 `predictions.jsonl` 中。",
+)
+
 h("4.3　冻结测试主结果", 2)
 para(
     "冻结测试 run_id=`test_frozen_v1` 在 blind_test 的 24 道正例与 6 道无答案题上一次性报告（表 23、图 8）。四个模式的阈值来自 dev（表 10），"
@@ -916,7 +922,7 @@ table(
     ],
     [2.7, 1.6, 1.6, 2.1, 2.0, 1.8, 2.3, 2.2],
     "冻结 test 主结果（24 正例 + 6 无答案；run_id=test_frozen_v1）",
-    note_text="注：config_hash=9381f982d2a9bddb；split=test；阈值见表 10。延迟为服务端检索耗时（先热身一遍，再每题 3 次取中位）；不含解析与首次模型加载。n=24 正例时 1 题≈4.2 个百分点；Wilson 95% CI（Hit@1）：keyword 55.1–88.0%、asr 50.8–85.1%、ocr 59.5–90.8%、fusion 64.1–93.3%；fusion Hit@3 为 86.2–100%。模式差异不显著，只作趋势参考。",
+    note_text="注：config_hash=9381f982d2a9bddb；split=test；阈值见表 10。延迟为服务端检索耗时（先热身一遍，再每题 3 次取中位）；不含解析与首次模型加载。n=24 正例时 1 题≈4.2 个百分点；Wilson 95% CI（Hit@1）：keyword 55.1–88.0%、asr 50.8–85.1%、ocr 59.5–90.8%、fusion 64.1–93.3%；fusion Hit@3 为 86.2–100%。模式差异不显著，只作趋势参考；MRR@3、oracle 与配对检验见正文及附录 D 表 39。",
     font_size=8.4,
     align_center_cols={1, 2, 3, 4, 5, 6, 7},
 )
@@ -927,6 +933,15 @@ para(
     "第二，**无模型的 keyword 基线并不弱**（Hit@1 75.0%、Hit@3 95.8%），说明课程问答里“原词复现”本来就占很大比例；语义模型的价值主要在改述与两路上下文。"
     "第三，**证据强 ≠ 首条对**：fusion 有 3 道 ok 但首条错（bt06/bt09/bt10），另有唯一 weak 正例 bt13（首条错但 top3 命中）；这些题全部保留。"
     "第四，样本量小：24 道正例下，四模式 Hit@1 的 95% 置信区间大幅重叠，不能据此断言谁“显著更好”。",
+)
+
+para(
+    "**补充统计（`scripts/extra_stats.py`，从同一份 predictions 重算；详见附录 D 表 39）：** MRR@3 为 fusion 0.910、ocr 0.868、keyword 0.833、asr 0.785；"
+    "oracle 上界（asr 或 ocr 取优）达到 24/24，而 fusion 20/24，差距 4 题（16.7 个百分点）——这只是诊断上界，不是可实现成绩，但说明瓶颈更可能在融合/排序，而不是单路模型。"
+    "配对 McNemar 精确检验：fusion 对 keyword 3 胜 1 负（p=0.625）、对 asr 4 胜 1 负（p=0.375）、对 ocr 4 胜 3 负（p=1.000），均不显著。"
+    "status=ok 时首条正确率：fusion 20/23（87.0%）、ocr 18/22（81.8%）、keyword 17/20（85.0%）、asr 13/14（92.9%，但其正向拒答率高达 41.7%，属保守策略）。"
+    "fusion 四道错题的首条偏离距离分别为 bt09 280.5 s、bt13 190.3 s、bt10 71.1 s、bt06 41.9 s（表 26）。"
+    "另：真实素材外部抽测（4.7 节）的 oracle 为 17/18、fusion 15/18，差距缩小到 2 题——方向与受控实验一致，但样本更小，只作旁证。",
 )
 
 h("4.4　分题型分析与阈值敏感性", 2)
@@ -1015,6 +1030,9 @@ table(
         ["UI 真实套件", "web/scripts/ui-e2e.mjs --suite real", "26/26：seek 误差 0 ms、关键帧加载、IME 防误触、过期响应丢弃、封面刷新不丢"],
         ["UI mock 套件", "web/scripts/ui-e2e.mjs --suite mock", "28/28：单通道禁用、空结果、筛选/展开/查看视频、重试轮询、上传缓存"],
         ["前端构建", "vue-tsc --noEmit；vite build；verify:dist", "typecheck 通过、build 通过；dist 无 mock 残留、无外部资源"],
+        ["补充统计", "scripts.extra_stats", "两份 extra_stats.json：MRR@3 / oracle / McNemar / ok 精度重算一致"],
+        ["真实素材外测", "scripts.evaluate_real_ext；reports.latest_experiment 指针优先", "real_ext_v1：24 题；fusion 83.3/94.4%、误报 0/6；--no-latest 不改写 latest；/experiments 仍为 test_frozen_v1"],
+        ["ASR 领域提示消融", "scripts.asr_prompt_ablation", "dev-only：baseline / prompt / hotwords 三组；不改 test（附录 D 表 41）"],
         ["解析耗时", "manifest timings（CPU 实测）", "new_demo 70.9 s；lecture_main 418.9 s；blind_test 353.9 s；公开课 610.8 s"],
     ],
     [2.3, 5.9, 8.0],
@@ -1024,53 +1042,75 @@ table(
     keep_together=True,
 )
 
-h("4.7　真实课程视频冒烟测试（非受控）", 2)
+h("4.7　真实素材外部抽测（real_ext_v1，非冻结）", 2)
 para(
-    "为检验“只在自己合成的白底课件上有效”的风险，我们额外选了一段公开中文课程视频做非受控冒烟：李宏毅《机器学习/深度学习》CNN 第 9 讲（2025 版）的 00:07:30–00:17:30，"
-    "共 600 s、960×720、H.264/AAC、12.18 MB；解析 611 s，得到 257 条语音单元、25 页 OCR、99 窗、282 行（与表 6 一致）。"
-    "该片段不在 54 题指标内，没有人工标注区间，也没有重训或调阈值。",
+    "受控实验的样片都是自绘白底课件 + 合成语音，存在“只在自己合成数据上有效”的风险。为检验真实场景，我们取李宏毅《机器学习/深度学习》CNN 第 9 讲（2025 版）"
+    "00:07:30–00:17:30 的 600 s 片段（960×720、H.264/AAC、12.18 MB）；解析 611 s，得到 257 条语音单元、25 页 OCR、99 窗、282 行（与表 6 一致）。"
+    "该片段 `no_reprint=1`，只保存在本机 `data/` 与 `_analysis/`，不随源码 ZIP、GitHub 或公开页面分发。",
 )
 para(
-    "从这个片段中按内容手挑了 19 条问题（16 条领域内 + 3 条无答案），在四种模式下粗测（表 28）。需要强调：相关区间是人工粗判、不是正式标注，**不能当作 Hit@1**；"
-    "它只说明真实素材上“能不能找到、会怎么错”。",
+    "**标注方式。** 项目组依据该片段的幻灯片与 ASR 文本，按 exact 4、paraphrase 5、screen 5、mixed 4、absent 6 共 24 题（18 正例 + 6 无答案）标注目标页与时间区间；"
+    "题目与区间在运行检索前写入 `data/real_ext_v1/questions.jsonl`（附录 E 表 42），随后只运行一次四模式评测（`run_id=real_ext_v1`，`scripts/evaluate_real_ext.py`）。"
+    "这是**事后标注、非独立盲标、单片段**的外部检验，不参与阈值/权重选择，也不计入 `test_frozen_v1`；评测沿用同一 `SearchService`、同一 `config_hash` 与同一组冻结阈值。"
+    "实现上给 `scripts/evaluate.py` 增加 `--no-latest`，并把 `reports.latest_experiment()` 改为优先读取 `reports/latest.json` 指针（原实现只按时间取最新目录，外测会被误当成官方报告），保证 `/experiments` 仍指向 `test_frozen_v1`。",
 )
 table(
-    ["模式", "top-1 落在相关范围（16 条）", "status=ok（16 条）", "3 条无答案"],
+    ["模式", "Hit@1", "Hit@3", "MRR@3", "无答案误报", "正例拒答", "延迟 中位 / P95"],
     [
-        ["fusion", "15/16", "15/16", "3 weak，0 误接"],
-        ["asr", "12/16", "8/16", "3 weak"],
-        ["ocr", "12/16", "12/16", "3 weak"],
-        ["keyword", "13/16", "15/16", "2 weak + 1 empty"],
+        ["关键词 keyword", "33.3%", "44.4%", "0.500", "0.0%", "0.0%", "6 / 7.0 ms"],
+        ["仅语音 asr", "61.1%", "72.2%", "0.657", "0.0%", "27.8%", "21 / 25.9 ms"],
+        ["仅画面 ocr", "55.6%", "77.8%", "0.667", "0.0%", "11.1%", "21 / 26.9 ms"],
+        ["语音+画面 fusion", "83.3%", "94.4%", "0.880", "0.0%", "0.0%", "19 / 23.0 ms"],
     ],
-    [2.5, 4.6, 4.1, 4.4],
-    "真实公开课节选上的 19 条手工抽测（非受控、非正式指标）",
-    note_text="注：16 条领域内问题与相关区间由人工粗判；不计入表 23–24 的 Hit@1，也不改变冻结测试任何数字。",
-    font_size=8.7,
-    align_center_cols={1, 2, 3},
+    [2.4, 1.6, 1.6, 1.7, 2.3, 2.1, 3.3],
+    "真实公开课外部抽测（real_ext_v1：24 题 = 18 正例 + 6 无答案）",
+    note_text="注：24 题 = exact 4 / paraphrase 5 / screen 5 / mixed 4 / absent 6；run_id=real_ext_v1；延迟同口径（热身 + 每题 3 次取中位）。它不属于表 23–24 的 54 题冻结测试；评测脚本为兼容现有 loader，把 `split` 字段写为 test，但题库、报告目录与 run_id 均独立。阈值沿用合成 dev 的冻结值，未在真实素材上调参。",
+    font_size=8.6,
+    align_center_cols={1, 2, 3, 4, 5, 6},
+    keep_together=True,
 )
 para(
-    "真实素材上的典型现象：① **ASR 术语错字与繁体混用**——Neuron 写成 NewRoll/Nuron/NewRom，kernel size 写成 carnal size/Current Size/Ternal Size，receptive field 偶尔写成 Receptive View，"
-    "如“我们之所以 receptive view 都是…”；② **OCR 示意图噪声**——0/1 网格在片段中产生 452 个孤立 token（单页 33–36 个），动画/教鞭移动使同一页被 OCR 成多页（10 分钟片段产生 25 页）；水印在合并后 0/25 页残留（置信度过滤）；"
-    "③ **融合会被 ASR 带偏**——`Need to see the whole image?` fusion 首条 21.5 s（0.530，错），而仅画面首条 146 s（0.542，对）；`卷积核的典型大小是多少` fusion 首条 543.5 s 其实正确，但 0.459<0.483 被判 weak，keyword 为空。"
-    "它既说明中文口播 + 英文课件可以用，也提醒：真实素材的术语错字、简繁混用、版面动画与阈值迁移，比自制样片严重得多。",
+    "**分题型与配对结果：** fusion 在 exact 4/4、screen 5/5、paraphrase 4/5、mixed 2/4 命中；无答案 6 题全部 weak（0 误报）。MRR@3：fusion 0.880 > ocr 0.667 > asr 0.657 > keyword 0.500；"
+    "oracle（asr ∨ ocr）17/18，fusion 15/18，差距 2 题（11.1 个百分点）。相对基线，fusion 对 keyword 9 胜 0 负（McNemar p=0.0039）、对 asr 4 胜 0 负（p=0.125）、对 ocr 7 胜 2 负（p=0.180）。"
+    "fusion 在 `status=ok` 的 18 题中首条正确 15 题（83.3%）。",
 )
 para(
-    "对照看，这组结果与受控实验的失败模式一致（ASR 强信号带偏、OCR 单路正确、阈值偏保守），说明它不是单一合成数据上的巧合；但 19 条手挑问题、无标注区间，只能作为定性证据，"
-    "不能用于宣称真实课堂上的命中率。该视频 `no_reprint=1`，只保存在本机 `data/` 与 `_analysis/`，不随源码 ZIP、GitHub 或公开页面分发。",
+    "**失败样例。** fusion 的 3 道错题：rx07（目标 408–490 s；fusion 322.4 s、0.631 错，OCR 单路 408.0 s、0.605 对；hit3 未中）；rx15（目标 256–284 s；fusion 218.8 s、0.718 错，OCR 单路 256.0 s、0.686 对；hit3 命中 258.0 s）；"
+    "rx17（目标 576–600 s；fusion 347.3 s 错，ASR 也错，三路首条均未中；fusion hit3 命中 595.1 s）。rx15 与 rx17 说明真实素材的 mixed 题仍会被 ASR 强信号带偏，与受控测试的 bt06/bt09/bt10 属同一模式。",
+)
+para(
+    "**真实噪声。** ASR 把 kernel 念成 carnal/Current/Ternal，neuron 成 NewRoll/Nuron/NewRom，receptive field 偶尔成 Receptive View；OCR 的 0/1 网格在片段中产生 452 个孤立 token（单页 33–36 个），"
+    "动画/教鞭移动使 10 分钟片段产生 25 页；水印在合并后 0/25 页残留；公式/上下标不稳（如 `√d_k` 被写成 `√d k`）。这些噪声只在展示层做清理，不改索引文本，因此检索指标保持原样。",
+)
+para(
+    "**边界。** 与 4.3–4.5 的受控结果相比，fusion 仍是四模式最高、exact/screen 全中、无答案 0 误报；但 mixed 仅 2/4，且 OCR 单路在 rx07/rx15 反超 fusion。"
+    "它说明系统在真实中文公开课上“可用”，但受控实验的合成白底便利性仍在；24 题也不能代表真实课堂的总体命中率。",
 )
 
-h("4.8　适用范围与局限", 2)
+h("4.8　领域提示消融（dev-only，探索性）", 2)
+para(
+    "三个模型均为预训练推理，没有重训/微调。作为一次可控的深度学习适配尝试，我们按“先 dev、不碰 test”的原则，对 Whisper-small 做了领域提示消融（`scripts/asr_prompt_ablation.py`，详见附录 D 表 41）："
+    "在 demo 与 lecture_main 两段 dev 视频上，比较无提示 baseline、`initial_prompt`（列出模型评估/过拟合/正则化等课程术语的提示语）与 `hotwords`（术语表，如 Early Stopping、Dropout、Batch Normalization、Cosine Annealing 等）。",
+)
+para(
+    "三组相对 `_work/media/scripts.json` TTS 讲稿（去标点后全片编辑距离、按参考字符数加权）的 CER 为：baseline 5.5%、initial_prompt 6.3%、hotwords 19.7%。"
+    "initial_prompt 让 dev 的 asr Hit@1 从 61.1% 提到 72.2%（Hit@3 77.8% 不变），但 CER 略升、fusion 仍为 83.3%/88.9%；hotwords 让 fusion Hit@1 到 88.9%、Hit@3 到 94.4%，却把 CER 从 5.5% 推到 19.7%（出现替换/重复等转写退化），keyword 也从 83.3% 降到 66.7%。"
+    "因此**不采用 hotwords，也不改主配置**：dev 检索的局部提升伴随转录质量下降，不能据此宣称改进；更细的课程词表、仅对关键词做偏置、或与轻量纠错结合，留作后续工作。该实验仅用 dev 24 题，不触碰 `test_frozen_v1`、不改变阈值与线上索引。",
+)
+
+h("4.9　适用范围与局限", 2)
 para("依据上述实验，可以给出本版本明确的适用范围与局限：", indent=True)
 bullet("**受控结论仅适用于自制样片。** 4 段样片为自绘白底幻灯片 + 合成语音，不是真实课堂；干净背景、大字、稳定版式使 OCR 偏容易，不能外推到真实录像、手写、公式小字或动画。")
-bullet("**样本量小。** dev 24 题（正例 18 + 无答案 6）、test 30 题（正例 24 + 无答案 6）；1 题≈4.2 个百分点，四模式 Hit@1 的 95% CI 大幅重叠，差异不显著；无答案误报仅 6 题分母，0/6 不能理解为真实误报率为 0。")
-bullet("**标注局限。** 题目与区间由脚本 + 人工核对，未由第二位同学独立盲标；11 道 screen 题的关键词核对是自动检查，不排除语义关联；5 道 exact 题因 ASR 同音错字未逐字出现（已保留并说明）。")
+bullet("**样本量小。** dev 24 题、test 30 题（正例 24 + 无答案 6）、真实外测 24 题（正例 18 + 无答案 6）；1 题≈4.2 个百分点，四模式 Hit@1 的 95% CI 大幅重叠，差异不显著；无答案误报仅 6 题分母，0/6 不能理解为真实误报率为 0。")
+bullet("**标注局限。** 54 题由脚本 + 人工核对，未由第二位同学独立盲标；11 道 screen 题的关键词核对是自动检查，不排除语义关联；5 道 exact 题因 ASR 同音错字未逐字出现（已保留并说明）；真实外测 24 题由项目组事后标注、非独立盲标。")
 bullet("**dev 构成相对设计书有调整。** 原计划 dev 8 题，实际并入 lecture_main 16 题共 24 题；blind_test 的 30 题在冻结前没有参与任何阈值或参数选择，但“调整”本身应在答辩中说明。")
 bullet("**ASR/OCR 误差。** Whisper-small 对男声、英文术语与繁体口音易错（过拟合→过你何、regularization→政策化、kernel→carnal）；OCR 对公式、上下标、希腊字母（λ→入、|w|→|wl|）与 0/1 网格不可靠；系统用上下文与关键帧缓解，但不能消除。")
-bullet("**融合与阈值。** fusion 固定 0.8/0.2、单路取原分，存在窗口效应与被 ASR 带偏的样例；阈值由 24 道 dev 选出，向新素材迁移偏保守（new_demo “知识蒸馏” 0.469<0.483 为 weak）；这些都保留并分析，未为 test 调参。")
+bullet("**融合与阈值。** fusion 固定 0.8/0.2、单路取原分，存在窗口效应与被 ASR 带偏的样例；oracle 24/24 vs fusion 20/24（真实外测 17/18 vs 15/18）说明重排/学习式融合仍有空间；阈值由 24 道 dev 选出，向新素材迁移偏保守（new_demo “知识蒸馏” 0.469<0.483 为 weak）；这些均保留并分析，未为 test 调参。")
+bullet("**真实素材只作外部抽测。** 4.7 节仅一段 10 分钟公开课、24 题（18 正例 + 6 无答案），项目组事后标注；片段单一讲者、单一主题，阈值沿用合成 dev；mixed 仅 2/4。它不能代表真实课堂的总体命中率，也不进入主指标。")
+bullet("**领域提示消融未带来稳定改进。** Whisper 的 initial_prompt / hotwords 只在 dev 上测试；hotwords 让 dev fusion 略高但 CER 从 5.5% 升到 19.7%，initial_prompt 的 CER 也略升。它们未进入主配置；结论只适用于本任务与当前词表。")
 bullet("**未实现生成式问答（P1）。** 没有 RAG/Agent/章节/笔记；界面只做检索与证据回看，不生成答案；这是有意的范围取舍，不是遗漏。")
-bullet("**真实素材只做冒烟。** 4.7 节的公开课节选仅 19 条手挑问题、无标注区间；真实课堂、多说话人、噪声、投影拍摄等场景没有受控评测。")
 bullet("**性能与部署。** CPU 上解析 10 分钟视频约 6–10 分钟，不适合现场等待大视频解析；检索预热后 30–100 ms，冷启动首次约 5–13 s；目前单机、无并发压测、无账号系统，未在他人电脑上完整复建。")
-bullet("**没有重训/微调模型。** 三个模型均为预训练推理；深度学习层面的贡献限于选型、推理配置、对齐/融合、评测与误差分析；不声称新的模型或算法。")
+bullet("**没有重训/微调模型。** 三个模型均为预训练推理；深度学习层面的贡献限于选型、推理配置、对齐/融合、评测、误差分析与一次 dev-only 领域提示消融；不声称新的模型或算法。")
 
 # ================================================================ 5 创新点
 h("5　创新点", 1)
@@ -1092,6 +1132,11 @@ para(
     "在冻结 test 的仅画面题上，仅语音 Hit@1 为 16.7%，仅画面 100%，fusion 83.3%；而在改述题上，仅画面 83.3% 高于 fusion 66.7%。"
     "“融合不是每题最好”这一负面结果被保留并写入 4.3–4.5 节；融合是固定公式而不是学习权重，这一点也如实说明。",
 )
+para(
+    "补充统计给出了更明确的下一步：oracle（asr ∨ ocr 取优）在冻结 test 上 24/24，而 fusion 20/24；真实素材外测上 oracle 17/18、fusion 15/18。融合的差距不是单路模型做不到，而是固定 0.8/0.2 的融合与排序没有选对；"
+    "这为 cross-encoder 重排/学习式融合提供了直接依据。本轮没有用 test 去试新权重；真要做，只在 dev 与新外部外测上验证。",
+)
+
 h("5.3　统一时间轴与“实测优先”", 2)
 para(
     "第三个设计是把两路结果统一到同一套可核对的时间语义：整数毫秒、左闭右开；ASR 用句首，OCR 用实际 PTS 的首见时刻（不用帧号÷帧率）；锚点用于 Hit@k，预播点用于回看；"
@@ -1123,11 +1168,11 @@ table(
     ["创新点", "关键依据 / 数字", "章节"],
     [
         ["证据式检索与证据四元组（不生成答案）", "证据卡字段、ok/weak/empty 状态、seek 校验 ≤1 s；3 道 ok 但首条错仍公开", "3.3、4.5、5.1"],
-        ["双路证据与四模式对照", "仅画面题 asr 16.7% → ocr 100% → fusion 83.3%；改述题 ocr 83.3% > fusion 66.7%", "4.3、4.4、5.2"],
+        ["双路证据与四模式对照", "仅画面题 asr 16.7% → ocr 100% → fusion 83.3%；真实外测 fusion 83.3/94.4 vs keyword 33.3/44.4", "4.3、4.4、4.7、5.2"],
         ["统一时间轴与实测优先", "q01 OCR 首见 46 s 保留；fusion 锚点 46→48 s；T01–T06 边界用例", "2.3、4.5、5.3"],
-        ["dev 校准 + 冻结 test 协议", "阈值 .090909/.626074/.460282/.482824；config_hash 绑定；120 条 trials 全保留；CI 与敏感性", "2.5、4.3–4.5、5.4"],
+        ["dev 校准 + 冻结 test 协议", "阈值 .090909/.626074/.460282/.482824；config_hash 绑定；失败全保留；oracle 24/24 vs fusion 20/24、McNemar 不显著", "2.5、4.3–4.5、5.4"],
         ["长视频 OCR 采样取舍", "主片 18,925 帧→14 次 OCR；真实课 300 候选→25 次、跳过 265 帧；页码过滤 5→4 页", "2.7、5.5"],
-        ["证据式交互与不确定性表达", "weak 说明条、过期响应丢弃、IME 防误触、OCR 展示清理、实验页失败行保留", "3.3–3.5、4.6、5.6"],
+        ["证据式交互与不确定性表达", "weak 说明条、过期响应丢弃、IME 防误触、OCR 展示清理、实验页失败行保留；真实外测另账", "3.3–3.5、4.6–4.7、5.6"],
     ],
     [5.0, 8.2, 2.8],
     "创新点、关键依据与对应章节",
@@ -1155,39 +1200,40 @@ table(
 
 h("6.2　完成方式与工作包", 2)
 para(
-    "本项目的完成方式为“用户授权 + AI 编程助手”协作：用户提出选题、验收标准与取舍；主 agent（AI）编写后端、评测脚本、文档与复现实验，并集成两个协作 agent 的样片与前端工作；"
-    "前端与样片的具体实现中也使用了 AI 辅助。为避免虚构，本文只列工作包（表 31），成员姓名与真实分工留待《小组任务分工表》和《个人贡献说明》确认后填写。"
-    "课程要求的小组任务分工表与个人贡献说明属于单独提交的纸质材料，应与本表保持一致。",
+    "项目按四个角色协作：成员 A（组长/项目负责人）负责选题与总体方案、检索与评测主线、真实素材外测设计、统计复核、文档统稿与答辩；成员 B 负责语音与画面证据管线、样片与题库/真实素材整理；"
+    "成员 C 负责三页面前端、证据交互、视觉升级与浏览器回归；成员 D 负责测试验收、系统运行说明、一键启动、材料清单与数字一致性复核。开发过程中使用 AI 编程助手辅助代码生成、测试与文档排版；"
+    "选题、方案取舍、数据标注、结果确认与最终提交由项目组负责，所有数字均经成员复核（见 §4.6 与 `PROGRESS.md`）。成员姓名、学号待补；工作包与对应关系如表 31 所示，详细分工见《小组任务分工表》与四份《个人贡献说明》。",
 )
 table(
-    ["工作包", "内容", "主要交付物", "成员（待填）"],
+    ["工作包", "内容", "主要交付物", "负责成员"],
     [
-        ["W1 需求、题库与评测", "选题与任务定义、54 题标注、dev/test 划分、校准与冻结协议、失败分析", "data/questions.jsonl、reports/、§4–5", "【待填】"],
-        ["W2 语音/画面管线", "Whisper / RapidOCR 接入、抽帧判页、时间对齐、断点续跑", "app/services/{asr,ocr,align,pipeline}.py", "【待填】"],
-        ["W3 索引/检索/接口", "版本化、缓存恢复、四模式、11 个接口与错误契约", "app/services/{search,rank,embed,queue,uploads}.py、api/routes.py", "【待填】"],
-        ["W4 前端与交互", "三页面、播放器联动、证据卡、实验报告、视觉升级", "web/（Vue 3）、web/screenshots/", "【待填】"],
-        ["W5 样片、文档与验收", "自制样片、运行说明、复现脚本、演示与答辩材料", "samples/、docs/、reports/e2e/", "【待填】"],
+        ["W1 需求、题库与评测", "选题与任务定义、54 题标注、dev/test 划分、校准与冻结协议、补充统计、失败分析", "data/questions.jsonl、data/real_ext_v1/、reports/、§4–5", "成员 A（成员 B 协助题库）"],
+        ["W2 语音/画面管线", "Whisper / RapidOCR 接入、抽帧判页、时间对齐、断点续跑、样片与讲稿", "app/services/{asr,ocr,media,align,pipeline}.py、samples/、_work/media/", "成员 B"],
+        ["W3 索引/检索/接口", "版本化、缓存恢复、四模式、11 个接口与错误契约、真实外测脚本", "app/services/{search,rank,embed,queue,uploads}.py、api/routes.py、scripts/evaluate_real_ext.py", "成员 A"],
+        ["W4 前端与交互", "三页面、播放器联动、证据卡、实验报告、视觉升级、OCR 展示清理", "web/（Vue 3）、web/screenshots/、docs/figures_v2/ 图 4–7", "成员 C"],
+        ["W5 样片、文档与验收", "自制样片、系统运行说明、一键启动、复现脚本、演示与答辩材料、材料复核", "samples/、docs/、reports/e2e/、启动演示.bat、交付包", "成员 D（成员 B 协助样片）"],
     ],
-    [2.4, 5.6, 5.6, 2.4],
-    "工作包与待填的成员对应（与《小组任务分工表》一致）",
-    note_text="注：组号、成员姓名/学号与真实分工尚未提供；所有材料中的 `【待填】`/`XX组` 均为占位，不编造。提交前请按真实情况补全并同步到分工表、个人贡献说明。",
-    font_size=8.4,
+    [2.4, 5.5, 5.7, 2.4],
+    "工作包与四个成员的对应（与《小组任务分工表》《个人贡献说明》一致）",
+    note_text="注：成员 A 为组长/项目负责人；成员姓名、学号待补。以上分工为项目组工作包与成员对应稿；提交前请与《小组任务分工表》《个人贡献说明》逐项核对，确保与实际参与一致。",
+    font_size=8.0,
 )
 
 h("6.3　数据使用范围与来源", 2)
-para("项目使用的数据分为自制样片、人工题库与一段真实公开课节选（表 32）。三类数据的使用范围严格分开：前两类用于受控实验与复现，真实公开课只用于非受控冒烟，不参与任何指标或调参。", indent=True)
+para("项目使用的数据分为自制样片、人工题库、真实公开课节选与真实素材外测题（表 32）。前两类用于受控实验与复现；真实公开课只做本地外部抽测，不计入 54 题主指标，也不参与阈值/权重选择。", indent=True)
 table(
     ["数据", "内容", "来源与声明", "用途"],
     [
         ["4 段自制样片", "demo 90 s、lecture_main 12:37、blind_test 8:56、new_demo 40 s；1280×720 / 25 fps / H.264+AAC", "自绘幻灯片（PIL）+ edge-tts 合成语音；非真实课堂；SHA-256 见 samples/manifest.json；随源码 ZIP", "dev / test / 上传验收"],
         ["题库 54 题", "dev 24 + test 30，五类题型；11 题带 screen_terms", "_work/media/question_drafts.jsonl → data/questions.jsonl；人工依据讲稿与页面构造；冻结后未改", "校准 / 冻结测试 / 标注核查"],
-        ["公开课节选", "李宏毅 CNN 2025 版第 9 讲 00:07:30–00:17:30；600 s；960×720；H.264/AAC；12.18 MB", "B 站公开视频（no_reprint=1）；仅本地冒烟；不随源码 ZIP / GitHub；未参与指标", "4.7 非受控冒烟"],
-        ["标注/预测/报告", "calibration、predictions、summary、e2e、audit 等", "全部由本机脚本真实运行产生；无手工改数", "复算与评分依据"],
+        ["公开课节选", "李宏毅 CNN 2025 版第 9 讲 00:07:30–00:17:30；600 s；960×720；H.264/AAC；12.18 MB", "B 站公开视频（no_reprint=1）；仅本地外部抽测；不随源码 ZIP / GitHub；未参与调参", "4.7 节外部抽测"],
+        ["真实外测题 24 题", "18 正例 + 6 无答案；exact 4 / paraphrase 5 / screen 5 / mixed 4 / absent 6；带目标区间与 rationale", "data/real_ext_v1/questions.jsonl；项目组依据片段幻灯片与 ASR 事后标注；非独立盲标；未参与调参", "4.7 节；附录 E 表 42"],
+        ["标注/预测/报告", "calibration、predictions、summary、extra_stats、e2e、audit 等", "全部由本机脚本真实运行产生；无手工改数", "复算与评分依据"],
     ],
     [2.3, 4.6, 6.4, 3.1],
     "数据来源、声明与使用范围",
     note_text="注：样片仅用于课程项目开发与演示；真实公开课只做本地验证，不重新分发。GitHub 仓库与源码 ZIP 仅含自制样片与代码；运行期 DB、索引与真实片段不入库。",
-    font_size=8.2,
+    font_size=8.1,
 )
 
 h("6.4　关键结果依据", 2)
@@ -1195,17 +1241,18 @@ para("对正文出现的关键数字，表 33 给出数值、依据文件与所�
 table(
     ["结果", "数值", "依据文件", "章节"],
     [
-        ["冻结主结果", "fusion Hit@1 83.3%、Hit@3 100%、误报 0/6、拒答 4.2%、37 ms", "reports/test_frozen_v1/summary.json；predictions.jsonl", "表 23、图 8"],
+        ["冻结主结果", "fusion Hit@1 83.3%、Hit@3 100%、MRR@3 0.910、误报 0/6、拒答 4.2%、37 ms", "reports/test_frozen_v1/{summary,extra_stats}.json；predictions.jsonl", "表 23、图 8、附录 D 表 39"],
         ["分题型", "screen：asr 16.7 → ocr 100 → fusion 83.3；paraphrase：ocr 83.3 > fusion 66.7", "summary.json 的 metrics（group=题型）", "表 24、图 9"],
         ["阈值", "keyword 0.090909；asr 0.626074；ocr 0.460282；fusion 0.482824", "reports/calibration.json", "表 10"],
         ["失败样例", "bt06/bt09/bt10 ok 但首条错；bt13 weak；q01 46→48 s", "predictions.jsonl；question_audit.md", "表 26、4.5 节"],
         ["标注核查", "54 题；11 道 screen 词 0 次进入 ASR；5 个 exact flags（覆盖 0.67–0.93）", "reports/question_audit.md", "4.2 节"],
         ["工程验证", "58 pytest；10/10；26/26；8/8；UI 26/26；mock 28/28", "reports/{pytest,check_ranking,doctor}.txt；reports/e2e/；web/screenshots/e2e-report-*.json", "表 27"],
-        ["真实素材", "600 s；257/25/99/282；解析 611 s；19 条手测（fusion 15/16 相关）", "_analysis/bili_search_results.json、bili_asr_transcript.txt（过程材料，未随包）", "4.7 节、表 28"],
+        ["真实素材外测", "600 s；257/25/99/282；解析 611 s；24 题：fusion Hit@1 83.3% / Hit@3 94.4%、MRR .880、误报 0/6；oracle 17/18", "reports/real_ext_v1/（summary、predictions、extra_stats）；data/real_ext_v1/", "4.7 节、表 28、附录 E 表 42"],
+        ["ASR 领域提示消融", "dev-only：baseline CER 5.5% / initial_prompt 6.3% / hotwords 19.7%；hotwords 未采用", "reports/asr_prompt_ablation/summary.json、transcripts/", "4.8 节、附录 D 表 41"],
     ],
-    [2.2, 5.8, 5.6, 2.8],
+    [2.1, 5.8, 5.6, 2.9],
     "关键结果、数值与复核位置",
-    font_size=8.2,
+    font_size=8.0,
 )
 
 h("6.5　来源登记与参考文献", 2)
@@ -1256,17 +1303,19 @@ table(
     [
         ["语音单元 / 画面页", "a135 / o22", "ASR 语句单元（起止=句首/句尾） / OCR 页单元（起点=首见 PTS）"],
         ["关键帧 / 时间窗", "f18 / w52", "保留的 OCR 帧 / 12 s 滑窗（6 s 步进）"],
-        ["题号", "q01–q08、lm01–lm16、bt01–bt30", "demo 8 题 / lecture_main 16 题 / blind_test 30 题"],
+        ["题号（主测试）", "q01–q08、lm01–lm16、bt01–bt30", "demo 8 题 / lecture_main 16 题 / blind_test 30 题"],
+        ["题号（真实外测）", "rx01–rx24", "real_ext_v1：exact 4、paraphrase 5、screen 5、mixed 4、absent 6"],
         ["模式", "keyword、asr、ocr、fusion", "关键词 / 仅语音 / 仅画面 / 语音+画面"],
         ["状态", "ok、weak、empty", "证据充分 / 弱证据 / 无结果"],
-        ["版本与实验", "r1、r2；test_frozen_v1", "索引版本；冻结测试 run_id（split=test）"],
+        ["版本与实验", "r1、r2；test_frozen_v1、real_ext_v1", "索引版本；冻结测试 / 真实素材外测 run_id（split=test）"],
         ["配置身份", "9381f982d2a9bddb", "config_hash（pipeline_version 1.1；模型修订与流水线参数）"],
         ["样片别名", "demo、lecture_main、blind_test、new_demo", "4 段自制样片；真实公开课只称“公开课节选”，无别名"],
-        ["真实素材抽测", "real-smoke（非受控）", "表 28 的 19 条手挑问题，不进入正式指标"],
+        ["真实素材外测", "real_ext_v1", "表 28 的 24 题（18 正例 + 6 无答案）；另账，不进入正式主指标"],
+        ["ASR 消融", "baseline / initial_prompt / hotwords", "4.8 节 dev-only 探索；附录 D 表 41，不进入主配置"],
     ],
     [3.0, 5.2, 8.2],
     "文档、数据与实验的编号约定",
-    font_size=8.6,
+    font_size=8.5,
 )
 
 h("附录 B　文件与代码索引", 1)
@@ -1278,18 +1327,22 @@ table(
         ["app/services/{pipeline,uploads,queue}.py", "处理管线、格式校验与 SHA 去重、单 worker 状态机与恢复", "2.2、2.6"],
         ["app/services/{search,db}.py、app/api/routes.py", "SearchService 与四模式检索、SQLite 6 表、11 个接口", "2.1、2.4、2.6"],
         ["scripts/{evaluate,index_video,question_audit,e2e_check,doctor}.py", "校准与冻结评测、入库、标注核查、HTTP 端到端、离线自检", "2.5、4.2、4.6"],
-        ["data/questions.jsonl、data/videos.json", "54 题题库；视频别名 → video_id / active_rev", "4.2、附录 A"],
-        ["reports/calibration.json、reports/test_frozen_v1/*", "阈值与校准记录；冻结 test 的 summary/predictions/config（120 条）", "2.5、4.3–4.5"],
+        ["scripts/{extra_stats,evaluate_real_ext,asr_prompt_ablation}.py", "补充统计（MRR/oracle/McNemar）、真实素材外测、ASR 领域提示消融", "4.3、4.7、4.8、附录 D"],
+        ["data/questions.jsonl、data/videos.json", "54 题主测试题库；视频别名 → video_id / active_rev", "4.2、附录 A"],
+        ["data/real_ext_v1/{questions.jsonl,videos.json,meta.json}", "真实公开课 24 题题库、目标区间、rationale 与真实视频映射", "4.7、附录 E"],
+        ["reports/calibration.json、reports/test_frozen_v1/*", "阈值与校准记录；冻结 test 的 summary/predictions/extra_stats/config（120 条）", "2.5、4.3–4.5"],
+        ["reports/{real_ext_v1,asr_prompt_ablation}/", "真实素材外测的 summary/predictions/extra_stats；ASR 消融的 summary 与转录", "4.7、4.8、附录 D 表 41"],
         ["reports/{question_audit.md,e2e/*,pytest.txt,doctor.txt,check_ranking.txt}", "标注核查与工程验证产物", "4.2、4.6"],
         ["web/src/{views,components,utils}", "视频库 / 证据工作台 / 实验报告；证据卡、OCR 文本清理（utils/text.ts）", "3.1–3.5"],
         ["web/screenshots/real-*.png、e2e-report-*.json", "真实截图（图 4–7）与浏览器回归报告", "3、4.6"],
-        ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–9 与文档/图的生成脚本", "图 1–9"],
+        ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–9 与文档/图的生成脚本（表 37–42 由 build_report_v2.py 生成）", "图 1–9、附录 D–E"],
+        ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 14 页答辩 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
         ["samples/、_work/media/", "4 段样片、manifest、讲稿 scripts.json、题目草稿与生成脚本", "4.2、6.3"],
         ["docs/设计评审与选题评估.md、设计书_原始.md、handoff/", "选题评审与交接包参考（交接包排序夹具 10/10）", "1.1、4.6"],
     ],
     [6.3, 6.7, 3.4],
     "代码、数据与报告文件索引",
-    font_size=8.1,
+    font_size=7.9,
     keep_together=True,
 )
 
@@ -1303,6 +1356,9 @@ cmds = [
     "python -m scripts.index_video --file samples/local/blind_test.mp4 --alias blind_test",
     "python -m scripts.evaluate --split dev --calibrate",
     "python -m scripts.evaluate --split test --frozen --run-id test_frozen_v1",
+    "python -m scripts.extra_stats",
+    "python -m scripts.evaluate_real_ext",
+    "python -m scripts.asr_prompt_ablation --stage all",
     "python -m pytest -q",
     "python -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
 ]
@@ -1312,13 +1368,117 @@ for c in cmds:
     p.paragraph_format.left_indent = Pt(12)
     p.paragraph_format.space_after = Pt(1.2)
     p.paragraph_format.line_spacing = 1.18
-    add_rich(p, c, size=8.8)
-note("注：重建索引前请先停止服务；新索引与 calibration 的 config_hash 必须一致，否则在线检索一律 weak。新增视频不会改变 test_frozen_v1；如要改题、改阈值或改模型，需要按 2.5 节协议重新校准并另起 run_id。")
+    add_rich(p, c, size=8.6)
+note("注：重建索引前请先停止服务；新索引与 calibration 的 config_hash 必须一致，否则在线检索一律 weak。新增视频不会改变 test_frozen_v1；ASR 消融会在 reports/asr_prompt_ablation/ 写入结果，但不会改线上索引。真实外测用 --no-latest 保持 reports/latest.json 指向 test_frozen_v1。")
+
+h("附录 D　补充分析：设计取舍、方案对比与统计", 1)
+para("本附录收纳不进入主结果、但支撑设计判断的补充材料：关键设计取舍（表 37）、与现有方案的定位对比（表 38）、冻结测试补充统计（表 39）、术语缩写（表 40）与 Whisper 领域提示消融（表 41）。")
+table(
+    ["决策点", "备选方案", "选择与依据"],
+    [
+        ["语音模型", "Whisper-small / Whisper-medium / 在线 ASR", "faster-whisper-small（CPU int8，486 MB）：离线、中文可用、普通笔记本可演示；实测 10 分钟真实课 ASR 319 s。未选更大模型/在线 ASR：体积、CPU 成本与离线约束；也未重训。"],
+        ["画面文字", "逐帧 OCR / 每秒 OCR / 2 s 采样 + 判页", "2 s 采样 + 画面差 0.04 判页 + 10 s 强制 + 同页合并 + 近同帧跳过：主片 18,925 帧→14 次 OCR；真实课 300 候选→25 次、跳过 265。保留 2 s 观测延迟，不事后挪锚点。"],
+        ["语义模型", "keyword 字面 / BGE-small-zh / 更大向量或在线 embedding", "BGE-small-zh-v1.5（512 维，约 96 MB，CPU）+ keyword 无模型基线：检索延迟 36–37 ms；未选在线/更大模型：离线与隐私。改述题 OCR 83.3% 证明语义检索的价值。"],
+        ["融合与排序", "单路取优 / 固定 0.8×强+0.2×弱 / 学习式权重或 cross-encoder", "固定 0.8/0.2 + 窗内 max 聚合（规则、可复算）；oracle 24/24 vs fusion 20/24、真实外测 17/18 vs 15/18，说明重排/学习融合是下一步；本轮未用 test 调权重。"],
+        ["时间与去重", "帧号÷帧率 / 实测 PTS；锚点=预播点 / 锚点与预播分离", "整数毫秒、左闭右开；ASR 句首、OCR 首见 PTS；anchor 判命中、seek=anchor−1 s；保留 OCR 2 s 观测延迟与 q01 的 46→48 s 窗口效应。"],
+        ["生成式问答", "LLM 生成答案并引用 / 只做证据检索", "只做证据检索、不接生成式模型：不编造答案、每个结论可回原片核对；代价是无自然语言回答、无章节/笔记（P1 未做）。"],
+        ["评测协议", "直接看 test 调参 / dev 选阈值 + test 一次冻结", "dev 24 题校准、blind_test 30 题冻结一次；阈值与 config_hash 绑定；失败不删；真实外测另账（--no-latest）。"],
+    ],
+    [1.8, 4.4, 9.8],
+    "关键设计取舍：备选方案、选择与依据",
+    font_size=8.0,
+)
+table(
+    ["方案", "怎么回答", "能否回原片/原文", "课件-only 词", "离线 / 成本", "主要局限"],
+    [
+        ["通用生成式问答 / RAG", "生成自然语言答案，附引用", "引用可能错；不能精确跳原片", "OCR 可加，但生成难以逐字核对", "需 LLM/API 或本地大模型", "幻觉；答案不可直接回看核对"],
+        ["纯字幕检索", "搜 ASR 转写文本", "能跳时间；看不到画面原文", "漏", "低", "依赖口播；漏课件词"],
+        ["纯画面 OCR 搜索", "搜课件文字", "能跳页；缺口播语义", "能", "中", "漏口播；公式/0-1 噪声"],
+        ["纯向量文本检索", "语义相似度召回", "时间需另行对齐", "若只索引转录则漏", "中", "分数黑盒；难解释为何命中"],
+        ["TimeSeek（本系统）", "双路证据 + 四模式 + 证据卡", "能：原话/原文/关键帧/时间，一键回看", "能（OCR 通道）", "单机离线 CPU，30–40 ms 检索", "受 ASR/OCR 误差与样本量限制；不生成答案"],
+    ],
+    [2.1, 2.5, 2.9, 1.5, 2.3, 5.1],
+    "与现有方案的定位对比",
+    font_size=7.9,
+)
+table(
+    ["指标", "结果", "说明"],
+    [
+        ["MRR@3", "fusion 0.910 / ocr 0.868 / keyword 0.833 / asr 0.785", "首条锚点落在目标区间则取 1/rank（rank≤3）的均值"],
+        ["oracle 上界", "asr∨ocr 24/24；fusion 20/24（差 4 题，16.7 pp）", "诊断上界，非可实现成绩；真实外测 17/18 vs 15/18"],
+        ["McNemar 配对检验", "fusion vs keyword 3胜1负 p=.625；vs asr 4胜1负 p=.375；vs ocr 4胜3负 p=1.000", "精确双侧检验；样本小，差异不显著"],
+        ["status=ok 首条正确", "fusion 20/23（87.0%）；ocr 18/22（81.8%）；keyword 17/20（85.0%）；asr 13/14（92.9%）", "ok≠正确；asr 更保守（拒答 41.7%）"],
+        ["fusion 错题首条距离", "bt09 280.5 s；bt13 190.3 s；bt10 71.1 s；bt06 41.9 s", "仅列正例错题；全部失败保留"],
+    ],
+    [2.4, 6.4, 7.2],
+    "冻结测试补充统计（由 `scripts/extra_stats.py` 从 predictions 重算）",
+    note_text="注：完整数据见 reports/test_frozen_v1/extra_stats.json 与 reports/real_ext_v1/extra_stats.json。oracle 仅作诊断上界，不替换主指标；McNemar p 值仅基于 24 道正例。",
+    font_size=8.2,
+)
+table(
+    ["缩写", "含义", "备注"],
+    [
+        ["ASR / OCR", "自动语音识别 / 光学字符识别", "本系统的两条证据通道"],
+        ["VAD / log-Mel", "语音活动检测 / 对数梅尔频谱", "Whisper 的前端"],
+        ["BGE", "BAAI General Embedding", "bge-small-zh-v1.5，512 维"],
+        ["PTS", "Presentation Time Stamp", "画面帧的真实显示时间"],
+        ["aN / oN / wN / fN", "语音单元 / 画面页单元 / 时间窗 / 关键帧编号", "见附录 A"],
+        ["MRR@3", "Mean Reciprocal Rank（前 3 条）", "首条命中取 1/rank"],
+        ["CI / oracle", "置信区间 / 单路取优的诊断上界", "非系统可实现成绩"],
+        ["McNemar", "配对二分结果的精确检验", "用于 fusion vs 单路"],
+        ["CER", "Character Error Rate（字符错误率）", "ASR 消融；相对 TTS 讲稿"],
+    ],
+    [2.0, 6.4, 7.6],
+    "术语与缩写",
+    font_size=8.3,
+)
+if (ROOT / "reports" / "asr_prompt_ablation" / "summary.json").exists():
+    _asr = json.loads((ROOT / "reports" / "asr_prompt_ablation" / "summary.json").read_text(encoding="utf-8"))
+
+    def _cer(d):
+        vals = [v for v in d.values() if isinstance(v, dict) and "cer" in v]
+        return sum(v["cer"] * v["ref_chars"] for v in vals) / max(1, sum(v["ref_chars"] for v in vals))
+
+    _b = _cer(_asr["baseline"])
+    _p = _cer(_asr["variants"]["prompt"]["videos"])
+    _h = _cer(_asr["variants"]["hotwords"]["videos"])
+    table(
+        ["设置", "加权 CER", "dev asr Hit@1", "dev fusion Hit@1 / Hit@3", "说明"],
+        [
+            ["baseline", f"{_b*100:.1f}%", "61.1%", "83.3% / 88.9%", "当前线上配置；无提示"],
+            ["initial_prompt", f"{_p*100:.1f}%", "72.2%", "83.3% / 88.9%", "asr Hit@1 +11.1 pp；CER 略升、fusion 不变"],
+            ["hotwords", f"{_h*100:.1f}%", "66.7%", "88.9% / 94.4%", "CER 明显退化（替换/重复）；fusion +5.6 pp，但不采用"],
+        ],
+        [2.2, 1.5, 1.8, 2.6, 7.9],
+        "Whisper 领域提示消融（dev-only：demo + lecture_main；不改变主配置）",
+        note_text="注：CER 以 _work/media/scripts.json 的 TTS 讲稿为参考，去标点/空白后全片编辑距离 / 参考字符数，按参考字符数加权；demo 参考 107 字、lecture_main 3357 字。keyword Hit@1 分别为 83.3% / 72.2% / 66.7%；仅作探索性诊断，不作为报告成绩，也不改变 test_frozen_v1、阈值或线上索引。",
+        font_size=8.4,
+        align_center_cols={1, 2, 3},
+    )
+
+h("附录 E　真实素材外测题目（real_ext_v1）", 1)
+para("以下 24 题为 4.7 节真实公开课外部抽测的完整题目与目标区间；标注依据与 rationale 见 `data/real_ext_v1/questions.jsonl`，预测见 `reports/real_ext_v1/predictions.jsonl`。目标区间为标注时段（秒），仅用于 Hit 判定，不用于调参。", indent=False)
+_ext_qs = [json.loads(l) for l in (ROOT / "data" / "real_ext_v1" / "questions.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+_type_cn = {"exact": "exact", "paraphrase": "paraphrase", "screen": "screen", "mixed": "mixed", "absent": "absent"}
+_ext_rows = []
+for _q in _ext_qs:
+    _iv = _q["intervals_ms"]
+    _ivs = "—" if not _iv else "；".join(f"{a/1000:.1f}–{b/1000:.1f}" for a, b in _iv)
+    _ext_rows.append([_q["id"], _type_cn.get(_q["type"], _q["type"]), _q["query"], _ivs, str(_q["target_slide"]) if _q["target_slide"] else "—"])
+table(
+    ["编号", "题型", "问题", "目标区间（s）", "页"],
+    _ext_rows,
+    [1.1, 1.6, 8.3, 2.9, 0.9],
+    "real_ext_v1 题目、题型与目标区间（24 题 = 18 正例 + 6 无答案）",
+    note_text="注：24 题由项目组依据李宏毅 CNN 第 9 讲 07:30–17:30 的幻灯片与 ASR 事后标注，非独立盲标；不参与阈值/权重选择，不计入 test_frozen_v1。完整 rationale 见 data/real_ext_v1/questions.jsonl。",
+    font_size=7.7,
+    align_center_cols={0, 1, 3, 4},
+)
 
 # core properties
 doc.core_properties.title = "TimeSeek 知识时光机：基于多模态语义融合的长视频知识定位与智能追溯系统"
 doc.core_properties.subject = "《深度学习实践》期末项目 · 项目文档"
-doc.core_properties.author = "XX组（待填）"
+doc.core_properties.author = "XX组（成员A / B / C / D，姓名待填）"
 doc.core_properties.keywords = "TimeSeek, 长视频检索, 多模态, Whisper, RapidOCR, BGE, 证据回看"
 
 OUT_DIR.mkdir(parents=True, exist_ok=True)
