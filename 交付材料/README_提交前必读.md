@@ -14,7 +14,7 @@
 | `XX组_TimeSeek知识时光机_系统运行说明.docx` | 环境、依赖安装、模型准备、配置、启动、核心功能使用、离线演示、故障恢复、数据/文件 | 已完成 |
 | `XX组_TimeSeek知识时光机_小组任务分工表.docx` | **四名成员（成员A 组长/项目负责人、成员B 管线、成员C 前端、成员D 测试运行）已写好**：具体任务、预期交付物、难度建议、工作量说明、实际完成情况；横幅 2 页 | 已完成分工稿，**姓名/学号待填、请本人确认** |
 | `XX组_TimeSeek知识时光机_个人贡献说明_成员A.docx` 等 4 份 | **四份已写好的个人贡献说明**（A 为组长/项目负责人；B/C/D 分工见文档）：负责工作、完成内容、成果文件与截图、测试记录、问题与解决、不足；每份 2 页 | **核对本人实际参与、补姓名学号并手写签名** |
-| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本（约 79MB / 198 个文件；见 §5） | 见 §5 |
+| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本（约 83MB / 201 个文件；见 §5） | 见 §5 |
 
 配套（不必放进提交总目录，用于答辩/备份）：
 - `../docs/答辩提纲与演示脚本.md`：新版 14 页逐页讲稿、两人 12 分钟分配、20 条高频追问答案。
@@ -103,7 +103,7 @@
 
 ## 5. 完整源代码 ZIP 说明
 
-`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约 80 MB，主要是 4 段样片 77 MB；mp4 不可再压缩）。
+`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约 83 MB，主要是 4 段样片 77 MB；mp4 不可再压缩；含教程 PDF 与验证记录）。
 
 **包含**：`app/`、`scripts/`、`tests/`、`web/`（源码 + 构建产物 `dist` + 真实截图 + README）、`docs/`（评审/设计书/交接参考/图表/构建脚本/答辩脚本）、`samples/local/*.mp4` + `samples/manifest.json` + `samples/README.md`、`data/questions.jsonl` + `data/videos.json`、`reports/`（校准、逐题预测、e2e、审计、pytest/doctor/ranking 输出）、`_work/media/` 的生成脚本/讲稿/题目草稿、`models/models.json`、`README.md`、`PROGRESS.md`、`requirements*.txt`、`config.json`、`pytest.ini`。
 
