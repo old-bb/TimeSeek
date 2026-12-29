@@ -257,7 +257,7 @@ export function getPractice(videoId: string, signal?: AbortSignal): Promise<Prac
   return request<PracticeResponse>(`/videos/${enc(videoId)}/practice`, { signal })
 }
 
-/** 知识点闯关的“拓展题”（外接大模型 API，需联网，可能较慢）。 */
+/** 知识点闯关的“进阶题”（外接大模型 API，需联网，可能较慢）。 */
 export function generatePracticeExtension(videoId: string, chapter: number, signal?: AbortSignal): Promise<PracticeQuestion> {
   return request<PracticeQuestion>(`/videos/${enc(videoId)}/practice/extension`, {
     method: 'POST',

@@ -395,7 +395,7 @@ export interface PlanRequest {
   goal?: string
 }
 
-/** AI 助教 · 知识点闯关（基础题本地规则 + 拓展题外接大模型 API）。 */
+/** AI 助教 · 知识点闯关（基础题本地规则 + 进阶题外接大模型 API）。 */
 export interface PracticeQuestion {
   id: string
   kind: 'base' | 'extension'

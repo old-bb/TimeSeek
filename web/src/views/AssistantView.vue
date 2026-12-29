@@ -9,7 +9,7 @@ import PracticePanel from '../components/PracticePanel.vue'
 
 /**
  * 学习助手：默认是“知识点闯关”，问一句 / 排个计划收在二级入口。
- * 基础题来自课件原文；过关才解锁下一章；拓展题可选，由外接大模型 API 生成。
+ * 基础题来自课件原文；过关才解锁下一章；进阶题可选，由外接大模型 API 生成。
  */
 type Tab = 'practice' | 'qa' | 'plan'
 

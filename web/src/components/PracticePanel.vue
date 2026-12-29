@@ -7,7 +7,7 @@ import Icon from './Icon.vue'
 /**
  * 知识点闯关：按讲义章节一关一关过。
  * 基础题由本地规则从课件原文生成；一次全对才算过关。
- * 拓展题可选，由外接大模型 API 生成，需要联网，永远不作为过关条件。
+ * 进阶题可选，由外接大模型 API 生成，需要联网，永远不作为过关条件。
  */
 type Step = 'map' | 'intro' | 'quiz' | 'retry' | 'passed' | 'extension'
 
@@ -246,7 +246,7 @@ async function startExtension(): Promise<void> {
     void nextTick(scrollToPracticeTop)
   } catch (err) {
     if (disposed) return
-    extensionError.value = errorInfo(err).message || '拓展题暂时出不来，先做基础题也可以过关。'
+    extensionError.value = errorInfo(err).message || '进阶题暂时出不来，先做基础题也可以过关。'
   } finally {
     extensionLoading.value = false
   }
@@ -520,7 +520,7 @@ onBeforeUnmount(() => {
               :disabled="extensionLoading || data.extension.configured === false"
               @click="startExtension"
             >
-              {{ extensionLoading ? 'AI 正在出题…' : '来一道拓展题' }}
+              {{ extensionLoading ? 'AI 正在出题…' : '来一道进阶题' }}
             </button>
           </div>
 
@@ -528,24 +528,24 @@ onBeforeUnmount(() => {
             <template v-if="data.extension.configured === false">
               外接 API 还没有配置：在项目根目录的 .env 里填入 API Key 后重启即可；先做基础题也可以过关。
             </template>
-            <template v-else>拓展题由外接大模型 API 生成，需要联网，选做，不计入过关；会给出原文依据。</template>
+            <template v-else>进阶题由外接大模型 API 生成，需要联网，选做，不计入过关；会给出原文依据。</template>
           </p>
           <p v-if="extensionError" class="inline-error" role="alert">{{ extensionError }}</p>
         </div>
       </template>
 
-      <!-- 拓展题（外接大模型 API，选做） -->
+      <!-- 进阶题（外接大模型 API，选做） -->
       <template v-else-if="step === 'extension' && active && extensionQuestion">
         <div class="quiz-top">
           <button type="button" class="back-link" @click="backToPassed">
             <Icon name="arrow-left" :size="14" /> 第 {{ active.index }} 章过关
           </button>
-          <span class="quiz-progress">拓展题 · 选做</span>
+          <span class="quiz-progress">进阶题 · 选做</span>
         </div>
 
         <article class="question-card is-extension">
           <div class="ext-head">
-            <p class="q-kind is-ext">拓展</p>
+            <p class="q-kind is-ext">进阶</p>
             <span class="ext-model">外接 API · {{ extensionQuestion.model || data.extension.model }}</span>
           </div>
           <h2 class="question-stem">{{ extensionQuestion.stem }}</h2>
@@ -588,7 +588,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <p class="ext-note">拓展题由外接大模型根据本章知识点生成，可能有偏差；答案以视频原文为准。</p>
+          <p class="ext-note">进阶题由外接大模型根据本章知识点生成，可能有偏差；答案以视频原文为准。</p>
 
           <div class="question-actions">
             <button

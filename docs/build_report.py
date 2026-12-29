@@ -310,7 +310,7 @@ def build_project_report():
     set_font(r, size=34, bold=True, color=NAVY)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p.add_run("基于多模态语义融合的长视频知识定位与智能追溯系统")
+    r = p.add_run("面向长教学视频的证据检索与学习系统")
     set_font(r, size=16, bold=True, color=RGBColor(0x33, 0x41, 0x55))
     doc.add_paragraph()
     p = doc.add_paragraph()
@@ -324,7 +324,7 @@ def build_project_report():
         ["项目信息", "内容"],
         [
             ["课程", "深度学习实践"],
-            ["项目题目", "TimeSeek 知识时光机——基于多模态语义融合的长视频知识定位与智能追溯系统"],
+            ["项目题目", "TimeSeek知识时光机——面向长教学视频的证据检索与学习系统"],
             ["组号 / 小组成员", "【待填：两位组号；成员姓名】"],
             ["完成日期", DATE],
             ["提交材料", "项目文档（本文档）、项目展示 PPT、完整源代码 ZIP、系统运行说明、小组任务分工表、个人贡献说明"],
@@ -379,7 +379,7 @@ def build_project_report():
     para(
         doc,
         "技术取舍：核心检索不做生成式问答、章节标题、分段笔记等 P1；不在核心链路使用外部云服务；不训练大模型；把精力放在“两路证据 + 时间对齐 + 可验证的对照实验”上。"
-        "核心推理在本机完成，断网可演示；只有 AI 助教过关后的选做拓展题接入外接大模型 API（默认 DeepSeek，需联网与本地 Key）。结果可复算、失败样例完整保留。",
+        "核心推理在本机完成，断网可演示；只有 AI 助教过关后的选做进阶题接入外接大模型 API（默认 DeepSeek，需联网与本地 Key）。结果可复算、失败样例完整保留。",
     )
 
     # ---- 2 requirements ----
@@ -394,7 +394,7 @@ def build_project_report():
             ["P0", "四模式语义检索", "keyword / asr / ocr / fusion 可切换；返回证据卡（原话、画面原文、关键帧、锚点、预播点、分数、来源）；弱证据/空结果有明确状态"],
             ["P0", "证据回看联动", "点击证据卡/回到原片：currentTime=seek_ms/1000，seeked 后校验位置并播放；字幕、关键帧随播放高亮；过期响应不覆盖新结果"],
             ["P0", "可复算实验页", "dev 校准阈值 → 冻结 test；四模式 × 六组指标 + 逐题明细；报告文件可复算；空分母显示“—”；失败样例保留"],
-            ["P0", "核心离线与可复现", "本地模型加载、核心链路无外网请求；仅 AI 助教选做拓展题访问外接 API（需本地 Key）；doctor 自检；pytest；真实 e2e；全部命令与证据写入 README/PROGRESS"],
+            ["P0", "核心离线与可复现", "本地模型加载、核心链路无外网请求；仅 AI 助教选做进阶题访问外接 API（需本地 Key）；doctor 自检；pytest；真实 e2e；全部命令与证据写入 README/PROGRESS"],
             ["P1（未做）", "有出处的问答、章节标题、分段笔记", "时间不足；首版明确不实现，也不留空按钮"],
         ],
         widths=[1.7, 4.0, 9.8], font_size=8.8,
@@ -403,7 +403,7 @@ def build_project_report():
     bullet(doc, "所有接口、数据表、标注与评测统一使用整数毫秒，时间区间左闭右开；前端只在写入播放器时除以 1000。", bold_prefix="时间口径一致：")
     bullet(doc, "每个片段都能给出时间、原话/画面原文、关键帧与证据 ID；不把相似度标为“正确概率”；未校准或低分只给 weak 供浏览。", bold_prefix="可追溯、反幻觉：")
     bullet(doc, "同一视频同一配置只解析一次（SHA-256 + config_hash）；索引按版本原子发布；重试复用已验证阶段。", bold_prefix="可复现、可缓存：")
-    bullet(doc, "单进程 FastAPI + 单 worker；SQLite；默认只监听 127.0.0.1；不登录、不上传视频/音频到云端；只有选做拓展题会把本章知识点文本发给所配置的外接 API。", bold_prefix="单机、核心离线：")
+    bullet(doc, "单进程 FastAPI + 单 worker；SQLite；默认只监听 127.0.0.1；不登录、不上传视频/音频到云端；只有选做进阶题会把本章知识点文本发给所配置的外接 API。", bold_prefix="单机、核心离线：")
     bullet(doc, "阈值只用 dev 选、test 只用一次；保留全部失败题，不删除分母；报告真实数字与样本量。", bold_prefix="评测诚实：")
 
     # ---- 3 architecture ----
@@ -501,7 +501,7 @@ def build_project_report():
     bullet(doc, "核心三页面：视频库 `/`（拖拽上传、真实进度、1s 轮询阶段与耗时、失败原因、重试、缓存提示）；工作台 `/watch/{id}`（播放器 + 字幕/关键画面页签 + 提问框 + 四模式 + 证据卡）；实验页 `/experiments`（阈值、四模式主表、分题型矩阵、逐题明细、失败标记）；另提供配套讲义 `/handout/:id` 与 AI 助教 `/assistant` 两页（见 §7.1）。2026-12-27 前端完成视觉升级（暖纸编辑风；标题用思源宋体；实验表改为编辑式排版；配置/校准折叠），并精简了界面小字。", bold_prefix="页面：")
     bullet(doc, "点击证据卡才设置 `currentTime = seek_ms/1000`，`seeked` 后校验位置（误差 ≤1s）再尝试播放；不在 `timeupdate` 中反复 seek。用 AbortController + 请求序号丢弃过期响应；切换视频清空旧选中；输入法 composing 时不误触发 Enter。", bold_prefix="播放器：")
     bullet(doc, "宽屏约 64%/36% 两列（实测 64.0/36.0），<960px 纵排；1366×768 首屏同时可见播放器、输入框与首条证据；标签不只靠颜色（语音/画面/弱证据均有文字）；离线自包含，无外部字体/图标。", bold_prefix="布局：")
-    bullet(doc, "11 个接口与交接 `contract.json` 对齐；统一错误体 `{code,message,retryable}`；404/409/413/415/422/503 状态语义；`error_message`、`thresholds`、`hits` 等为向后兼容的扩展字段。", bold_prefix="接口：")
+    bullet(doc, "11 个接口与交接 `contract.json` 对齐；统一错误体 `{code,message,retryable}`；404/409/413/415/422/503 状态语义；`error_message`、`thresholds`、`hits` 等为向后兼容的兼容字段。", bold_prefix="接口：")
     h2(doc, "4.5　相对设计书的差异与增强（如实列出）")
     table(
         doc,
@@ -673,7 +673,7 @@ def build_project_report():
         [
             ["new_demo（e2e 上传验收）", "39.96s / 3 页", "约 29s", "约 41s", "约 0.9s", "73.3s", "无并行负载；含 3 页 OCR（含首次加载）"],
             ["lecture_main", "757.00s / 14 页", "360.5s", "57.7s（14 次 OCR）", "0.7s", "约 7.0 min", "ASR 期间本机有其它重负载；静态帧复用后 OCR 仅 14 次"],
-            ["blind_test", "536.32s / 14 页", "154.8s", "197.2s（受并行负载影响）", "1.8s", "约 5.9 min", "OCR 跑在我的提示词对比实验并行时，数值偏高；单独 OCR 估计约 1 min"],
+            ["blind_test", "536.32s / 14 页", "154.8s", "197.2s（受并行负载影响）", "1.8s", "约 5.9 min", "OCR 跑在领域提示对比实验并行时，数值偏高；单独 OCR 估计约 1 min"],
             ["demo", "90.00s / 4 页", "5–35s（视负载）", "4 页；复用后 4 次调用", "0.4s", "首次约 88s（旧逻辑 10 次 OCR，并行负载）", "同一视频不同负载耗时差异大，列为量级参考"],
         ],
         widths=[2.6, 2.2, 2.0, 2.8, 1.5, 2.1, 3.4], font_size=8.1, first_col_bold=True,
@@ -738,7 +738,7 @@ def build_project_report():
     h2(doc, "8.2　特色与亮点")
     bullet(doc, "同一时间轴上的语音/画面双证据 + 可核对关键帧；锚点与预播点分离，按 seek_ms 回到原片。", bold_prefix="证据可追溯：")
     bullet(doc, "四模式共用同一检索函数与同一批视频/窗口/去重/阈值；dev 校准→冻结 test；指标含分题型、拒答、误报、延迟与逐题证据。", bold_prefix="对照实验：")
-    bullet(doc, "config_hash 版本化、断点续跑、原子发布、SHA-256 缓存、重启恢复、核心单进程离线；只有选做拓展题按需调用外接 API。", bold_prefix="工程可复现：")
+    bullet(doc, "config_hash 版本化、断点续跑、原子发布、SHA-256 缓存、重启恢复、核心单进程离线；只有选做进阶题按需调用外接 API。", bold_prefix="工程可复现：")
     bullet(doc, "如实报告：fusion 不是每题最好；仅画面题 ASR 弱而 OCR 强；ASR 错字、阈值迁移、窗口效应与“ok 但错误”均有量化与样例。", bold_prefix="诚实报告：")
     h2(doc, "8.3　不足（请答辩时主动说明）")
     numbered(doc, "样片为自制白底课件 + 合成语音，并非真实课堂：真实录像的口音、噪声、拍摄角度、动画、小字/公式 OCR 均未验证；本实验 OCR 偏高、ASR 难度偏低。", bold_prefix="素材真实性：")
@@ -844,7 +844,7 @@ def build_runbook():
     para(doc, "文档版本：2026-12-22　|　组号 / 成员：【待填】", align="center", size=9.5, color=GRAY)
     para(
         doc,
-        "本说明对应已实际跑通的工程（Windows 11 单机，核心链路离线可演示；AI 助教选做拓展题可接外接 API）。所有命令均在本机验证过；耗时与结果见 README、PROGRESS 与 reports/。",
+        "本说明对应已实际跑通的工程（Windows 11 单机，核心链路离线可演示；AI 助教选做进阶题可接外接 API）。所有命令均在本机验证过；耗时与结果见 README、PROGRESS 与 reports/。",
         size=9.8, color=GRAY,
     )
 
@@ -854,7 +854,7 @@ def build_runbook():
         ["硬件", "i7-14650HX、16GB 内存、RTX 4060 Laptop 8GB（默认流水线用 CPU，CUDA 非必需）；建议 ≥10GB 空闲磁盘（模型 ~0.6GB + 样片 ~0.08GB + 索引/缓存）"],
         ["Python", "3.12（本机 3.12.9 / 3.12.14 可用）；独立虚拟环境建议放**纯英文路径**（本机为 D:\\TimeSeek_venv）"],
         ["Node", "≥20.19（本机 24.21）；仅前端构建/开发需要；仓库已附构建好的 web/dist，可直接运行"],
-        ["网络", "首次安装依赖与下载模型需要联网（可用 PyPI 阿里云镜像与 https://hf-mirror.com）；核心运行期离线；选做拓展题需联网调用外接 API"],
+        ["网络", "首次安装依赖与下载模型需要联网（可用 PyPI 阿里云镜像与 https://hf-mirror.com）；核心运行期离线；选做进阶题需联网调用外接 API"],
         ["浏览器", "Chrome/Edge 等现代浏览器；已用 Edge headless 真实截图与交互测试"],
     ], widths=[2.4, 13.4], font_size=9, first_col_bold=True)
 
@@ -906,12 +906,12 @@ def build_runbook():
         ["asr", "repo、device、compute_type、language、beam_size、vad_filter", "whisper-small；cpu；int8；zh；beam=3；VAD=true"],
         ["ocr", "sample_ms=2000、force_ms=10000、mean_abs_diff=0.04、min_confidence=0.55、max_long_edge_px=1600", "如左（初始参数未针对性调优）"],
         ["embedding", "repo、device、query_prefix、max_chunk_tokens=384、overlap_tokens=32、normalize_embeddings", "bge-small-zh-v1.5；cpu；BGE 中文检索前缀；如左"],
-        ["extension", "仅 AI 助教选做拓展题：provider、base_url、model、api_key_env、max_tokens、timeout_s；Key 不在此文件", "openai_compatible；https://api.deepseek.com；deepseek-chat；TIMESEEK_LLM_API_KEY；1800；120"],
+        ["extension", "仅 AI 助教选做进阶题：provider、base_url、model、api_key_env、max_tokens、timeout_s；Key 不在此文件", "openai_compatible；https://api.deepseek.com；deepseek-chat；TIMESEEK_LLM_API_KEY；1800；120"],
         ["rank", "window_ms=12000、step_ms=6000、dedup_ms=8000、preroll_ms=1000、strong_weight=0.8、top_k=3、thresholds", "如左；阈值由 dev 校准覆盖（reports/calibration.json）"],
         ["models_dir / data_dir / reports_dir / web_dist", "相对工程根目录的路径", "models / data / reports / web/dist"],
     ], widths=[3.4, 7.2, 5.2], font_size=8.3, first_col_bold=False)
     para(doc, "改配置提示：config_hash 由流水线相关参数（模型修订号、ASR/OCR/向量参数、窗口/去重/预播/融合权重、pipeline_version）计算；改后旧索引升级为新 rev 重跑，旧 calibration 自动失效（需重新 --calibrate）。只改 host/port/路径不影响 config_hash。", size=9.4)
-    para(doc, "外接 API 的密钥不写进 config.json：复制 `.env.example` 为项目根目录的 `.env`，填 `TIMESEEK_LLM_API_KEY`（`.env` 已被 `.gitignore` 忽略，源码包也不收录）。启动时读取 `.env`，已存在的系统环境变量优先；`TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` / `TIMESEEK_LLM_TIMEOUT_S` / `TIMESEEK_LLM_ENABLED` 可覆盖默认值。未配置 Key 或断网只影响选做拓展题；基础闯关、讲义、问一句、排计划不受影响。", size=9.4)
+    para(doc, "外接 API 的密钥不写进 config.json：复制 `.env.example` 为项目根目录的 `.env`，填 `TIMESEEK_LLM_API_KEY`（`.env` 已被 `.gitignore` 忽略，源码包也不收录）。启动时读取 `.env`，已存在的系统环境变量优先；`TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` / `TIMESEEK_LLM_TIMEOUT_S` / `TIMESEEK_LLM_ENABLED` 可覆盖默认值。未配置 Key 或断网只影响选做进阶题；基础闯关、讲义、问一句、排计划不受影响。", size=9.4)
 
     h1(doc, "5　启动命令")
     for line in [
@@ -951,18 +951,18 @@ def build_runbook():
         p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1); p.paragraph_format.left_indent = Cm(0.4)
         r = p.add_run(line); set_font(r, name="Consolas", size=8.6, color=RGBColor(0x0F, 0x17, 0x2A))
 
-    h1(doc, "7　演示与重启复用（核心离线；拓展题可选联网）")
+    h1(doc, "7　演示与重启复用（核心离线；进阶题可选联网）")
     bullet(doc, "一键启动：双击项目根目录 `启动演示.bat`（调用 `scripts/start_demo.ps1`）：检查模型与数据 → 若 8000 未运行则后台启动 uvicorn → 等 `/api/health` → 打开浏览器；现场演示前推荐先运行它。")
-    bullet(doc, "核心模型、前端资源、字体都在本地；连接器只监听 127.0.0.1；`offline=true` 会设置 HF_HUB_OFFLINE=1；代码中没有遥测。只有 AI 助教选做拓展题按需请求外接 DeepSeek API（OpenAI 兼容），无 Key 或断网时只影响拓展题。")
-    bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。断网时基础闯关仍可完成；点拓展题会得到连接失败提示。")
+    bullet(doc, "核心模型、前端资源、字体都在本地；连接器只监听 127.0.0.1；`offline=true` 会设置 HF_HUB_OFFLINE=1；代码中没有遥测。只有AI助教过关后的进阶题按需请求外接DeepSeek API（OpenAI兼容），无Key或断网时只影响进阶题。")
+    bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。断网时基础闯关仍可完成；点进阶题会得到连接失败提示。")
     bullet(doc, "演示新上传：选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化），等待 1–2 分钟解析；搜索“知识蒸馏”/“剪枝与量化”，或切换模式比较。")
-    h2(doc, "7.1　配套讲义与 AI 助教（2026-12-29 扩展功能）")
+    h2(doc, "7.1　配套讲义与 AI 助教")
     bullet(doc, "配套讲义（视频 → 一本书）：工作台右上角「配套讲义」或视频卡片入口 → `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给出课件原文、老师原话（按时间）、关键帧、时间范围；不重叠的口播入“衔接与补充口播”；附录 A 为本题库配套自测。严格抽取、不含生成式改写。可下载 HTML（自包含关键帧、内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。接口：`GET /api/videos/{id}/handout`、`GET /api/videos/{id}/handout/download?format=html|md|docx`。")
-    bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章 2–4 个知识点，再做 2 道基础题；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
-    bullet(doc, "拓展题（选做，外接 API）：每章过关后可点「来一道拓展题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响拓展题，基础闯关不受影响。拓展题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
+    bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章2–4个知识点，再做最多2道基础题（demo每章2道）；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
+    bullet(doc, "进阶题（选做，外接 API）：每章过关后可点「来一道进阶题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响进阶题，基础闯关不受影响。进阶题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
     bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们由本地规则驱动、可离线运行；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
-    bullet(doc, "验收：`python -m pytest -q` → 74 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项与 `tests/test_practice_extension.py` 5 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与拓展题实测。")
-    bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖、模型与数据已就绪，再断网启动；核心检索、讲义、基础闯关、问一句、计划仍可用，拓展题跳过即可。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
+    bullet(doc, "验收：`python -m pytest -q` → 74 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项与 `tests/test_practice_extension.py` 5 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与进阶题实测。")
+    bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖、模型与数据已就绪，再断网启动；核心检索、讲义、基础闯关、问一句、计划仍可用，进阶题跳过即可。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
     h1(doc, "8　常见故障与恢复")
     table(doc, ["现象", "先检查", "恢复办法"], [
@@ -975,7 +975,7 @@ def build_runbook():
         ["任务 interrupted", "服务是否曾被关闭/重启；是否手动中断", "页面点重试；从已验证阶段继续"],
         ["检索提示 409 CHANNEL_UNAVAILABLE", "视频 channels 是否只有 asr 或 ocr", "切换到可用模式；fusion 单通道可用；纯口播无 OCR、纯课件无 ASR"],
         ["检索提示 409 NOT_READY", "视频是否已就绪、active_rev 是否有值", "等解析完成或点重试；查看任务状态"],
-        ["拓展题按钮灰色 / 提示未配置 Key、鉴权失败、超时或额度不足", "项目根目录 .env 是否有 TIMESEEK_LLM_API_KEY；网络/代理是否可用；base_url 与模型名；是否 429", "填好 .env 后重启后端；检查网络、Key、模型名与额度；仍不可用可跳过拓展题，基础闯关、讲义、问答、计划不受影响"],
+        ["进阶题按钮灰色 / 提示未配置 Key、鉴权失败、超时或额度不足", "项目根目录 .env 是否有 TIMESEEK_LLM_API_KEY；网络/代理是否可用；base_url 与模型名；是否 429", "填好 .env 后重启后端；检查网络、Key、模型名与额度；仍不可用可跳过进阶题，基础闯关、讲义、问答、计划不受影响"],
         ["视频能播但拖动回开头 / 无画面", "媒体是否 H.264/AAC、Range 是否 206", "换支持编码的 MP4；用浏览器开发者工具看 206/Content-Range"],
         ["展示顺序与预期不符或卡顿", "CPU 是否有其它重负载；Whisper 在 CPU 上对长音频较慢", "等当前解析结束；关闭其它重任务；先预热再演示；演示时可用已建库主片"],
         ["改了参数后实验结果旧 / 报 config_hash 不匹配", "calibration.json 与当前 config_hash", "重新 index（新 rev）→ --split dev --calibrate → --split test --frozen"],
@@ -994,7 +994,7 @@ def build_runbook():
         ["web/dist/", "已构建前端；FastAPI 直接托管"],
         ["_work/media/", "样片生成脚本/讲稿/幻灯片/音频缓存（可重建）"],
     ], widths=[4.2, 11.6], font_size=8.5, first_col_bold=False)
-    para(doc, "安全与隐私：默认只监听 127.0.0.1；核心链路不上传云端；只有选做拓展题会把本章知识点文本发给所配置的外接 API（不发视频/音频）；不记录完整请求正文；原片/提取帧/字幕可能含课程内容，分享交付包时请勿包含未授权私人素材与真实密钥。清理数据请按明确 video_id 操作并保留用户原始文件。", size=9.2, color=GRAY)
+    para(doc, "安全与隐私：默认只监听 127.0.0.1；核心链路不上传云端；只有选做进阶题会把本章知识点文本发给所配置的外接 API（不发视频/音频）；不记录完整请求正文；原片/提取帧/字幕可能含课程内容，分享交付包时请勿包含未授权私人素材与真实密钥。清理数据请按明确 video_id 操作并保留用户原始文件。", size=9.2, color=GRAY)
 
     out = OUT / "XX组_TimeSeek知识时光机_系统运行说明.docx"
     doc.save(str(out))
@@ -1011,7 +1011,7 @@ def build_division_and_contribution():
     add_page_number_footer(doc, "TimeSeek 知识时光机 · 小组任务分工表")
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("小组任务分工表"); set_font(r, size=22, bold=True, color=NAVY)
-    para(doc, "课程：深度学习实践　|　项目题目：TimeSeek 知识时光机——基于多模态语义融合的长视频知识定位与智能追溯系统", align="center", size=10, color=GRAY)
+    para(doc, "课程：深度学习实践　|　项目题目：TimeSeek知识时光机——面向长教学视频的证据检索与学习系统", align="center", size=10, color=GRAY)
     para(doc, "组号：【待填】　组长：【待填】　日期：2026 年 12 月 22 日", align="center", size=10, color=GRAY)
     para(
         doc,
@@ -1038,7 +1038,7 @@ def build_division_and_contribution():
     add_page_number_footer(doc, "TimeSeek 知识时光机 · 个人贡献说明")
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("个人贡献说明"); set_font(r, size=22, bold=True, color=NAVY)
-    para(doc, "课程：深度学习实践　|　项目题目：TimeSeek 知识时光机——基于多模态语义融合的长视频知识定位与智能追溯系统", align="center", size=10, color=GRAY)
+    para(doc, "课程：深度学习实践　|　项目题目：TimeSeek知识时光机——面向长教学视频的证据检索与学习系统", align="center", size=10, color=GRAY)
     para(doc, "姓名：【待填】　学号：【待填】　组号：【待填】　组内角色：【待填】", align="center", size=10, color=GRAY)
     para(doc, "（每位成员单独填写并打印；要求具体、可核验，避免“参与开发”“协助组长”“负责部分代码”等表述。以下为模板与写作要点，请替换为本人真实内容。）", size=9.4, color=GRAY)
     sections = [
@@ -1067,6 +1067,6 @@ def build_division_and_contribution():
 if __name__ == "__main__":
     import runpy
 
-    runpy.run_path(str(Path(__file__).with_name("build_report_v2.py")), run_name="__main__")
+    runpy.run_path(str(Path(__file__).with_name("build_report_v3.py")), run_name="__main__")
     build_runbook()
     runpy.run_path(str(Path(__file__).with_name("build_team_docs.py")), run_name="__main__")
