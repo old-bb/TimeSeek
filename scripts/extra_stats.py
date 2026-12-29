@@ -19,6 +19,11 @@ import io
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from app.services.evaluation import distance_to_intervals, in_intervals  # noqa: E402
+
 MODES = ("keyword", "asr", "ocr", "fusion")
 
 
@@ -38,7 +43,7 @@ def mrr3(pred: dict) -> float:
         return 0.0
     for rank, hit in enumerate(pred.get("hits", [])[:3], start=1):
         a = hit.get("anchor_ms")
-        if a is not None and any(iv[0] <= a <= iv[1] for iv in intervals):
+        if in_intervals(a, intervals):
             return 1.0 / rank
     return 0.0
 
@@ -69,12 +74,13 @@ def analyse(path: Path) -> dict:
             r = by[m].get(q) or {}
             if r.get("hit1"):
                 continue
-            iv = r.get("intervals_ms") or []
+            intervals = r.get("intervals_ms") or []
             a = r.get("top_anchor_ms")
-            if iv and a is not None and not (iv[0][0] <= a <= iv[0][1]):
-                dist = (iv[0][0] - a) if a < iv[0][0] else (a - iv[0][1])
+            if intervals and a is not None and not in_intervals(a, intervals):
+                # At an exclusive end the distance is zero, but the anchor still missed.
+                dist, nearest = min((distance_to_intervals(a, [iv]), iv) for iv in intervals)
                 misses.append({"question_id": q, "type": r.get("type"), "status": r.get("status"), "anchor_ms": a,
-                               "interval_ms": iv[0], "distance_ms": dist, "score": round(r.get("top_score") or 0.0, 4)})
+                               "interval_ms": nearest, "distance_ms": dist, "score": round(r.get("top_score") or 0.0, 4)})
         mode["misses"] = sorted(misses, key=lambda x: -x["distance_ms"])
         modes[m] = mode
 
