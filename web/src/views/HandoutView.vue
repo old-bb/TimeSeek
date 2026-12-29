@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorInfo, getHandout, handoutDownloadUrl } from '../api'
 import type { Handout, HandoutChapter, HandoutSelfTest } from '../types'
@@ -93,6 +93,29 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false
   }
+  if (handout.value && route.hash) {
+    await nextTick()
+    scrollToHash()
+  }
+}
+
+function scrollToId(id: string): void {
+  const target = document.getElementById(id)
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+/** 从计划/助教带 #chN 或 #selftest 打开时，等书页渲染后再滚到目标。 */
+function scrollToHash(): void {
+  const raw = route.hash.replace(/^#/, '')
+  if (raw) scrollToId(decodeURIComponent(raw))
+}
+
+/** 目录和顶部“课后自测”在书内跳转；不交给原生 anchor，避免路由把滚动重置回顶部。 */
+function jumpTo(id: string): void {
+  if (window.location.hash !== `#${id}`) {
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${id}`)
+  }
+  scrollToId(id)
 }
 
 function printBook(): void {
@@ -116,6 +139,9 @@ function searchLink(query: string, startMs: number | null = null): string {
 }
 
 watch(() => route.params.id, () => load())
+watch(() => route.hash, () => {
+  if (handout.value) void nextTick(scrollToHash)
+})
 onMounted(load)
 </script>
 
@@ -128,6 +154,7 @@ onMounted(load)
           回到视频
         </router-link>
         <div v-if="handout" class="toolbar-actions">
+          <a v-if="handout.self_test.length" class="save-link" href="#selftest" @click.prevent="jumpTo('selftest')">课后自测</a>
           <a class="save-link" :href="handoutDownloadUrl(videoId, 'html')" download>保存 HTML</a>
           <a class="save-link" :href="handoutDownloadUrl(videoId, 'docx')" download>Word</a>
           <a class="save-link" :href="handoutDownloadUrl(videoId, 'md')" download>Markdown</a>
@@ -173,7 +200,7 @@ onMounted(load)
             <h2>目录</h2>
             <ol class="toc-list">
               <li v-for="item in handout.toc" :key="item.index">
-                <a :href="`#ch${item.index}`" class="toc-link">
+                <a :href="`#ch${item.index}`" class="toc-link" @click.prevent="jumpTo(`ch${item.index}`)">
                   <span class="toc-no">{{ String(item.index).padStart(2, '0') }}</span>
                   <span class="toc-name">{{ typeset(item.title) }}</span>
                   <span class="toc-dots" aria-hidden="true"></span>
@@ -181,7 +208,7 @@ onMounted(load)
                 </a>
               </li>
               <li v-if="handout.self_test.length">
-                <a href="#selftest" class="toc-link">
+                <a href="#selftest" class="toc-link" @click.prevent="jumpTo('selftest')">
                   <span class="toc-no">附</span>
                   <span class="toc-name">课后自测</span>
                   <span class="toc-dots" aria-hidden="true"></span>
@@ -323,7 +350,7 @@ onMounted(load)
 .cover-dot { color: var(--border-strong); }
 
 /* contents */
-.contents { padding: 50px 0 40px; border-bottom: 1px solid var(--border); }
+.contents { padding: 50px 0 40px; border-bottom: 1px solid var(--border); scroll-margin-top: 86px; }
 .contents h2, .book-appendix h2 { font-family: var(--font-display); font-size: clamp(26px, 3.2vw, 34px); line-height: 1.3; margin: 4px 0 22px; letter-spacing: 0.04em; }
 .toc-list { display: flex; flex-direction: column; gap: 3px; }
 .toc-link { display: flex; align-items: baseline; gap: 14px; padding: 8px 2px; color: var(--ink-2); font-size: 15px; text-decoration: none; }
@@ -334,13 +361,13 @@ onMounted(load)
 .toc-page { font-family: var(--font-serif-num); font-size: 12px; color: var(--muted); flex: none; }
 
 /* chapters */
-.book-chapter { padding: 62px 0 40px; border-bottom: 1px solid var(--border); scroll-margin-top: 20px; }
+.book-chapter { padding: 62px 0 40px; border-bottom: 1px solid var(--border); scroll-margin-top: 86px; }
 .chapter-head { text-align: center; margin-bottom: 30px; }
 .chapter-kicker { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.24em; color: var(--primary); font-weight: 600; }
 .chapter-head h2 { font-family: var(--font-display); font-size: clamp(27px, 3.4vw, 37px); line-height: 1.38; margin: 8px 0 6px; overflow-wrap: anywhere; text-wrap: balance; }
 .chapter-time { font-family: var(--font-serif-num); color: var(--muted); font-size: 12.5px; letter-spacing: 0.06em; }
 .chapter-figure { margin: 0 0 30px; }
-.chapter-figure img { display: block; width: 100%; height: auto; border: 1px solid rgba(201, 191, 171, 0.7); background: #fff; }
+.chapter-figure img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; border: 1px solid rgba(201, 191, 171, 0.7); background: #fff; }
 .chapter-figure figcaption { margin-top: 9px; text-align: center; font-family: var(--font-sans); font-size: 11.5px; color: var(--muted-2); letter-spacing: 0.04em; }
 .book-section { margin: 26px 0 0; }
 .book-section h3 { display: flex; align-items: center; gap: 10px; font-family: var(--font-sans); font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--primary); margin-bottom: 8px; }
@@ -356,7 +383,7 @@ onMounted(load)
 .chapter-back:hover { color: var(--primary); border-color: var(--primary-border); }
 
 /* appendices */
-.book-appendix { padding: 54px 0 34px; border-bottom: 1px solid var(--border); }
+.book-appendix { padding: 54px 0 34px; border-bottom: 1px solid var(--border); scroll-margin-top: 86px; }
 .book-appendix h2 { margin-bottom: 10px; }
 .appendix-lead { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
 .quiz-list { counter-reset: quiz; list-style: none; margin: 0; padding: 0; }

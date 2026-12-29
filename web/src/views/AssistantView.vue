@@ -268,7 +268,7 @@ onMounted(loadVideos)
         </section>
 
         <details class="extra" :open="!!studentAnswer">
-          <summary>或者，也想让我看看同学的回答？</summary>
+          <summary>顺便检查一份同学的回答（可选）</summary>
           <textarea v-model="studentAnswer" class="extra-input" rows="3" maxlength="2000" placeholder="把同学的回答贴在这里，我会顺带说说哪里对得上、哪里还可以补。"></textarea>
         </details>
 
@@ -380,6 +380,7 @@ onMounted(loadVideos)
 
           <div class="plan-foot">
             <router-link :to="handoutLink(planVideo)" class="btn btn-primary btn-sm">打开配套讲义</router-link>
+            <router-link v-if="planResult.final.self_test_total" :to="`${handoutLink(planVideo)}#selftest`" class="btn btn-ghost btn-sm">做课后自测</router-link>
             <router-link :to="watchLink(planVideo, planFirstStart)" class="btn btn-ghost btn-sm">回看原片</router-link>
             <span class="plan-foot-hint">按视频章节估算，不是老师官方安排；可以回来改天数重排。</span>
           </div>
