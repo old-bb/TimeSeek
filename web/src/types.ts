@@ -395,7 +395,7 @@ export interface PlanRequest {
   goal?: string
 }
 
-/** AI 助教 · 知识点闯关（基础题本地规则 + 拓展题本地大模型）。 */
+/** AI 助教 · 知识点闯关（基础题本地规则 + 拓展题外接大模型 API）。 */
 export interface PracticeQuestion {
   id: string
   kind: 'base' | 'extension'
@@ -431,7 +431,14 @@ export interface PracticeResponse {
   title: string
   video: { id: string; name: string; duration_ms: number; rev: string }
   sections: PracticeSection[]
-  extension: { enabled: boolean; model: string; label: string }
+  extension: {
+    enabled: boolean
+    /** 外接 API 的 Key 是否已配置；旧接口/夹具可能没有这个字段。 */
+    configured?: boolean
+    provider?: string
+    model: string
+    label: string
+  }
   policy: string
 }
 

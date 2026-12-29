@@ -32,8 +32,11 @@
   },
   "extension": {
     "enabled": true,
-    "base_url": "http://127.0.0.1:11434",
-    "model": "qwen3.5:9b-q4_K_M",
+    "provider": "openai_compatible",
+    "base_url": "https://api.deepseek.com",
+    "model": "deepseek-chat",
+    "api_key_env": "TIMESEEK_LLM_API_KEY",
+    "max_tokens": 1800,
     "timeout_s": 120
   },
   "rank": {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T21:47:36+08:00",
+  "generated_at": "2026-12-29T23:09:58+08:00",
   "base": "http://127.0.0.1:8000",
   "pytest": {
     "total": 62,
@@ -183,7 +183,7 @@
         "attachment": true
       },
       "docx": {
-        "bytes": 1365109,
+        "bytes": 1365110,
         "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "attachment": true
       }
@@ -345,7 +345,9 @@
     ],
     "extension": {
       "enabled": true,
-      "model": "qwen3.5:9b-q4_K_M",
+      "configured": true,
+      "provider": "openai_compatible",
+      "model": "deepseek-chat",
       "label": "拓展题"
     },
     "first_section": {
@@ -376,9 +378,17 @@
   },
   "practice_extension_demo": {
     "available": true,
-    "model": "qwen3.5:9b-q4_K_M",
-    "stem": "训练模型时，连续 5 轮验证集损失未下降。此时应如何处理？",
-    "answer": 3,
+    "provider": "openai_compatible",
+    "model": "deepseek-chat",
+    "stem": "训练中启用早停（耐心值 5），某轮验证表现达到目前最好后，接下来连续 5 轮都没有再改善。此时应如何处理？",
+    "options": [
+      "停止训练，并保留这 5 轮之前验证表现最好的版本",
+      "停止训练，并保留第 5 轮没有改善时的版本",
+      "继续训练，直到验证表现再次改善为止",
+      "继续训练，并保留最后一轮的版本"
+    ],
+    "answer": 0,
+    "explain": "耐心值为 5 表示连续 5 轮没有改善就停下来，同时要保留验证表现最好的那个版本；这 5 轮都没有改善，所以最好版本出现在它们之前。",
     "basis": "耐心值 5：连续 5 轮没有改善就停下来",
     "source_time": "00:46–01:06"
   },

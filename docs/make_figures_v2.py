@@ -55,11 +55,11 @@ def architecture():
     def arrow(x1, y1, x2, y2, color=INK, ls="-", lw=1.3, style="-|>"):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle=style, mutation_scale=13, lw=lw, color=color, linestyle=ls, shrinkA=1, shrinkB=1))
 
-    box(1.5, 27, 20.5, 15, "Vue 3 前端（3 页）", "视频库 · 工作台 · 实验报告\n原生 <video> · Range · 同源托管", fc="#ffffff")
+    box(1.5, 27, 20.5, 15, "Vue 3 前端（5 页）", "视频库 · 工作台 · 实验报告\n配套讲义 · AI 助教 · 同源托管", fc="#ffffff")
     ax.text(11.75, 45.4, "HTTP /api（JSON · Range）", ha="center", fontsize=8.8, color=GRAY)
 
     ax.add_patch(FancyBboxPatch((25, 9), 73.5, 35, boxstyle="round,pad=0.3,rounding_size=1.1", fc="#fafafa", ec="#888888", lw=1.1, ls="--"))
-    ax.text(26.6, 41.9, "FastAPI 单进程（127.0.0.1:8000）· 11 个接口", fontsize=10.2, weight="bold", color=INK)
+    ax.text(26.6, 41.9, "FastAPI 单进程（127.0.0.1:8000）· 11 契约 + 4 扩展接口", fontsize=10.2, weight="bold", color=INK)
 
     box(27, 29, 15, 9.2, "上传 / 去重", "SHA-256 · cache_hit\n失败重试 · 大小/时长校验", fc="#ffffff", tfs=10.5, fs=7.7)
     box(44.5, 29, 14.5, 9.2, "单 worker 队列", "queued → processing\n→ ready / failed", fc="#ffffff", tfs=10.5, fs=7.7)
@@ -78,8 +78,9 @@ def architecture():
     arrow(88.0, 24.3, 88.0, 27.8, color=GRAY, ls="--")
     ax.text(89.0, 25.8, "在线调用", fontsize=7.2, color=GRAY)
 
-    ax.text(50, 5.5, "统一时间口径：整数毫秒、区间左闭右开；所有接口、数据表、评测共用同一条 SearchService。", ha="center", fontsize=9.3, color=INK)
-    ax.text(50, 2.4, "离线：模型仅从 models/ 加载；不调用外部 API；重启后复用 active_rev 索引；弱证据只供核对。", ha="center", fontsize=9.3, color=GRAY)
+    ax.text(50, 5.7, "统一时间口径：整数毫秒、区间左闭右开；所有接口、数据表、评测共用同一条 SearchService。", ha="center", fontsize=9.3, color=INK)
+    ax.text(50, 3.2, "核心离线：模型仅从 models/ 加载；重启后复用 active_rev 索引；弱证据只供核对。", ha="center", fontsize=9.3, color=GRAY)
+    ax.text(50, 1.1, "AI 助教仅选做拓展题调用外接 API（需网络与本地 Key）；基础题、问答、计划仍为本地规则。", ha="center", fontsize=9.1, color=GRAY)
     fig.savefig(FIG / "fig1_architecture.png", bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

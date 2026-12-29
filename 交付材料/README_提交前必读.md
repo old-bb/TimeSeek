@@ -1,6 +1,6 @@
 # 提交前必读（TimeSeek 知识时光机 · 深度学习实践期末）
 
-> 生成时间：2026-12-23。**本目录已包含除“组号/姓名/真实分工”外的全部材料初稿**；下面这些空必须由你本人补，不能编。
+> 生成时间：2026-12-23；2026-12-29 深夜同步外接 API 改动。**本目录已包含除“组号/姓名/真实分工”外的全部材料初稿**；下面这些空必须由你本人补，不能编。
 > 依据原件：`..\期末考核说明.pdf`（3 页）。请以学校/老师最新通知为准。
 
 ---
@@ -9,15 +9,15 @@
 
 | 文件 | 内容 | 状态 |
 | --- | --- | --- |
-| `XX组_TimeSeek知识时光机_项目文档.docx` | **36 页（2026-12-29 第三版）**：产品速览、需求分析、方案设计、功能说明、结果验证（真实外测与补充统计）、创新点、平台与来源登记、参考文献、附录 A–F；**44 表 12 图**；**附录 F** 为配套讲义（视频→一本书）与 AI 助教（知识点闯关 / 可选本机大模型拓展 / 五角色评议）；黑白学术报告版式 | 已完成，**组号、成员姓名/学号待填** |
+| `XX组_TimeSeek知识时光机_项目文档.docx` | **36 页（2026-12-29 第三版）**：产品速览、需求分析、方案设计、功能说明、结果验证（真实外测与补充统计）、创新点、平台与来源登记、参考文献、附录 A–F；**44 表 12 图**；**附录 F** 为配套讲义（视频→一本书）与 AI 助教（知识点闯关 / 可选外接 DeepSeek API 拓展 / 五角色评议）；黑白学术报告版式 | 已完成，**组号、成员姓名/学号待填** |
 | `XX组_TimeSeek知识时光机_项目展示.pptx` | **18 页，16:9，暖纸/墨色/朱砂编辑式新版**；设计背景、设计思路、产品功能、创新点扩写；**第 11 页为新增“配套讲义 + AI 助教·知识点闯关”**；含每页**讲稿备注**与逐页时间；**PPT 主讲 8 分 30 秒 + 现场演示 3 分钟 = 12 分钟** | 已完成，**组号/成员姓名待填** |
 | `XX组_TimeSeek知识时光机_系统运行说明.docx` | 环境、依赖安装、模型准备、配置、启动、核心功能使用、离线演示、故障恢复、数据/文件 | 已完成 |
 | `XX组_TimeSeek知识时光机_小组任务分工表.docx` | **四名成员（成员A 组长/项目负责人、成员B 管线、成员C 前端、成员D 测试运行）已写好**：具体任务、预期交付物、难度建议、工作量说明、实际完成情况；横幅 2 页 | 已完成分工稿，**姓名/学号待填、请本人确认** |
 | `XX组_TimeSeek知识时光机_个人贡献说明_成员A.docx` 等 4 份 | **四份已写好的个人贡献说明**（A 为组长/项目负责人；B/C/D 分工见文档）：负责工作、完成内容、成果文件与截图、测试记录、问题与解决、不足；**已嵌入真实成果截图**（A：2 张；B/C/D：各 1 张；A 3 页、B/C/D 3 页）；已写入新增配套讲义/AI 助教工作 | **核对本人实际参与、补姓名学号并手写签名；可按本人更直接的操作截图替换/追加** |
-| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本（约 87MB / 223 个文件；见 §5） | 见 §5 |
+| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本、`.env.example`（不含 `.env`；约 87.5MB / 225 个文件；见 §5） | 见 §5 |
 
 配套（不必放进提交总目录，用于答辩/备份）：
-- `../docs/答辩提纲与演示脚本.md`：新版 18 页逐页要点、两人 12 分钟分配（PPT 8.5 min + 演示 3 min）、20 条高频追问答案。
+- `../docs/答辩提纲与演示脚本.md`：新版 18 页逐页要点、两人 12 分钟分配（PPT 8.5 min + 演示 3 min）、29 条高频追问答案。
 - `../docs/PPT_逐页讲稿_18页.md`：18 页完整讲稿（含新增第 11 页）、每页用时与排练提示。
 - `../docs/演示操作卡.md`：预置演示链接、3 分钟演示步骤、预期锚点与失败回退。
 - `../docs/演示备用_截图回放.mp4`：约 49 秒的截图+字幕备用回放（无声，现场不可实时演示时使用）。
@@ -104,15 +104,16 @@
 
 ## 5. 完整源代码 ZIP 说明
 
-`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约 87 MB，主要是 4 段样片 77 MB；mp4 不可再压缩；含教程 PDF 与验证记录）。
+`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约 87.5 MB，主要是 4 段样片 77 MB；mp4 不可再压缩；含教程 PDF 与验证记录）。
 
-**包含**：`app/`、`scripts/`、`tests/`、`web/`（源码 + 构建产物 `dist` + 真实截图 + README）、`docs/`（评审/设计书/交接参考/图表/构建脚本/答辩脚本）、`samples/local/*.mp4` + `samples/manifest.json` + `samples/README.md`、`data/questions.jsonl` + `data/videos.json`、`reports/`（校准、逐题预测、e2e、审计、pytest/doctor/ranking 输出）、`_work/media/` 的生成脚本/讲稿/题目草稿、`models/models.json`、`README.md`、`PROGRESS.md`、`requirements*.txt`、`config.json`、`pytest.ini`。
+**包含**：`app/`、`scripts/`、`tests/`、`web/`（源码 + 构建产物 `dist` + 真实截图 + README）、`docs/`（评审/设计书/交接参考/图表/构建脚本/答辩脚本）、`samples/local/*.mp4` + `samples/manifest.json` + `samples/README.md`、`data/questions.jsonl` + `data/videos.json`、`reports/`（校准、逐题预测、e2e、审计、pytest/doctor/ranking 输出、new_features 记录）、`_work/media/` 的生成脚本/讲稿/题目草稿、`models/models.json`、`README.md`、`PROGRESS.md`、`requirements*.txt`、`config.json`、`.env.example`、`pytest.ini`。
 
 **不包含（需要按 README 重建）**：
 - Python 虚拟环境 `D:\TimeSeek_venv`、`web/node_modules`（`requirements.txt` + `package-lock.json` 可恢复）；
 - 模型权重 `models/faster-whisper-small`、`models/bge-small-zh-v1.5`（约 580MB；按 `models/models.json` 的仓库+修订号运行 `python -m scripts.prepare_models --root models --endpoint https://hf-mirror.com` 重建；无网络时请拷贝已下好的 models 目录）；
 - 运行索引 `data/videos/`、`data/timeseek.db`、日志（解压后按 README §5 运行 `scripts/index_video` 三次或直接上传样片即可重建；报告/题集/样片都在包内）；
-- 音频缓存/幻灯片 PNG 等 `_work/media/{audio,slides,qa,frames,build}`（`build_samples.py` + `scripts.json` 可重建）。
+- 音频缓存/幻灯片 PNG 等 `_work/media/{audio,slides,qa,frames,build}`（`build_samples.py` + `scripts.json` 可重建）；
+- **`.env` 与外接 API Key**：`.env` 被 `.gitignore` 忽略，构建脚本不收录。要演示「拓展题」，在项目根目录把 `.env.example` 复制为 `.env` 并填自己的 `TIMESEEK_LLM_API_KEY`（默认 DeepSeek）；不配也能完成基础闯关、讲义、问答与计划。**不要把 Key 放入提交 ZIP、仓库或文档。**
 
 **解压后最短复现路径**（详见 `README.md`）：
 ```powershell
@@ -125,6 +126,7 @@ python -m scripts.index_video --file samples/local/blind_test.mp4 --alias blind_
 python -m scripts.evaluate --split dev --calibrate
 python -m scripts.evaluate --split test --frozen --run-id test_frozen_v1
 python -m pytest -q
+# 可选：启用 AI 助教「拓展题」——Copy-Item .env.example .env，填 TIMESEEK_LLM_API_KEY 后重启后端
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000    # 打开 http://127.0.0.1:8000/
 ```
 > 注：全新重建的索引 `rev` 与 `config_hash` 会与本机一致（模型修订号、参数相同），但 `video_id` 会不同；`data/videos.json` 由 `index_video` 重写即可。本包内 `data/videos.json` 指向本机 `video_id`（仅本机 DB 有效），解压后需重新 `index_video` 或直接上传样片。
@@ -171,7 +173,7 @@ Set-Location D:\深度学习实践期末\TimeSeek
 | 冻结测试主结果/逐题明细 | `reports/test_frozen_v1/{summary.json,predictions.jsonl,config.json}` |
 | dev 阈值校准 | `reports/calibration.json`（含候选/目标值）、`reports/dev_predictions.jsonl` |
 | 真实 e2e（上传/解析/检索/Range/重启） | `reports/e2e/e2e_20261222_235223.json` + `server_*.log` |
-| 测试/自检 | `reports/pytest.txt`（62 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
+| 测试/自检 | `reports/pytest.txt`（67 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
 | 标注核查 | `reports/question_audit.md`（54 题；11 screen 题 0 泄漏；5 exact flags） |
 | 索引证据 | `data/videos/{id}/{rev}/manifest.json`、`asr.jsonl`、`ocr.jsonl`、`vectors.npy`、`row_ids.json` |
 | 截图 | `web/screenshots/real-*.png` |

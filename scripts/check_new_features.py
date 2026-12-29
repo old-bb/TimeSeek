@@ -64,7 +64,7 @@ def main() -> int:
     report["plan_demo"] = {"final": pl["final"], "schedule": [{"day": d["day"], "title": d["title"], "kind": d["kind"], "minutes": d["minutes"], "self_tests": sum(len(t["self_test"]) for t in d["tasks"])} for d in pl["schedule"]], "agents": [a["name"] for a in pl["agents"]]}
     pl_tight = post("/api/assistant/plan", {"video_id": MAIN, "days": 1, "minutes_per_day": 10})
     report["plan_tight"] = {"final": pl_tight["final"], "chair": pl_tight["agents"][-1]["verdict_label"]}
-    # 4) knowledge-point practice (base questions are local; extension uses local Ollama when available)
+    # 4) knowledge-point practice (base questions are local; extension uses the configured external API)
     pr = json.loads(get(f"/api/videos/{DEMO}/practice")[1].decode())
     report["practice_demo"] = {
         "sections": len(pr["sections"]),
@@ -86,9 +86,12 @@ def main() -> int:
         ext = post(f"/api/videos/{DEMO}/practice/extension", {"chapter": 3})
         report["practice_extension_demo"] = {
             "available": True,
+            "provider": pr.get("extension", {}).get("provider"),
             "model": ext.get("model"),
             "stem": ext.get("stem"),
+            "options": ext.get("options"),
             "answer": ext.get("answer"),
+            "explain": ext.get("explain"),
             "basis": ext.get("basis"),
             "source_time": ext.get("source_time"),
         }

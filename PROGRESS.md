@@ -189,3 +189,12 @@
 - 原来首屏是“把长视频，变成可以回看的证据”+“上传一段本地教学视频，问一句你记得的话——定位到第几分钟、原话与课件原文，点开证据回到原片。”用户反馈“太 AI”。
 - 现改为：**大标题“TimeSeek”**；下面一句“上传一段教学视频，复习时不用记时间、也不用拖进度条：问一句你记得的话，就能找到老师讲过的原话、课件上的字，回到那一段原片。”标题放大到 48–88px 的衬线字，说明在冒号处断行；删掉“变成可以回看的证据”这类口号。
 - 重拍 `real-library*.png`；项目文档图 4 与 PPT 第 6 页视频库截图同步；报告仍 36 页 / 44 表 / 12 图，PPT 仍 18 页；typecheck/build、ui-capture 走查、真实 e2e 26/26、mock 28/28 通过。
+
+### 2026-12-29 深夜（续）：AI 助教选做拓展题从本机 Ollama 改为外接 DeepSeek API
+- **需求**：用户要求 AI 老师不要用本地部署的千问/Ollama，改用外接 API；提供了 DeepSeek Key。改动前按约定检查 GitHub：Kcc44 已开 PR #1（外测 MRR 边界修正），尚未合入 `main`；未触碰/覆盖该 PR。
+- **配置**：`app/config.py` 的 `ExtensionSettings` 改为 `provider=openai_compatible`、`base_url=https://api.deepseek.com`、`model=deepseek-chat`、`api_key_env=TIMESEEK_LLM_API_KEY`、`max_tokens=1800`、`timeout_s=120`；`config.json` 同步，**不存 Key**。新增 `.env.example` 模板；`.env` 已加入 `.gitignore`，源码 ZIP 不收录；`load_settings` 启动时读取 `.env`（不覆盖已有环境变量）。支持 `TIMESEEK_LLM_ENABLED / PROVIDER / BASE_URL / MODEL / API_KEY / TIMEOUT_S / MAX_TOKENS` 覆盖。
+- **调用**：`app/services/practice.py` 的 `_call_ollama` 替换为 OpenAI 兼容 `_call_llm`（`POST {base_url}/chat/completions`、Bearer 鉴权、`response_format=json_object`）。保留缓存与一次重试；新增 401/403、429、5xx、超时、断网、空返回（含推理模型 `finish_reason=length`）等可读错误；缺 Key 时 `extension.configured=false`，前端禁用拓展题按钮并提示，基础闯关不受影响。
+- **输出质量**：提示词明确“不要自拟多轮数值序列”、选项只写结论、核对答案与解析；`_parse_extension` 拒绝选项含问号或「不，」「其实」等自我更正、题干内嵌选项、依据不匹配、布尔答案等情况。4 章 demo 实测 **deepseek-chat**（服务端实际返回 `deepseek-flash`）每次约 **1–2 秒**，题干、选项、答案、basis 均正常；`deepseek-v4-pro` 需更大 token 预算且约 15–30 秒，未设为默认，只保留配置切换。
+- **测试**：新增 `tests/test_practice_extension.py` 5 项（默认配置与 `.env` 读取、外部调用与缓存、OpenAI 兼容请求与 401 映射、缺 Key 不联网、解析校验），**不访问真实网络**；pytest 由 62 增至 **67 项全过**；真实 API 端到端与浏览器完整闯关流程通过（答错→依据→再练→过关→拓展题）。
+- **前端/文档**：`PracticePanel.vue` 文案改为“外接 API / AI 正在出题…”并处理未配置状态；README、运行说明、演示操作卡、答辩提纲、离线包教程、项目文档、PPT 第 11 页与相关边界页同步；报告仍 **36 页 / 44 表 / 12 图**，PPT 仍 **18 页**；真实 UI e2e **26/26**、mock **28/28**，ui-capture 走查无 console.error。
+- **隐私边界**：只有选做拓展题会调用外接 API，且只发送本章知识点文本（课件 OCR），不发视频/音频；不配 Key 或断网时基础题、讲义、问一句、计划仍可离线使用；现场演示可直接跳过拓展题。

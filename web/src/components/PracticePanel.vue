@@ -7,7 +7,7 @@ import Icon from './Icon.vue'
 /**
  * 知识点闯关：按讲义章节一关一关过。
  * 基础题由本地规则从课件原文生成；一次全对才算过关。
- * 拓展题可选，由本机 Ollama 大模型生成，永远不作为过关条件。
+ * 拓展题可选，由外接大模型 API 生成，需要联网，永远不作为过关条件。
  */
 type Step = 'map' | 'intro' | 'quiz' | 'retry' | 'passed' | 'extension'
 
@@ -231,7 +231,7 @@ function resetProgress(): void {
 }
 
 async function startExtension(): Promise<void> {
-  if (!active.value || extensionLoading.value) return
+  if (!active.value || extensionLoading.value || data.value?.extension.configured === false) return
   extensionController?.abort()
   extensionController = new AbortController()
   extensionLoading.value = true
@@ -517,19 +517,24 @@ onBeforeUnmount(() => {
               v-if="data.extension.enabled"
               type="button"
               class="btn btn-ghost"
-              :disabled="extensionLoading"
+              :disabled="extensionLoading || data.extension.configured === false"
               @click="startExtension"
             >
-              {{ extensionLoading ? '本地大模型正在出题…' : '来一道拓展题' }}
+              {{ extensionLoading ? 'AI 正在出题…' : '来一道拓展题' }}
             </button>
           </div>
 
-          <p v-if="data.extension.enabled" class="extension-hint">拓展题由本机大模型生成，选做，不计入过关；会给出原文依据。</p>
+          <p v-if="data.extension.enabled" class="extension-hint">
+            <template v-if="data.extension.configured === false">
+              外接 API 还没有配置：在项目根目录的 .env 里填入 API Key 后重启即可；先做基础题也可以过关。
+            </template>
+            <template v-else>拓展题由外接大模型 API 生成，需要联网，选做，不计入过关；会给出原文依据。</template>
+          </p>
           <p v-if="extensionError" class="inline-error" role="alert">{{ extensionError }}</p>
         </div>
       </template>
 
-      <!-- 拓展题（本地大模型，选做） -->
+      <!-- 拓展题（外接大模型 API，选做） -->
       <template v-else-if="step === 'extension' && active && extensionQuestion">
         <div class="quiz-top">
           <button type="button" class="back-link" @click="backToPassed">
@@ -541,7 +546,7 @@ onBeforeUnmount(() => {
         <article class="question-card is-extension">
           <div class="ext-head">
             <p class="q-kind is-ext">拓展</p>
-            <span class="ext-model">本地大模型 · {{ extensionQuestion.model || data.extension.model }}</span>
+            <span class="ext-model">外接 API · {{ extensionQuestion.model || data.extension.model }}</span>
           </div>
           <h2 class="question-stem">{{ extensionQuestion.stem }}</h2>
 
@@ -583,7 +588,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <p class="ext-note">拓展题由本机大模型根据本章知识点生成，可能有偏差；答案以视频原文为准。</p>
+          <p class="ext-note">拓展题由外接大模型根据本章知识点生成，可能有偏差；答案以视频原文为准。</p>
 
           <div class="question-actions">
             <button

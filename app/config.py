@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -55,8 +56,11 @@ DEFAULT_CONFIG: dict = {
     },
     "extension": {
         "enabled": True,
-        "base_url": "http://127.0.0.1:11434",
-        "model": "qwen3.5:9b-q4_K_M",
+        "provider": "openai_compatible",
+        "base_url": "https://api.deepseek.com",
+        "model": "deepseek-chat",
+        "api_key_env": "TIMESEEK_LLM_API_KEY",
+        "max_tokens": 1800,
         "timeout_s": 120,
     },
     "rank": {
@@ -103,11 +107,18 @@ class EmbeddingSettings(BaseModel):
 
 
 class ExtensionSettings(BaseModel):
-    """Optional local LLM (Ollama) used only for the "拓展题" tier."""
+    """Optional external LLM API used only for the "拓展题" tier.
+
+    The API key is never stored here or in config.json; it is read from the
+    environment variable named by ``api_key_env`` (normally loaded from .env).
+    """
 
     enabled: bool = True
-    base_url: str = "http://127.0.0.1:11434"
-    model: str = "qwen3.5:9b-q4_K_M"
+    provider: str = "openai_compatible"
+    base_url: str = "https://api.deepseek.com"
+    model: str = "deepseek-chat"
+    api_key_env: str = "TIMESEEK_LLM_API_KEY"
+    max_tokens: int = 1800
     timeout_s: int = 120
 
 
@@ -268,9 +279,44 @@ def _deep_merge(base: dict, override: dict) -> dict:
     return out
 
 
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE pairs from a local .env file without overriding the process env.
+
+    Kept deliberately small (no dependency): comments, ``export`` prefixes,
+    quoted values and blank lines are handled. The file is gitignored and is
+    only read from the project root at startup.
+    """
+    if not path.is_file():
+        return
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        if "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key or ""):
+            continue
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        else:
+            value = re.sub(r"\s+#.*$", "", value)
+        os.environ.setdefault(key, value)
+
+
 def load_settings(root: str | os.PathLike | None = None, config_path: str | os.PathLike | None = None) -> Settings:
     """Load config.json at project root (or a custom config file) and validate it."""
     root_path = Path(root).resolve() if root is not None else ROOT
+    # Local secrets (e.g. TIMESEEK_LLM_API_KEY) live in .env and never in Git.
+    _load_env_file(root_path / ".env")
     cfg_path = Path(config_path).resolve() if config_path is not None else root_path / "config.json"
     data = json.loads(json.dumps(DEFAULT_CONFIG))
     if cfg_path.exists():

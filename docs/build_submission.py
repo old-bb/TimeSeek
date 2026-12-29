@@ -17,7 +17,7 @@ OUT = ROOT / "交付材料"
 OUT.mkdir(parents=True, exist_ok=True)
 TARGET = OUT / "XX组_TimeSeek知识时光机_完整源代码.zip"
 
-TOP_FILES = ["README.md", "PROGRESS.md", "DEPLOY.md", "requirements.txt", "requirements-lock.txt", "config.json", "pytest.ini", ".gitignore", "启动演示.bat"]
+TOP_FILES = ["README.md", "PROGRESS.md", "DEPLOY.md", "requirements.txt", "requirements-lock.txt", "config.json", ".env.example", "pytest.ini", ".gitignore", "启动演示.bat"]
 TREES = {
     "app": ["__pycache__", ".pytest_cache"],
     "scripts": ["__pycache__", ".pytest_cache"],
