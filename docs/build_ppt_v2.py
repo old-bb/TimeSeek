@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Build the redesigned 18-slide product-story editorial deck (PPTX).
+"""Build the redesigned 19-slide product-story editorial deck (PPTX).
 
 v3 (2026-12-28): more weight on design background, design thinking, product features and
-innovation; client-facing narrative. 18 slides; PPT talk 8.5 min + 3 min demo = 12 min.
+innovation; client-facing narrative. 18 main slides + 1 backup slide; PPT talk 8.5 min
++ 3 min demo = 12 min (backup slide is untimed for Q&A).
 
 Previous 14-slide version is preserved in _analysis/backup_build_ppt_v2_14页.py.
 
@@ -176,7 +177,7 @@ def base(num, section="", *, dark=False):
     line(slide, 0.72, 0.62, 12.61, 0.62, RULE if not dark else RGBColor(0x5B, 0x55, 0x49), 0.75)
     line(slide, 0.72, 7.08, 12.61, 7.08, RULE if not dark else RGBColor(0x5B, 0x55, 0x49), 0.75)
     txt(slide, 0.72, 7.16, 8.0, 0.22, "XX组 · 成员A / B / C / D（姓名、学号待填）", size=8, color=MUTED if not dark else RULE, font=SANS)
-    txt(slide, 11.65, 7.14, 0.96, 0.24, f"{num:02d} / 18", size=8.5, color=MUTED if not dark else RULE, font=NUM, align=PP_ALIGN.RIGHT)
+    txt(slide, 11.65, 7.14, 0.96, 0.24, f"{num:02d} / 19", size=8.5, color=MUTED if not dark else RULE, font=NUM, align=PP_ALIGN.RIGHT)
     if section:
         txt(slide, 0.72, 0.88, 8.0, 0.26, section, size=10, bold=True, color=VERM, font=SANS)
     return slide
@@ -796,9 +797,64 @@ def s17():
     set_notes(sl, "【约 10 秒 · 汇报人一 / 二 · 收束】\n最后介绍团队：成员 A 是组长/项目负责人，负责总体方案、检索与评测主线、真实外测与文档统稿；成员 B 负责语音与画面证据管线；成员 C 负责前端与证据交互；成员 D 负责测试、运行与材料复核。姓名、学号待补。\n最后一句：TimeSeek 把“记得内容、找不到时间”变成可以回看的证据。谢谢老师，欢迎提问。")
 
 
+# ================================================================ backup: new features deep dive
+def s18():
+    sl = base(19, "备查　新增功能 · AI 助教")
+    title(sl, "AI 助教新功能：本地出题、外接 API、按天排计划", size=29)
+    subtitle(sl, "第 11 页的展开：基础题本地规则、拓展题外接 DeepSeek API、学习计划按最忙一天算；本页为答辩备查，不计入主讲 8:30。", y=1.82, size=10.2)
+    cols = [
+        (
+            "01　知识点闯关",
+            "基础题：本地规则",
+            "一次全对才解锁",
+            [
+                "每章 2–4 个课件原文知识点 + 2 道基础题",
+                "题干 / 选项 / 答案 / 依据都取自本章课件 OCR",
+                "答错先看原文依据；一轮全对才过关并解锁下一章",
+            ],
+            "demo：4 章 · 13 个知识点 · 8 道基础题",
+        ),
+        (
+            "02　外接 API 拓展",
+            "拓展题：不部署本地千问",
+            "默认 DeepSeek API",
+            [
+                "过关后选做，约 1–2 秒；标注「外接 API」与原文依据",
+                "服务端校验题面 / 选项 / 答案 / 依据；拒绝自我更正选项",
+                "Key 只在本地 .env；断网、401/403、429、超时只影响拓展题",
+            ],
+            "只外发本章知识点文本，不发视频/音频；无本地 Ollama 回退",
+        ),
+        (
+            "03　学习计划",
+            "排计划：按最忙一天算",
+            "288 组组合 0 误判",
+            [
+                "自测题按标注页归章；缺页时按重叠最长，边界不重复",
+                "每日预算看峰值；复盘时长计入总用时",
+                "主片 3 天×30 分钟：29/33/25 分钟 → 第 2 天超 3 分钟",
+            ],
+            "不是教师官方安排；五角色与同学回答评议仍在二级入口",
+        ),
+    ]
+    for i, (kicker, head, big, rows, foot) in enumerate(cols):
+        x = 0.72 + i * 4.05
+        card(sl, x, 2.2, 3.8, 4.06, fill=SURFACE)
+        rect(sl, x + 0.22, 2.38, 0.055, 0.3, VERM)
+        txt(sl, x + 0.38, 2.39, 3.2, 0.26, kicker, size=8.8, bold=True, color=VERM, font=SANS)
+        txt(sl, x + 0.22, 2.73, 3.36, 0.34, head, size=13.5, bold=True, color=INK, font=SANS)
+        txt(sl, x + 0.22, 3.1, 3.38, 0.44, big, size=16.2, bold=True, color=VERM, font=SANS)
+        line(sl, x + 0.22, 3.62, x + 3.58, 3.62, RULE, 0.75)
+        txt(sl, x + 0.22, 3.74, 3.36, 1.75, "\n".join("· " + r for r in rows), size=8.4, color=INK2, font=SANS, line_spacing=1.36, space_after=4)
+        txt(sl, x + 0.22, 5.62, 3.36, 0.48, foot, size=7.2, color=MUTED, font=SANS, line_spacing=1.2)
+    rect(sl, 0.72, 6.42, 11.89, 0.55, VERM_SOFT)
+    txt(sl, 0.95, 6.5, 11.4, 0.38, "验证：pytest 74 项全过（含补充统计边界 4 项、学习计划回归 3 项）· UI e2e 26/26 · mock 28/28；外测补充统计按左闭右开区间修正。", size=8.2, color=INK2, font=SANS)
+    set_notes(sl, "【备查 · 不计时 · 汇报人一】\n如果老师追问“新功能到底怎么做”，翻到这一页。\n1）知识点闯关：每章先看 2–4 个课件原文知识点，再做 2 道基础题；题干、选项、答案、依据都来自本章 OCR，答错先看原文依据，一轮全对才过关并解锁下一章。\n2）拓展题：过关后选做，默认接外接 DeepSeek API（OpenAI 兼容，约 1–2 秒）；服务端校验选项、答案和原文依据，拒绝自我更正选项；Key 只放本地 .env，未配置或断网、401/403、429、超时只影响拓展题；不保留本地 Ollama 回退。只外发本章知识点文本，不发视频/音频。\n3）学习计划：自测题按标注页归章、缺页按重叠最长；预算按最忙一天判断、复盘时长计入总用时；288 组组合验证 0 误判，主片 3 天×30 分钟时第 2 天 33 分钟会提示超时。\n质量：pytest 74 项全过（外测补充统计 4 项、学习计划 3 项回归）；追加测试可复算；外测补充统计按左闭右开区间修正（keyword MRR .389、ocr .648）。")
+
+
 def build():
     set_meta()
-    for fn in (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s_new, s11, s12, s13, s14, s15, s16, s17):
+    for fn in (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s_new, s11, s12, s13, s14, s15, s16, s17, s18):
         fn()
     out = OUT / "XX组_TimeSeek知识时光机_项目展示.pptx"
     prs.save(out)

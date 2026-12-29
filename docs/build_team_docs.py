@@ -220,7 +220,7 @@ DIV_ROWS = [
         "app/services/{align,rank,search,embed,evaluation}.py；app/services/{handout,assistant,practice}.py；scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py；reports/{calibration.json,test_frozen_v1/,real_ext_v1/,asr_prompt_ablation/}；data/real_ext_v1/；tests/test_practice_extension.py；.env.example；docs/build_report_v2.py；项目文档、PPT、答辩材料",
         "高：横跨方案、检索/评测、统计与文档，需要守住冻结协议并集成多个模块。",
         "贯穿需求、方案、后端检索与评测、真实素材外测、文档统稿和答辩准备；负责上述交付物的设计、实现与复核，工作覆盖项目的多个阶段。",
-        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教改为知识点闯关，选做拓展题从本机 Ollama 切换为外接 DeepSeek API（密钥只存本地 .env）**；新增 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档 v3（36 页、44 表、12 图）与新版答辩 PPT（18 页）。",
+        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教改为知识点闯关，选做拓展题从本机 Ollama 切换为外接 DeepSeek API（密钥只存本地 .env）**；新增 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档增补 3.5 节（37 页、44 表、12 图）与新版答辩 PPT（19 页 = 18 页主讲 + 1 页备查）。",
     ],
     [
         "成员 B\n（语音与画面证据管线）\n姓名：【待填】\n学号：【待填】",
@@ -277,7 +277,7 @@ PEOPLE = {
             "**Whisper 领域提示消融：** 编写 `scripts/asr_prompt_ablation.py`，在 dev 两段视频上比较 baseline / initial_prompt / hotwords 的 CER、exact 二元组覆盖与 dev 检索；仅用于 dev，不触碰 test_frozen_v1 与生产索引。",
             "**配套讲义与多智能体评议：** 设计并实现 `app/services/handout.py`（按课件页编排的抽取式 HTML / Word / Markdown 配套讲义，严格只用 OCR 原文 + ASR 原话，提供 3 种下载与打印样式）与 `app/services/assistant.py`（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席 5 个本地规则角色：答疑评议、同学回答评议、N 天学习计划）；新增 4 个扩展接口与 2 个页面，配套 4 项新增测试。",
             "**后端检索/索引集成：** 复核 `align.py`、`rank.py`、`search.py`、`embed.py`、`evaluation.py` 的规则与边界（T01–T06）；检查锚点、预播、去重、单路退化与阈值应用。",
-            "**文档与答辩：** 按样例重写并增补项目文档（36 页、44 表、12 图，黑白学术版式；`docs/build_report_v2.py`、`docs/make_figures_v2.py`）；统稿分工表、贡献说明与新版答辩 PPT（18 页）；准备答辩口径与追问。",
+            "**文档与答辩：** 按样例重写并增补项目文档（37 页、44 表、12 图，黑白学术版式；新增 3.5 节；`docs/build_report_v2.py`、`docs/make_figures_v2.py`）；统稿分工表、贡献说明与新版答辩 PPT（19 页 = 18 页主讲 + 1 页备查）；准备答辩口径与追问。",
             "**AI 辅助开发的组织与复核：** 明确任务拆分、验收标准与数据边界；对 AI 辅助生成的代码、图表与文档逐项复核，确认数字与 reports/ 一致，记录到 PROGRESS.md。",
         ],
         "files": [
@@ -294,7 +294,7 @@ PEOPLE = {
             "`python -m scripts.extra_stats` → MRR@3、oracle、McNemar、ok 精度与错题距离写入两份 `extra_stats.json`；核对无答案误报、分母与符号。",
             "`python -m scripts.evaluate_real_ext` → real_ext_v1（24 题；fusion 83.3%/94.4%，误报 0/6），并确认 `reports/latest.json` 仍指向 `test_frozen_v1`。",
             "`python -m scripts.asr_prompt_ablation --stage all` → dev-only 消融；核对未改动 test/生产索引。",
-            "复核 `python docs/build_report_v2.py` → 生成 36 页 docx；LibreOffice 渲染逐页检查 44 表、12 图、图/表编号与文内引用一致（附录 F 为新增功能）。",
+            "复核 `python docs/build_report_v2.py` → 生成 37 页 docx；LibreOffice 渲染逐页检查 44 表、12 图、图/表编号与文内引用一致（3.5 节与附录 F 为新增功能）。",
         ],
         "problems": [
             "**dev 题量偏少导致阈值不稳。** 原设计 dev 仅 8 题（demo），第一轮校准摆动较大；改为并入只作 dev 的 lecture_main 16 题共 24 题，并在文档中如实说明调整；blind_test 30 题始终不参与调参。",
@@ -399,7 +399,7 @@ PEOPLE = {
             "`python -m pytest -q` → 74 passed；`python docs/handoff/check_ranking.py --module app.services.rank` → 10/10。",
             "`python -m scripts.doctor --offline` → 8/8；`python -m scripts.e2e_check --port 8010` → 26/26。",
             "`python -m scripts.evaluate_real_ext` → 24 题；核对 rx16 修正后 fusion 83.3%、Hit@3 94.4%、无答案误报 0/6；`reports/latest.json` 仍为 test_frozen_v1。",
-            "核对交付文件：项目文档 36 页/44 表/12 图（附录 F 新增功能）；PPT 18 页/18 页备注（PPT 8.5 分钟 + 演示 3 分钟）；源码 ZIP 目录结构；材料命名与 README 清单一致。",
+            "核对交付文件：项目文档 37 页/44 表/12 图（3.5 节与附录 F 新增功能）；PPT 19 页/19 页备注（18 页主讲 + 1 页备查；PPT 8.5 分钟 + 演示 3 分钟）；源码 ZIP 目录结构；材料命名与 README 清单一致。",
         ],
         "problems": [
             "**真实外测把最新运行指针改走。** 首轮用 `--run-id real_ext_v1` 评测时，`run_frozen_test` 把 `reports/latest.json` 写成 real_ext，`/experiments` 会显示外测；发现后恢复为 test_frozen_v1，并加 `--no-latest` 开关与 latest 指针优先读取逻辑，令真实外测与正式冻结测试彻底分离；复验 `/api/experiments/latest` 返回 test_frozen_v1（30 题），pytest 仍全过。",
