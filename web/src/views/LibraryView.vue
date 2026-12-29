@@ -499,9 +499,9 @@ onBeforeUnmount(() => {
 
     <section class="hero">
       <div class="hero-copy">
-        <h1>把长视频，<br />变成可以回看的证据</h1>
+        <h1>TimeSeek</h1>
         <p class="hero-lead">
-          上传一段本地教学视频，问一句你记得的话——<br />定位到第几分钟、原话与课件原文，点开证据回到原片。
+          上传一段教学视频，复习时不用记时间、也不用拖进度条：<br />问一句你记得的话，就能找到老师讲过的原话、课件上的字，回到那一段原片。
         </p>
       </div>
       <div class="hero-side">
@@ -1419,10 +1419,10 @@ onBeforeUnmount(() => {
 .hero h1 {
   max-width: none;
   font-family: var(--font-display);
-  font-size: clamp(38px, 4.5vw, 62px);
+  font-size: clamp(48px, 6.2vw, 88px);
   font-weight: 900;
-  line-height: 1.17;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   color: var(--ink);
 }
 
@@ -1632,7 +1632,7 @@ onBeforeUnmount(() => {
 
 @media (max-width: 560px) {
   .hero h1 {
-    font-size: 32px;
+    font-size: 44px;
   }
   .hero-stats {
     gap: 18px;
