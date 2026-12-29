@@ -411,6 +411,7 @@ export interface PracticeQuestion {
   source_end_ms: number
   chapter?: number
   model?: string
+  reported_model?: string
 }
 
 export interface PracticeSection {

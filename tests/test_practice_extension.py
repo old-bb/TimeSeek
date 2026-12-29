@@ -114,13 +114,14 @@ def test_extension_calls_external_api_and_caches_result(tmp_path, monkeypatch):
                 "max_tokens": max_tokens,
             }
         )
-        return json.dumps(CLEAN, ensure_ascii=False)
+        return json.dumps(CLEAN, ensure_ascii=False), "deepseek-flash"
 
     monkeypatch.setattr(svc, "_call_llm", fake_call)
     out = svc.extension("v1", 1)
     assert out["kind"] == "extension" and out["chapter"] == 1 and out["answer"] == 1
     assert out["stem"] == CLEAN["question"] and out["basis"] == POINTS[0]
     assert out["model"] == "deepseek-chat" and out["source_time"] == "00:00–00:20"
+    assert out["reported_model"] == "deepseek-flash"
     assert len(calls) == 1
     call = calls[0]
     assert call["base_url"] == "https://api.deepseek.com"
@@ -147,7 +148,7 @@ def test_extension_request_is_openai_compatible_and_maps_auth_errors(tmp_path, m
         return _FakeResponse(json.dumps(body, ensure_ascii=False).encode("utf-8"))
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
-    content = svc._call_llm(
+    content, reported = svc._call_llm(
         "https://api.deepseek.com/",
         "sk-test-key",
         "deepseek-chat",
@@ -157,6 +158,7 @@ def test_extension_request_is_openai_compatible_and_maps_auth_errors(tmp_path, m
         1800,
     )
     assert json.loads(content)["answer"] == 1
+    assert reported is None
     assert captured["url"] == "https://api.deepseek.com/chat/completions"
     headers = {k.lower(): v for k, v in captured["headers"].items()}
     assert headers["authorization"] == "Bearer sk-test-key"
@@ -178,6 +180,21 @@ def test_extension_request_is_openai_compatible_and_maps_auth_errors(tmp_path, m
         svc._call_llm("https://api.deepseek.com", "sk-wrong", "deepseek-chat", "s", "u", 30, 800)
     assert err.value.code == "EXTENSION_AUTH_FAILED" and err.value.status == 502
     assert "API Key" in err.value.message and "sk-wrong" not in err.value.message
+
+
+@pytest.mark.parametrize("reported, expected", [
+    ("deepseek-flash", "deepseek-flash"),
+    ("  ", None),
+    ({"id": "unexpected"}, None),
+    ("key:sk-test-only", None),
+])
+def test_extension_model_metadata_is_optional(tmp_path, monkeypatch, reported, expected):
+    svc = _service(tmp_path)
+    body = {"model": reported, "choices": [{"message": {"content": json.dumps(CLEAN)}}]}
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **kw: _FakeResponse(json.dumps(body).encode()))
+    content, model = svc._call_llm("https://example.invalid", "sk-test-only", "alias", "s", "u", 10, 800)
+    assert json.loads(content) == CLEAN
+    assert model == expected
 
 
 def test_extension_missing_key_fails_before_any_network_call(tmp_path, monkeypatch):
@@ -233,7 +250,7 @@ def test_counting_question_is_retried_without_caching_the_bad_answer(tmp_path, m
         "answer": 1, "explanation": "已经达到停止条件。", "basis": basis,
     }
     replies = iter([invalid, valid])
-    monkeypatch.setattr(svc, "_call_llm", lambda *args: json.dumps(next(replies)))
+    monkeypatch.setattr(svc, "_call_llm", lambda *args: (json.dumps(next(replies)), None))
     result = svc.extension("v1", 3)
     assert result["stem"] == valid["question"]
     assert svc.extension("v1", 3) == result

@@ -8,6 +8,7 @@
  * 用法（web/ 目录）：
  *   node scripts/ui-e2e.mjs --suite real --base http://127.0.0.1:8000 --video <video_id>
  *   node scripts/ui-e2e.mjs --suite mock --base http://127.0.0.1:8010
+ *   node scripts/ui-e2e.mjs --suite practice --base http://127.0.0.1:8000  （本地模拟出题，不调用付费接口）
  *
  * 注意：mock 套件会触发 mock 的 retry / upload（只改 mock 内存状态）；请不要对真实后端运行 mock 套件。
  */
@@ -40,7 +41,7 @@ function parseArgs(argv) {
 }
 
 const args = parseArgs(process.argv.slice(2))
-const SUITE = args.suite === 'mock' ? 'mock' : 'real'
+const SUITE = ['mock', 'practice'].includes(args.suite) ? args.suite : 'real'
 const BASE = String(args.base || (SUITE === 'mock' ? 'http://127.0.0.1:8010' : 'http://127.0.0.1:8000')).replace(/\/+$/, '')
 const TAG = String(args.tag || SUITE)
 const EDGE_PATH = process.env.EDGE_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
@@ -621,9 +622,63 @@ async function mockSuite() {
   check('mock 视频库流程无页面 JS 异常 / console.error', pageErrors.length === 0 && consoleErrors.length === 0, [...pageErrors, ...consoleErrors].slice(0, 2).join(' | '))
 }
 
+// Use a local fixture and release its reply only after navigating. Deliberately
+// ignore the abort signal to exercise the guard even for already resolved fetches.
+function practiceFixture() {
+  localStorage.removeItem('timeseek.practice.v1.practice-test')
+  const video = { id: 'practice-test', name: '练习测试', active_rev: 'r1' }
+  const q = { id: 'first', type: 'judge', stem: '第一章的题', options: ['对', '不对'], answer: 0, basis: '原文' }
+  const sections = [1, 2].map(index => ({
+    index, title: '章节 ' + index, knowledge_points: ['原文'], questions: [q],
+  }))
+  const original = window.fetch
+  window.fetch = async (input, init) => {
+    const url = new URL(input.url || input, location.href)
+    if (url.pathname.endsWith('/videos')) return Response.json({ items: [video] })
+    if (url.pathname.endsWith('/practice')) {
+      return Response.json({ video, sections, extension: { enabled: true, configured: true } })
+    }
+    if (url.pathname.endsWith('/practice/extension')) {
+      await new Promise(resolve => { window.releaseExtension = resolve })
+      return Response.json({ ...q, kind: 'extension', chapter: 1 })
+    }
+    if (init?.method === 'POST') throw new Error('Unexpected practice POST')
+    return original(input, init)
+  }
+}
+
+async function practiceSuite() {
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: '(' + practiceFixture.toString() + ')()' })
+  for (const next of [false, true]) {
+    await navigate(BASE + '/assistant')
+    await waitFor("document.querySelector('.section-go')", '学习地图')
+    await evaluate(`(async () => {
+      const click = async selector => {
+        const el = document.querySelector(selector)
+        if (!el || el.disabled) throw new Error(selector)
+        el.click()
+        await Promise.resolve()
+      }
+      await click('.section-go')
+      await click('.practice-actions .btn-primary')
+      await click('.option')
+      await click('.question-actions .btn-primary')
+      await click('.question-actions .btn-primary')
+      await click('.done-actions button:last-child')
+      if (!window.releaseExtension) throw new Error('没有发起进阶题请求')
+      await click('.done-actions ${next ? '.btn-primary' : '.btn-ghost'}')
+      window.releaseExtension()
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })()`)
+    const state = await evaluate(`document.querySelector('${next ? '.section-head h2' : '.map-sub'}')?.textContent`)
+    check(next ? '迟到的进阶题不覆盖下一章' : '迟到的进阶题不清空学习地图', state?.includes(next ? '章节 2' : '1 / 2'), state)
+  }
+}
+
 try {
   await connect()
   if (SUITE === 'mock') await mockSuite()
+  else if (SUITE === 'practice') await practiceSuite()
   else await realSuite()
 } catch (error) {
   failed += 1

@@ -38,7 +38,14 @@ const extensionCorrect = ref(false)
 
 let loadController: AbortController | null = null
 let extensionController: AbortController | null = null
-let disposed = false
+
+const extensionModelLabel = computed(() => {
+  const requested = extensionQuestion.value?.model || data.value?.extension.model
+  const reported = extensionQuestion.value?.reported_model
+  return reported && requested && reported !== requested
+    ? `${reported}（请求名 ${requested}）`
+    : reported || requested
+})
 
 const active = computed<PracticeSection | null>(() => {
   if (activeIndex.value === null) return null
@@ -110,6 +117,10 @@ function scrollToPracticeTop(): void {
 }
 
 function resetSectionState(): void {
+  // A late reply belongs to the section we left, even if the user opens it again.
+  extensionController?.abort()
+  extensionController = null
+  extensionLoading.value = false
   roundNo.value = 1
   questionIndex.value = 0
   selected.value = null
@@ -232,12 +243,13 @@ function resetProgress(): void {
 
 async function startExtension(): Promise<void> {
   if (!active.value || extensionLoading.value || data.value?.extension.configured === false) return
-  extensionController?.abort()
-  extensionController = new AbortController()
+  const controller = new AbortController()
+  extensionController = controller
   extensionLoading.value = true
   extensionError.value = ''
   try {
-    const q = await generatePracticeExtension(props.videoId, active.value.index, extensionController.signal)
+    const q = await generatePracticeExtension(props.videoId, active.value.index, controller.signal)
+    if (controller.signal.aborted) return
     extensionQuestion.value = q
     extensionSelected.value = null
     extensionSubmitted.value = false
@@ -245,10 +257,13 @@ async function startExtension(): Promise<void> {
     step.value = 'extension'
     void nextTick(scrollToPracticeTop)
   } catch (err) {
-    if (disposed) return
+    if (controller.signal.aborted) return
     extensionError.value = errorInfo(err).message || '进阶题暂时出不来，先做基础题也可以过关。'
   } finally {
-    extensionLoading.value = false
+    if (extensionController === controller) {
+      extensionController = null
+      extensionLoading.value = false
+    }
   }
 }
 
@@ -267,8 +282,8 @@ function retryExtension(): void {
 
 async function load(): Promise<void> {
   loadController?.abort()
-  extensionController?.abort()
-  loadController = new AbortController()
+  const controller = new AbortController()
+  loadController = controller
   loading.value = true
   error.value = ''
   data.value = null
@@ -280,18 +295,18 @@ async function load(): Promise<void> {
     return
   }
   try {
-    const res = await getPractice(props.videoId, loadController.signal)
-    if (disposed) return
+    const res = await getPractice(props.videoId, controller.signal)
+    if (controller.signal.aborted) return
     data.value = res
     // 没有生成出题目的章节不进入闯关地图，避免卡在无题可做的关卡。
     sections.value = (res.sections || []).filter((s) => Array.isArray(s.questions) && s.questions.length > 0)
     passed.value = readProgress()
   } catch (err) {
-    if (disposed) return
+    if (controller.signal.aborted) return
     if ((err as { name?: string })?.name === 'AbortError') return
     error.value = errorInfo(err).message || '这一讲的闯关题暂时没加载出来。'
   } finally {
-    if (!disposed) loading.value = false
+    if (!controller.signal.aborted) loading.value = false
   }
 }
 
@@ -302,7 +317,6 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  disposed = true
   loadController?.abort()
   extensionController?.abort()
 })
@@ -546,7 +560,7 @@ onBeforeUnmount(() => {
         <article class="question-card is-extension">
           <div class="ext-head">
             <p class="q-kind is-ext">进阶</p>
-            <span class="ext-model">外接 API · {{ extensionQuestion.model || data.extension.model }}</span>
+            <span class="ext-model">外接 API · {{ extensionModelLabel }}</span>
           </div>
           <h2 class="question-stem">{{ extensionQuestion.stem }}</h2>
 

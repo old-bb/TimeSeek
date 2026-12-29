@@ -551,7 +551,7 @@ class PracticeService:
         last_error: Exception | None = None
         for _attempt in range(2):
             try:
-                content = self._call_llm(
+                content, reported_model = self._call_llm(
                     cfg["base_url"],
                     cfg["api_key"],
                     cfg["model"],
@@ -575,6 +575,8 @@ class PracticeService:
                         "source_end_ms": int(section.get("end_ms") or 0),
                     }
                 )
+                if reported_model:
+                    parsed["reported_model"] = reported_model
                 self._cache[key] = parsed
                 return parsed
             except AppError:
@@ -597,8 +599,8 @@ class PracticeService:
         user: str,
         timeout_s: int,
         max_tokens: int,
-    ) -> str:
-        """Call an OpenAI-compatible /chat/completions endpoint and return JSON text."""
+    ) -> tuple[str, str | None]:
+        """Return the question JSON and the provider's model ID, if supplied."""
         url = base_url.rstrip("/")
         if not url.endswith("/chat/completions"):
             url += "/chat/completions"
@@ -689,7 +691,12 @@ class PracticeService:
                     retryable=True,
                 )
             raise AppError("EXTENSION_BAD_OUTPUT", "外接模型没有返回内容，再试一次。", 502, retryable=True)
-        return content
+        # The configured model can be an alias. Preserve it separately from
+        # the ID reported for this specific completion, including cached replies.
+        reported = data.get("model")
+        if not isinstance(reported, str) or len(reported) > 128 or api_key in reported:
+            return content, None
+        return content, reported.strip() or None
 
     @staticmethod
     def _parse_extension(content: str, points: list[str]) -> dict | None:
