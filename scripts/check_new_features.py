@@ -64,11 +64,42 @@ def main() -> int:
     report["plan_demo"] = {"final": pl["final"], "schedule": [{"day": d["day"], "title": d["title"], "kind": d["kind"], "minutes": d["minutes"], "self_tests": sum(len(t["self_test"]) for t in d["tasks"])} for d in pl["schedule"]], "agents": [a["name"] for a in pl["agents"]]}
     pl_tight = post("/api/assistant/plan", {"video_id": MAIN, "days": 1, "minutes_per_day": 10})
     report["plan_tight"] = {"final": pl_tight["final"], "chair": pl_tight["agents"][-1]["verdict_label"]}
+    # 4) knowledge-point practice (base questions are local; extension uses local Ollama when available)
+    pr = json.loads(get(f"/api/videos/{DEMO}/practice")[1].decode())
+    report["practice_demo"] = {
+        "sections": len(pr["sections"]),
+        "knowledge_points": sum(len(s["knowledge_points"]) for s in pr["sections"]),
+        "base_questions": sum(len(s["questions"]) for s in pr["sections"]),
+        "types": sorted({q["type"] for s in pr["sections"] for q in s["questions"]}),
+        "extension": pr.get("extension"),
+        "first_section": {
+            "index": pr["sections"][0]["index"],
+            "title": pr["sections"][0]["title"],
+            "knowledge_points": pr["sections"][0]["knowledge_points"],
+            "questions": [
+                {"id": q["id"], "type": q["type"], "stem": q["stem"], "answer": q["answer"], "basis": q["basis"]}
+                for q in pr["sections"][0]["questions"]
+            ],
+        },
+    }
+    try:
+        ext = post(f"/api/videos/{DEMO}/practice/extension", {"chapter": 3})
+        report["practice_extension_demo"] = {
+            "available": True,
+            "model": ext.get("model"),
+            "stem": ext.get("stem"),
+            "answer": ext.get("answer"),
+            "basis": ext.get("basis"),
+            "source_time": ext.get("source_time"),
+        }
+    except Exception as exc:  # noqa: BLE001 - extension is optional; record availability without failing
+        report["practice_extension_demo"] = {"available": False, "error": str(exc)}
     report["browser_walkthrough"] = {
         "tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo",
         "handout": {"chapters": 4, "frames": 4, "download_buttons": 3, "toc_items": 5, "self_test": 6},
         "qa": {"agents": 5, "evidence": 3, "answer_kicker": "视频里是这样说的"},
         "plan": {"days": 7, "agents": 5, "self_test_badges": 3},
+        "practice": {"sections": 4, "current": "模型评估", "default_entry": True},
         "js_errors": 0,
         "console_errors": 0,
     }

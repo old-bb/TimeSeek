@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T18:51:12+08:00",
+  "generated_at": "2026-12-29T21:47:36+08:00",
   "base": "http://127.0.0.1:8000",
   "pytest": {
     "total": 62,
@@ -183,7 +183,7 @@
         "attachment": true
       },
       "docx": {
-        "bytes": 1365110,
+        "bytes": 1365109,
         "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "attachment": true
       }
@@ -335,6 +335,53 @@
     },
     "chair": "时间偏紧 · 建议加时"
   },
+  "practice_demo": {
+    "sections": 4,
+    "knowledge_points": 13,
+    "base_questions": 8,
+    "types": [
+      "choice",
+      "judge"
+    ],
+    "extension": {
+      "enabled": true,
+      "model": "qwen3.5:9b-q4_K_M",
+      "label": "拓展题"
+    },
+    "first_section": {
+      "index": 1,
+      "title": "模型评估",
+      "knowledge_points": [
+        "留出一批样本，不参与训练",
+        "用它检查模型在新数据上的表现",
+        "看的是没见过的数据，而不是训练分数"
+      ],
+      "questions": [
+        {
+          "id": "b1-1",
+          "type": "judge",
+          "stem": "视频里说：“留出一批样本，参与训练”。这句话对吗？",
+          "answer": 1,
+          "basis": "留出一批样本，不参与训练"
+        },
+        {
+          "id": "b1-2",
+          "type": "choice",
+          "stem": "下面哪一句出自《模型评估》这一节的课件？",
+          "answer": 1,
+          "basis": "用它检查模型在新数据上的表现"
+        }
+      ]
+    }
+  },
+  "practice_extension_demo": {
+    "available": true,
+    "model": "qwen3.5:9b-q4_K_M",
+    "stem": "训练模型时，连续 5 轮验证集损失未下降。此时应如何处理？",
+    "answer": 3,
+    "basis": "耐心值 5：连续 5 轮没有改善就停下来",
+    "source_time": "00:46–01:06"
+  },
   "browser_walkthrough": {
     "tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo",
     "handout": {
@@ -353,6 +400,11 @@
       "days": 7,
       "agents": 5,
       "self_test_badges": 3
+    },
+    "practice": {
+      "sections": 4,
+      "current": "模型评估",
+      "default_entry": true
     },
     "js_errors": 0,
     "console_errors": 0

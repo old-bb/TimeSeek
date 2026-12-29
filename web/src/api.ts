@@ -7,6 +7,8 @@ import type {
   LibraryResponse,
   PlanRequest,
   PlanResponse,
+  PracticeQuestion,
+  PracticeResponse,
   QARequest,
   QAResponse,
   SearchRequest,
@@ -246,6 +248,20 @@ export function runAssistantPlan(payload: PlanRequest, signal?: AbortSignal): Pr
   return request<PlanResponse>('/assistant/plan', {
     method: 'POST',
     body: JSON.stringify(payload),
+    signal,
+  })
+}
+
+/** 知识点闯关：基础题 + 知识点地图（本地规则）。 */
+export function getPractice(videoId: string, signal?: AbortSignal): Promise<PracticeResponse> {
+  return request<PracticeResponse>(`/videos/${enc(videoId)}/practice`, { signal })
+}
+
+/** 知识点闯关的“拓展题”（本机 Ollama 大模型，可能较慢）。 */
+export function generatePracticeExtension(videoId: string, chapter: number, signal?: AbortSignal): Promise<PracticeQuestion> {
+  return request<PracticeQuestion>(`/videos/${enc(videoId)}/practice/extension`, {
+    method: 'POST',
+    body: JSON.stringify({ chapter }),
     signal,
   })
 }

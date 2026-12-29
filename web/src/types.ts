@@ -395,6 +395,46 @@ export interface PlanRequest {
   goal?: string
 }
 
+/** AI 助教 · 知识点闯关（基础题本地规则 + 拓展题本地大模型）。 */
+export interface PracticeQuestion {
+  id: string
+  kind: 'base' | 'extension'
+  type: 'choice' | 'judge'
+  stem: string
+  options: string[]
+  answer: number
+  basis: string
+  basis_index: number
+  explain: string
+  source_time: string | null
+  source_start_ms: number
+  source_end_ms: number
+  chapter?: number
+  model?: string
+}
+
+export interface PracticeSection {
+  index: number
+  title: string
+  time_range: string | null
+  start_ms: number
+  end_ms: number
+  knowledge_points: string[]
+  questions: PracticeQuestion[]
+}
+
+export interface PracticeResponse {
+  mode: 'practice'
+  version: string
+  generated_at: string
+  generated_label: string
+  title: string
+  video: { id: string; name: string; duration_ms: number; rev: string }
+  sections: PracticeSection[]
+  extension: { enabled: boolean; model: string; label: string }
+  policy: string
+}
+
 export interface Experiment {
   state: 'empty' | 'ready'
   run_id: string | null

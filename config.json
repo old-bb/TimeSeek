@@ -30,6 +30,12 @@
     "overlap_tokens": 32,
     "normalize_embeddings": true
   },
+  "extension": {
+    "enabled": true,
+    "base_url": "http://127.0.0.1:11434",
+    "model": "qwen3.5:9b-q4_K_M",
+    "timeout_s": 120
+  },
   "rank": {
     "window_ms": 12000,
     "step_ms": 6000,

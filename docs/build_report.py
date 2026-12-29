@@ -953,8 +953,10 @@ def build_runbook():
     bullet(doc, "演示新上传：选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化），等待 1–2 分钟解析；搜索“知识蒸馏”/“剪枝与量化”，或切换模式比较。")
     h2(doc, "7.1　配套讲义与 AI 助教（2026-12-29 扩展功能）")
     bullet(doc, "配套讲义（视频 → 一本书）：工作台右上角「配套讲义」或视频卡片入口 → `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给出课件原文、老师原话（按时间）、关键帧、时间范围；不重叠的口播入“衔接与补充口播”；附录 A 为本题库配套自测。严格抽取、不含生成式改写。可下载 HTML（自包含关键帧、内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。接口：`GET /api/videos/{id}/handout`、`GET /api/videos/{id}/handout/download?format=html|md|docx`。")
-    bullet(doc, "AI 助教 · 多智能体评议：顶栏「AI 助教」→ `/assistant`。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议（原文覆盖、时间引用、证据外术语、未覆盖要点）；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。不接外部大模型、不联网；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
-    bullet(doc, "验收：`python -m pytest -q` → 62 项（含新增 `tests/test_handout_assistant.py` 4 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（新增 `/handout/:id`、`/assistant`）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant-*.png`。")
+    bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章 2–4 个知识点，再做 2 道基础题；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
+    bullet(doc, "拓展题（选做，本机大模型）：每章过关后可点「来一道拓展题」。需要先启动本机 Ollama（默认 `http://127.0.0.1:11434`、模型 `qwen3.5:9b-q4_K_M`；可在 `config.json` 的 `extension` 或环境变量 `TIMESEEK_OLLAMA_MODEL` / `TIMESEEK_OLLAMA_URL` 修改）；未启动时只影响拓展题，基础闯关不受影响。服务端只接受题面/选项/答案/依据合法的结果，并保留匹配的原文依据；拓展题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
+    bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们不接外部大模型、不联网；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
+    bullet(doc, "验收：`python -m pytest -q` → 62 项（含新增 `tests/test_handout_assistant.py` 4 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与拓展题实测。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖与模型已就绪，再断网启动；首次检索仍可用。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
     h1(doc, "8　常见故障与恢复")

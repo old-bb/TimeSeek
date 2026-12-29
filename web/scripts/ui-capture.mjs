@@ -372,10 +372,37 @@ async function main() {
     reportPageErrors('配套讲义')
   }
 
-  /* 5. AI 助教（答疑评议 + 学习计划） */
+  /* 5. AI 助教（知识点闯关为主；问一句 / 排个计划为二级入口） */
   console.log('\n[5/5] AI 助教 /assistant')
   await navigate(`${BASE}/assistant`)
   await waitFor(`document.querySelectorAll('#assistant-video option').length > 1`, '助教视频载入', 20000)
+  await waitFor(`document.querySelectorAll('.practice .section-go').length > 0`, '知识点闯关载入', 20000)
+  await sleep(600)
+  await screenshot(`${PREFIX}-assistant.png`)
+  if (full) await screenshot(`${PREFIX}-assistant-full.png`, true)
+  const practiceState = await evaluate(`(() => ({
+    sections: document.querySelectorAll('.section-row').length,
+    current: document.querySelector('.section-row.is-current h3')?.textContent?.trim() || '',
+    points: [...document.querySelectorAll('.section-row')].map((row) => row.querySelector('.section-meta')?.textContent?.trim() || '').slice(0, 2),
+  }))()`)
+  console.log('  · 闯关地图状态：', JSON.stringify(practiceState))
+  await evaluate(`document.querySelector('.section-go:not([disabled])')?.click()`)
+  await waitFor(`!!document.querySelector('.knowledge-card')`, '章节知识点', 10000)
+  await evaluate(`[...document.querySelectorAll('.practice-actions .btn')].find((b) => b.textContent?.includes('开始答题'))?.click()`)
+  await waitFor(`!!document.querySelector('.question-card')`, '闯关题目', 10000)
+  await sleep(500)
+  await screenshot(`${PREFIX}-assistant-question.png`)
+  const questionState = await evaluate(`(() => ({
+    stem: document.querySelector('.question-stem')?.textContent?.trim()?.slice(0, 50) || '',
+    options: [...document.querySelectorAll('.question-card .option')].map((b) => b.textContent?.trim()).slice(0, 4),
+  }))()`)
+  console.log('  · 闯关题目状态：', JSON.stringify(questionState))
+  reportPageErrors('AI 助教 · 知识点闯关')
+
+  await navigate(`${BASE}/assistant`)
+  await waitFor(`document.querySelectorAll('#assistant-video option').length > 1`, '助教视频载入（问一句）', 20000)
+  await evaluate(`[...document.querySelectorAll('.greet-link')].find((b) => b.textContent?.includes('问一句'))?.click()`)
+  await waitFor(`!!document.querySelector('.example-chip')`, '问一句表单', 10000)
   await evaluate(`document.querySelector('.example-chip')?.click()`)
   await sleep(200)
   await evaluate(`document.querySelector('.ask-btn')?.click()`)
@@ -395,8 +422,7 @@ async function main() {
   await screenshot(`${PREFIX}-assistant-qa-result.png`)
   reportPageErrors('AI 助教 · 答疑评议')
 
-  await evaluate(`window.scrollTo(0, 0)`)
-  await evaluate(`document.querySelectorAll('.mode-tab')[1]?.click()`)
+  await navigate(`${BASE}/assistant?tab=plan`)
   await waitFor(`!!document.querySelector('.plan-fields')`, '学习计划表单', 10000)
   await sleep(300)
   await evaluate(`document.querySelector('.ask-btn')?.click()`)

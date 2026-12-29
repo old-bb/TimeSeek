@@ -246,8 +246,13 @@ class AssistantPlanRequest(BaseModel):
         v = v.strip()
         return v or None
 
+
     @field_validator("goal")
     @classmethod
     def _clean_goal(cls, v: str) -> str:
         v = (v or "").strip()
         return v or "期末速成"
+
+
+class PracticeExtensionRequest(BaseModel):
+    chapter: int = Field(ge=1, le=1000)

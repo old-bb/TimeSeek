@@ -53,6 +53,12 @@ DEFAULT_CONFIG: dict = {
         "overlap_tokens": 32,
         "normalize_embeddings": True,
     },
+    "extension": {
+        "enabled": True,
+        "base_url": "http://127.0.0.1:11434",
+        "model": "qwen3.5:9b-q4_K_M",
+        "timeout_s": 120,
+    },
     "rank": {
         "window_ms": 12000,
         "step_ms": 6000,
@@ -96,6 +102,15 @@ class EmbeddingSettings(BaseModel):
     normalize_embeddings: bool = True
 
 
+class ExtensionSettings(BaseModel):
+    """Optional local LLM (Ollama) used only for the "拓展题" tier."""
+
+    enabled: bool = True
+    base_url: str = "http://127.0.0.1:11434"
+    model: str = "qwen3.5:9b-q4_K_M"
+    timeout_s: int = 120
+
+
 class RankSettings(BaseModel):
     window_ms: int = 12000
     step_ms: int = 6000
@@ -119,6 +134,7 @@ class Settings(BaseModel):
     asr: AsrSettings
     ocr: OcrSettings
     embedding: EmbeddingSettings
+    extension: ExtensionSettings = Field(default_factory=ExtensionSettings)
     rank: RankSettings
     models_dir: str = "models"
     data_dir: str = "data"

@@ -1,20 +1,27 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { errorInfo, listVideos, runAssistantPlan, runAssistantQA } from '../api'
 import type { AssistantEvidence, PlanDay, PlanResponse, QAResponse, SearchMode, StudentReview, Video } from '../types'
 import AgentPanel from '../components/AgentPanel.vue'
 import Icon from '../components/Icon.vue'
+import PracticePanel from '../components/PracticePanel.vue'
 
 /**
- * 学习助手：问问题 / 排学习计划。
- * 页面只呈现用户关心的三件事：怎么回答、出处在哪里、下一步做什么。
- * 多角色核对收在“他们各自怎么说”的折叠里；证据与“不编造”由后端保证。
+ * 学习助手：默认是“知识点闯关”，问一句 / 排个计划收在二级入口。
+ * 基础题来自课件原文；过关才解锁下一章；拓展题可选，由本机大模型生成。
  */
-type Tab = 'qa' | 'plan'
+type Tab = 'practice' | 'qa' | 'plan'
 
 const route = useRoute()
-const tab = ref<Tab>(route.query.tab === 'plan' ? 'plan' : 'qa')
+const router = useRouter()
+const initialTab: Tab =
+  route.query.tab === 'plan' || route.query.mode === 'plan'
+    ? 'plan'
+    : route.query.tab === 'qa' || route.query.mode === 'qa'
+      ? 'qa'
+      : 'practice'
+const tab = ref<Tab>(initialTab)
 const videos = ref<Video[]>([])
 const videoError = ref('')
 const selectedVideo = ref('')
@@ -42,6 +49,11 @@ const greeting = (() => {
   const h = new Date().getHours()
   return h < 11 ? '早上好' : h < 18 ? '下午好' : '晚上好'
 })()
+const greetSub = computed(() => {
+  if (tab.value === 'qa') return '想弄懂哪句话，直接问我。'
+  if (tab.value === 'plan') return '排一个能执行的复习计划。'
+  return '按知识点一关一关过：一次全对，才解锁下一章。'
+})
 const planVideoId = computed(() => selectedVideo.value || readyVideos.value[0]?.id || '')
 
 async function loadVideos(): Promise<void> {
@@ -64,6 +76,15 @@ function chooseExample(q: string): void {
 function switchTab(next: Tab): void {
   tab.value = next
   if (next === 'plan' && !selectedVideo.value) selectedVideo.value = readyVideos.value[0]?.id || ''
+  const query = { ...route.query }
+  if (next === 'practice') {
+    delete query.tab
+    delete query.mode
+  } else {
+    query.tab = next
+    delete query.mode
+  }
+  void router.replace({ query })
 }
 function errorMessage(err: unknown): string {
   return errorInfo(err).message || '出了点小问题，再试一次吧。'
@@ -215,15 +236,21 @@ onMounted(loadVideos)
   <main class="assistant-page">
     <div class="assistant-wrap">
       <header class="greet">
-        <p class="greet-kicker">TimeSeek 学习助手</p>
-        <h1>{{ greeting }}，今天怎么样？</h1>
-        <p class="greet-sub">想弄懂哪句话，或者让我帮你排个复习计划？</p>
+        <div class="greet-copy">
+          <p class="greet-kicker">TimeSeek 学习助手</p>
+          <h1>{{ greeting }}，今天怎么样？</h1>
+          <p class="greet-sub">{{ greetSub }}</p>
+        </div>
+        <nav class="greet-tools" aria-label="AI 助教其他入口">
+          <template v-if="tab === 'practice'">
+            <button type="button" class="greet-link" @click="switchTab('qa')">问一句</button>
+            <button type="button" class="greet-link" @click="switchTab('plan')">排个计划</button>
+          </template>
+          <button v-else type="button" class="greet-link is-back" @click="switchTab('practice')">
+            <Icon name="arrow-left" :size="13" /> 回到闯关
+          </button>
+        </nav>
       </header>
-
-      <div class="mode-switch" role="tablist" aria-label="学习助手模式">
-        <button type="button" role="tab" class="mode-tab" :class="{ 'is-active': tab === 'qa' }" :aria-selected="tab === 'qa'" @click="switchTab('qa')">问一句</button>
-        <button type="button" role="tab" class="mode-tab" :class="{ 'is-active': tab === 'plan' }" :aria-selected="tab === 'plan'" @click="switchTab('plan')">排个计划</button>
-      </div>
 
       <p v-if="videoError" class="inline-error">视频库没加载出来：{{ videoError }} <button type="button" class="text-btn" @click="loadVideos">再试一次</button></p>
 
@@ -236,8 +263,11 @@ onMounted(loadVideos)
       </div>
       <p v-else-if="!videoError" class="inline-error">视频库还没有可用的视频，先去<a href="/">视频库</a>导入一段吧。</p>
 
+      <!-- ================= 知识点闯关（默认） ================= -->
+      <PracticePanel v-if="tab === 'practice'" :video-id="selectedVideo" />
+
       <!-- ================= 问一句 ================= -->
-      <template v-if="tab === 'qa'">
+      <template v-else-if="tab === 'qa'">
         <section class="ask-card" aria-label="提问">
           <textarea
             v-model="query"
@@ -396,16 +426,18 @@ onMounted(loadVideos)
 .assistant-page { padding: 48px 24px 74px; background: radial-gradient(1100px 480px at 50% -210px, rgba(255, 253, 248, 0.9), transparent 72%), var(--bg); }
 .assistant-wrap { max-width: 980px; margin: 0 auto; }
 
-.greet { padding: 8px 2px 26px; }
+.greet { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 8px 2px 26px; }
+.greet-copy { min-width: 0; }
 .greet-kicker { font-size: 12px; letter-spacing: 0.12em; color: var(--primary); font-weight: 700; }
 .greet h1 { font-family: var(--font-display); font-size: clamp(34px, 4.8vw, 52px); line-height: 1.3; margin: 10px 0 8px; letter-spacing: -0.02em; }
 .greet-sub { color: var(--muted); font-size: 15.5px; }
-
-.mode-switch { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
-.mode-tab { position: relative; background: none; border: none; padding: 8px 2px 12px; font-family: inherit; font-size: 16px; color: var(--muted); cursor: pointer; }
-.mode-tab:hover { color: var(--ink); }
-.mode-tab.is-active { color: var(--ink); font-weight: 700; }
-.mode-tab.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px; }
+.greet-tools { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-top: 8px; }
+.greet-link {
+  display: inline-flex; align-items: center; gap: 3px; border: none; background: none; padding: 3px 0;
+  font-family: inherit; font-size: 13px; color: var(--muted); cursor: pointer; border-bottom: 1px dashed transparent;
+}
+.greet-link:hover { color: var(--primary); border-color: var(--primary-border); }
+.greet-link.is-back { color: var(--ink-2); }
 
 .video-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 13.5px; margin-bottom: 12px; }
 .video-select { max-width: min(100%, 450px); padding: 5px 26px 5px 2px; border: none; border-bottom: 1px solid var(--border-strong); background: transparent; color: var(--ink); font-family: var(--font-display); font-size: 15px; font-weight: 700; outline: none; cursor: pointer; }

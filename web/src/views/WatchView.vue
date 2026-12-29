@@ -298,7 +298,15 @@ let wantedMode: SearchMode | null = isSearchMode(initialModeRaw) ? initialModeRa
 const initialFrom = firstQueryValue(route.query.from)
 const initialSeekPlay = firstQueryValue(route.query.play) === '1'
 const initialSeekLabel =
-  initialFrom === 'handout' ? '讲义位置' : initialFrom === 'assistant' ? '回答出处' : initialFrom === 'plan' ? '学习计划' : '指定位置'
+  initialFrom === 'handout'
+    ? '讲义位置'
+    : initialFrom === 'assistant'
+      ? '回答出处'
+      : initialFrom === 'plan'
+        ? '学习计划'
+        : initialFrom === 'practice'
+          ? '闯关知识点'
+          : '指定位置'
 
 /** 讲义/回答里的深链用 ?t=<毫秒> 定位；也接受 46s 或 00:46 的写法。 */
 function parseSeekMs(rawValue: unknown): number | null {

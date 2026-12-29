@@ -15,6 +15,7 @@ from .services.search import BundleCache, SearchService
 from .services.uploads import UploadService
 from .services.handout import HandoutService
 from .services.assistant import AssistantService
+from .services.practice import PracticeService
 
 
 @dataclass
@@ -27,6 +28,7 @@ class ServiceContainer:
     search: SearchService = field(init=False)
     handout: HandoutService = field(init=False)
     assistant: AssistantService = field(init=False)
+    practice: PracticeService = field(init=False)
     pipeline: Pipeline = field(init=False)
     queue: JobQueue = field(init=False)
     uploads: UploadService = field(init=False)
@@ -42,6 +44,7 @@ class ServiceContainer:
         self.search = SearchService(s, self.db, self.models, self.bundles)
         self.handout = HandoutService(s, self.db, self.bundles)
         self.assistant = AssistantService(s, self.db, self.search, self.handout)
+        self.practice = PracticeService(s, self.db, self.handout)
         self.pipeline = Pipeline(s, self.db, self.models, self.bundles)
         self.queue = JobQueue(s, self.db, self.pipeline)
         self.uploads = UploadService(s, self.db, self.models, self.queue)
