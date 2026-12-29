@@ -8,7 +8,6 @@ absent the panel refuses to assert an answer.
 """
 from __future__ import annotations
 
-import math
 import re
 from datetime import datetime
 from typing import Any
@@ -105,6 +104,30 @@ def _readable_text(text: str) -> str:
 
 def _label_for_score(e: dict) -> str:
     return f'{e["time"]} · {"画面" if e["source"] == "ocr" else "语音"} · {e["score"]:.3f}'
+
+
+def _quiz_chapter(question: dict, chapters: list[dict]) -> int | None:
+    """Prefer the annotated slide. Rounded hints can overlap the preceding page."""
+    slide = question.get("target_slide")
+    if slide is not None:
+        for chapter in chapters:
+            if chapter.get("page") == slide:
+                return chapter["index"]
+
+    best = None
+    longest = 0
+    for hint in question.get("time_hints") or []:
+        match = re.match(r"(\d+):(\d+)[–-](\d+):(\d+)", hint)
+        if not match:
+            continue
+        m1, s1, m2, s2 = map(int, match.groups())
+        start, end = (60 * m1 + s1) * 1000, (60 * m2 + s2) * 1000
+        for chapter in chapters:
+            overlap = min(end, chapter["end_ms"]) - max(start, chapter["start_ms"])
+            if overlap > longest:
+                longest = overlap
+                best = chapter["index"]
+    return best
 
 
 class AssistantService:
@@ -417,22 +440,14 @@ class AssistantService:
         est: list[int] = []
         q_by_ch: dict[int, list[dict]] = {c["index"]: [] for c in chapters}
         for q in handout.get("self_test", []):
-            intervals = []
-            for hint in q.get("time_hints") or []:
-                m = re.match(r"(\d+):(\d+)[–-](\d+):(\d+)", hint)
-                if m:
-                    intervals.append((int(m.group(1)) * 60 + int(m.group(2)), int(m.group(3)) * 60 + int(m.group(4))))
-            for c in chapters:
-                cs, ce = int(c["start_ms"]) // 1000, int(c["end_ms"]) // 1000
-                if any(a < ce and b > cs for a, b in intervals):
-                    q_by_ch[c["index"]].append(q)
-                    break
+            chapter = _quiz_chapter(q, chapters)
+            if chapter is not None:
+                q_by_ch[chapter].append(q)
         for c in chapters:
             dur_min = max(0.0, (int(c["end_ms"]) - int(c["start_ms"])) / 60000.0)
             read = max(1.5, len(c["ocr_lines"]) * 0.35 + len(c["asr"]) * 0.22)
             est.append(max(3, int(round(dur_min * 0.7 + read))))
-        total_est = sum(est)
-        tight = total_est > budget
+        study_minutes = sum(est)
 
         # distribute chapters across min(days, n) days by balanced count
         study_days = min(int(days), n)
@@ -480,7 +495,7 @@ class AssistantService:
             })
         # extra days beyond chapter count: spaced review / self-test days
         for di in range(study_days + 1, int(days) + 1):
-            review_min = max(10, min(int(minutes_per_day), int(round(total_est / max(1, study_days)))))
+            review_min = max(10, min(int(minutes_per_day), int(round(study_minutes / study_days))))
             schedule.append({
                 "day": di,
                 "title": f"第 {di} 天 · 复盘与自测",
@@ -503,17 +518,24 @@ class AssistantService:
                 "checkpoint": "只看错题与讲义目录；能合上材料复述每一章标题与要点即过关。",
             })
 
-        # agents
+        # A free minute on another day cannot cover an overloaded study day.
+        total_est = sum(day["minutes"] for day in schedule)
+        busiest = max(schedule, key=lambda day: day["minutes"])
+        peak = busiest["minutes"]
+        tight = peak > minutes_per_day
+        timing = (
+            f'第 {busiest["day"]} 天需 {peak} 分钟，超出当天预算 {peak - minutes_per_day} 分钟。建议增加每天时间或重新分配任务。'
+            if tight else "每天的任务都在预算内。"
+        )
         planner_tone = "warn" if tight else "good"
         planner_label = "时间偏紧 · 建议加时" if tight else "预算可行"
-        planner_summary = f'{days} 天 × {minutes_per_day} 分钟 = {budget} 分钟预算；覆盖 {n} 章，预计需约 {total_est} 分钟。' + ("预算不足，建议每天加时或增加天数。" if tight else "预算覆盖预计用时，按计划执行即可。")
+        planner_summary = f'{days} 天 × {minutes_per_day} 分钟 = {budget} 分钟预算，覆盖 {n} 章，含复盘共约 {total_est} 分钟。' + timing
         planner_findings = [
-            f"总预算 {budget} 分钟；章节预计 {total_est} 分钟（逐章估算：原片时长 + 读讲义 + 复述）",
+            f"总预算 {budget} 分钟；章节预计 {study_minutes} 分钟（逐章估算：原片时长 + 读讲义 + 复述）",
             f"共 {n} 章，分到 {study_days} 个学习日" + (f"，另 {int(days) - study_days} 个复盘日" if int(days) > study_days else ""),
             "每章都有对应的原片时间段与讲义章节，学完可立即回看核对",
         ]
-        if tight:
-            planner_findings.append(f"按当前设置，平均每天少约 {math.ceil((total_est - budget) / max(1, int(days)))} 分钟；建议增加每天分钟数或天数。")
+        planner_findings.append(timing)
         # tutor: most content-heavy chapters & self-test
         ranked = sorted(range(n), key=lambda i: (-(len(q_by_ch.get(chapters[i]["index"], []))), -est[i], i))
         focus = [chapters[i] for i in ranked[:2]]
@@ -522,15 +544,17 @@ class AssistantService:
         auditor_findings = [
             f"覆盖检查：{n}/{n} 章均被安排，无遗漏",
             "每个任务都有对应的讲义章节与原片时间范围",
-            f"时间检查：预算 {budget} 分钟，预计 {total_est} 分钟 → " + ("不足，需加时" if tight else "可行"),
+            f"时间检查：总预算 {budget} 分钟，计划用时 {total_est} 分钟。{timing}",
         ]
-        if tight:
-            auditor_findings.append(f"按当前设置，每天至少需约 {math.ceil(total_est / max(1, int(days)))} 分钟才够；请增加每天时间或天数。")
+        review_tip = (
+            f"第 {study_days + 1} 天起复盘错题与目录。"
+            if days > study_days else "本次没有单独的复盘日，请在每天学习后核对错题。"
+        )
         agents = [
             _agent("planner", "学习规划师", "把章节分到每天", planner_tone, planner_label, planner_summary, planner_findings),
             _agent("tutor", "课程助教", "指出内容重点与学法", "info", "先读讲义，再回看", tutor_summary, tutor_findings),
             _agent("auditor", "事实核查员", "检查计划覆盖与预算", "warn" if tight else "good", "时间不足 · 需调整" if tight else "覆盖完整 · 预算可行", "逐项核对章节覆盖、原片时间与分钟预算；所有任务都能落到视频原文或讲义。", auditor_findings),
-            _agent("coach", "督学教练", "给出执行节奏与复盘", "info", "先复述，再自测", "每天按固定顺序学习；学完一章先合上讲义复述，再回原片核对，最后做自测。最后一天只复盘错题与目录。", ["读讲义 → 回看原片 → 合上复述 → 配套自测", f"第 {study_days} 天做总复盘；考前只看错题本与讲义目录"]),
+            _agent("coach", "督学教练", "给出执行节奏与复盘", "info", "先复述，再自测", "学完一章先合上讲义复述，再回原片核对，最后做自测。", ["读讲义 → 回看原片 → 合上复述 → 配套自测", review_tip]),
             _agent("chair", "评议主席", "汇总裁决", "warn" if tight else "good", "时间偏紧 · 建议加时" if tight else "计划可执行", "评议一致：章节覆盖完整、任务有据可查。" + ("但时间预算不足，建议加时或延长时间，否则容易赶进度。" if tight else "按每天建议分钟执行即可。"), ["一致意见：先读讲义 + 回看原片 + 自测", "保留意见：" + ("时间不足，需调整预算" if tight else "无重大分歧")]),
         ]
         final_label = "计划可执行" if not tight else "时间偏紧 · 建议加时"
