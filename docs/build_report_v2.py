@@ -401,7 +401,7 @@ table(
         ["系统形态", "自研本地 Web 系统：FastAPI + SQLite + Vue 3 + Vite；单进程；浏览器访问 127.0.0.1:8000；核心链路离线运行，AI 助教选做拓展题可选接外接 API"],
         ["核心机制", "语音（Whisper-small）与画面（RapidOCR）双路证据 → 统一毫秒时间轴 → BGE 语义向量 → 四模式检索 → 证据卡与一键回看 → 配套讲义 / 知识点闯关（扩展）"],
         ["设计要点", "证据优先：核心检索、基础题、问一句与计划不调用生成式模型，只回到原话/原文/关键帧/时间；只有选做拓展题调用外接 DeepSeek API，并校验原文依据；规则、阈值与分数可复算；失败样例全部保留"],
-        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；67 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；真实公开课 24 题外部抽测 fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6（另账，不计入主指标）；配套讲义三种格式下载、AI 助教知识点闯关（本地基础题 + 外接 API 拓展）、问一句与计划通过浏览器走查；67 项 pytest 全过"],
+        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；74 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；真实公开课 24 题外部抽测 fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6（另账，不计入主指标）；配套讲义三种格式下载、AI 助教知识点闯关（本地基础题 + 外接 API 拓展）、问一句与计划通过浏览器走查；74 项 pytest 全过"],
     ],
     [2.9, 13.5],
     "产品速览",
@@ -484,7 +484,7 @@ h("2　方案设计", 1)
 h("2.1　总体架构", 2)
 para(
     "系统采用单机、单进程的本地 Web 架构（图 1），只有 AI 助教选做拓展题按需调用外接大模型 API。后端使用 FastAPI，共 11 个契约接口 + 4 个扩展接口；前端是 Vue 3 五页面（三核心页 + 配套讲义 + AI 助教）；数据层为 SQLite 6 张表与按版本存放的文件目录；"
-    "模型层为三个本地预训练模型。服务端代码 28 个 Python 文件、约 6,100 行；前端 23 个源文件、约 16,300 行；测试 10 个文件、67 项用例（含配套讲义与多智能体 4 项、外接 API 拓展题 5 项）。"
+    "模型层为三个本地预训练模型。服务端代码 28 个 Python 文件、约 6,100 行；前端 23 个源文件、约 16,300 行；测试 11 个文件、74 项用例（含配套讲义/多智能体/学习计划 7 项、补充统计边界 4 项、外接 API 拓展题 5 项）。"
     "各层职责与规模如表 5 所示。",
 )
 figure(FIG / "fig1_architecture.png", "TimeSeek 系统分层架构（核心本地、单进程、可追溯；选做拓展题接外接 API）", width=15.4)
@@ -866,7 +866,7 @@ table(
     [
         ["标注层", "题目与目标区间是否与真实素材一致？", "依据样片 manifest 与讲稿构造题目；用真实 ASR/OCR 核对；question_audit 检查 screen 词泄漏与 exact 覆盖", "reports/question_audit.md（54 题；5 个 flags）"],
         ["算法层", "四模式能否命中、是否误报、融合是否必要？", "dev 校准 → 冻结 test；Hit@1/3、无答案误报、拒答、误差、延迟；分题型、Wilson CI、阈值敏感性", "表 23–26；图 3、8、9；reports/test_frozen_v1/"],
-        ["系统层", "接口、媒体、队列、恢复与页面是否可靠？", "pytest 67 项；夹具 10/10；HTTP e2e 26/26；doctor 8/8；UI e2e 26/26；mock 28/28；typecheck/build", "表 27；reports/；web/screenshots/e2e-report-*.json"],
+        ["系统层", "接口、媒体、队列、恢复与页面是否可靠？", "pytest 74 项；夹具 10/10；HTTP e2e 26/26；doctor 8/8；UI e2e 26/26；mock 28/28；typecheck/build", "表 27；reports/；web/screenshots/e2e-report-*.json"],
         ["真实素材层", "真实课程视频能否使用？边界在哪？", "公开课 10 分钟节选；24 题（18 正例 + 6 无答案）外部抽测；四模式；失败/噪声归因", "表 28；4.7 节；reports/real_ext_v1/"],
     ],
     [1.9, 5.2, 5.8, 3.4],
@@ -1026,7 +1026,7 @@ para(
 table(
     ["检查项", "对象 / 命令", "结果"],
     [
-        ["单元测试", "pytest（tests/ 10 个文件）", "67 项全部通过（reports/pytest.txt）"],
+        ["单元测试", "pytest（tests/ 11 个文件）", "74 项全部通过（reports/pytest.txt）"],
         ["排序参考夹具", "docs/handoff/check_ranking.py --module app.services.rank", "10/10 passed（reports/check_ranking.txt）"],
         ["离线自检", "scripts.doctor --offline", "8/8 PASS（reports/doctor.txt）"],
         ["真实 HTTP e2e", "scripts.e2e_check --port 8010", "26/26：上传 39.96 s 新片→73.3 s ready；时间轴/关键帧/Range 200·206·416/四模式/重启复用"],
@@ -1249,7 +1249,7 @@ table(
         ["阈值", "keyword 0.090909；asr 0.626074；ocr 0.460282；fusion 0.482824", "reports/calibration.json", "表 10"],
         ["失败样例", "bt06/bt09/bt10 ok 但首条错；bt13 weak；q01 46→48 s", "predictions.jsonl；question_audit.md", "表 26、4.5 节"],
         ["标注核查", "54 题；11 道 screen 词 0 次进入 ASR；5 个 exact flags（覆盖 0.67–0.93）", "reports/question_audit.md", "4.2 节"],
-        ["工程验证", "67 pytest；10/10；26/26；8/8；UI 26/26；mock 28/28", "reports/{pytest,check_ranking,doctor}.txt；reports/e2e/；web/screenshots/e2e-report-*.json", "表 27"],
+        ["工程验证", "74 pytest；10/10；26/26；8/8；UI 26/26；mock 28/28", "reports/{pytest,check_ranking,doctor}.txt；reports/e2e/；web/screenshots/e2e-report-*.json", "表 27"],
         ["真实素材外测", "600 s；257/25/99/282；解析 611 s；24 题：fusion Hit@1 83.3% / Hit@3 94.4%、MRR .880、误报 0/6；oracle 17/18", "reports/real_ext_v1/（summary、predictions、extra_stats）；data/real_ext_v1/", "4.7 节、表 28、附录 E 表 42"],
         ["ASR 领域提示消融", "dev-only：baseline CER 5.5% / initial_prompt 6.3% / hotwords 19.7%；hotwords 未采用", "reports/asr_prompt_ablation/summary.json、transcripts/", "4.8 节、附录 D 表 41"],
     ],
@@ -1339,7 +1339,7 @@ table(
         ["reports/{question_audit.md,e2e/*,pytest.txt,doctor.txt,check_ranking.txt}", "标注核查与工程验证产物", "4.2、4.6"],
         ["web/src/{views,components,utils}", "五页面：视频库 / 证据工作台 / 配套讲义 / AI 助教 / 实验报告；证据卡、OCR 文本清理（utils/text.ts）", "3.1–3.5、附录 F"],
         ["web/src/views/{HandoutView,AssistantView}.vue、components/{AgentPanel,PracticePanel}.vue", "配套讲义书页与下载/打印；AI 助教闯关地图/答题/拓展题，以及二级入口的问一句、学习计划", "附录 F"],
-        ["tests/test_handout_assistant.py", "配套讲义三格式与多智能体答疑/同学回答评议/学习计划 4 项新增测试", "4.6、附录 F"],
+        ["tests/test_handout_assistant.py、test_extra_stats.py、test_practice_extension.py", "配套讲义/多智能体/学习计划 7 项、补充统计边界 4 项、外接 API 拓展 5 项", "4.6、4.7、附录 F"],
         ["web/screenshots/real-*.png、e2e-report-*.json", "真实截图（图 4–7、10–12）与浏览器回归报告", "3、4.6、附录 F"],
         ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–12 与文档/图的生成脚本（表 37–44 由 build_report_v2.py 生成）", "图 1–12、附录 D–F"],
         ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 18 页产品讲解 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
@@ -1559,7 +1559,7 @@ figure(
     width=4.8,
 )
 para(
-    "**验证**：`reports/new_features_v1.json` 记录 demo 闯关 4 章 / 13 个知识点 / 8 道基础题；浏览器实测：答错后出现“先看原文依据”，该轮未全对时不保存进度，再练一轮一次全对后才过关并解锁下一章；拓展题由外接 DeepSeek API 生成并带 basis（4 章实测均为 1–2 秒）；真实 UI e2e 26/26、mock 28/28；新增 `tests/test_practice_extension.py` 5 项，pytest 合计 67 项全过（不访问真实网络）。接口实测：讲义 HTML 472 KB、DOCX 298 KB、MD 3.6 KB；全库提问“什么是注意力机制？”命中 `blind_test` 00:04；无答案“校园停车费是多少”只给弱证据、不编答案。",
+    "**验证**：`reports/new_features_v1.json` 记录 demo 闯关 4 章 / 13 个知识点 / 8 道基础题；浏览器实测：答错后出现“先看原文依据”，该轮未全对时不保存进度，再练一轮一次全对后才过关并解锁下一章；拓展题由外接 DeepSeek API 生成并带 basis（4 章实测均为 1–2 秒）；真实 UI e2e 26/26、mock 28/28；pytest 合计 74 项全过（含学习计划 3 项、补充统计 4 项回归；不访问真实网络）。接口实测：讲义 HTML 472 KB、DOCX 298 KB、MD 3.6 KB；全库提问“什么是注意力机制？”命中 `blind_test` 00:04；无答案“校园停车费是多少”只给弱证据、不编答案。",
     indent=False,
 )
 para(

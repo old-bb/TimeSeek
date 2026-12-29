@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T23:09:58+08:00",
+  "generated_at": "2026-12-29T23:21:38+08:00",
   "base": "http://127.0.0.1:8000",
   "pytest": {
     "total": 62,
@@ -61,7 +61,7 @@
         "attachment": true
       },
       "docx": {
-        "bytes": 305173,
+        "bytes": 305175,
         "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "attachment": true
       }
@@ -279,7 +279,7 @@
       "verdict": "feasible",
       "verdict_label": "计划可执行",
       "tone": "good",
-      "summary": "3 天 × 20 分钟 = 60 分钟预算；覆盖 4 章，预计需约 12 分钟。预算覆盖预计用时，按计划执行即可。",
+      "summary": "3 天 × 20 分钟 = 60 分钟预算，覆盖 4 章，含复盘共约 12 分钟。每天的任务都在预算内。",
       "total_estimated_minutes": 12,
       "budget_minutes": 60,
       "chapters": 4,
@@ -294,21 +294,21 @@
         "title": "第 1 天 · 第 1–2 章",
         "kind": "study",
         "minutes": 6,
-        "self_tests": 5
+        "self_tests": 2
       },
       {
         "day": 2,
         "title": "第 2 天 · 第 3 章",
         "kind": "study",
         "minutes": 3,
-        "self_tests": 1
+        "self_tests": 3
       },
       {
         "day": 3,
         "title": "第 3 天 · 第 4 章",
         "kind": "study",
         "minutes": 3,
-        "self_tests": 0
+        "self_tests": 1
       }
     ],
     "agents": [
@@ -324,7 +324,7 @@
       "verdict": "tight",
       "verdict_label": "时间偏紧 · 建议加时",
       "tone": "warn",
-      "summary": "1 天 × 10 分钟 = 10 分钟预算；覆盖 14 章，预计需约 87 分钟。预算不足，建议每天加时或增加天数。",
+      "summary": "1 天 × 10 分钟 = 10 分钟预算，覆盖 14 章，含复盘共约 87 分钟。第 1 天需 87 分钟，超出当天预算 77 分钟。建议增加每天时间或重新分配任务。",
       "total_estimated_minutes": 87,
       "budget_minutes": 10,
       "chapters": 14,
@@ -380,15 +380,15 @@
     "available": true,
     "provider": "openai_compatible",
     "model": "deepseek-chat",
-    "stem": "训练中启用早停（耐心值 5），某轮验证表现达到目前最好后，接下来连续 5 轮都没有再改善。此时应如何处理？",
+    "stem": "训练中设置早停，耐心值为5。若验证表现连续5轮没有改善，训练会怎样处理？",
     "options": [
-      "停止训练，并保留这 5 轮之前验证表现最好的版本",
-      "停止训练，并保留第 5 轮没有改善时的版本",
-      "继续训练，直到验证表现再次改善为止",
-      "继续训练，并保留最后一轮的版本"
+      "立即停止训练，并保留验证表现最好的版本",
+      "继续训练到固定轮数，并保留最后一轮版本",
+      "立即停止训练，并保留最后一轮版本",
+      "继续训练到固定轮数，并保留验证表现最好的版本"
     ],
     "answer": 0,
-    "explain": "耐心值为 5 表示连续 5 轮没有改善就停下来，同时要保留验证表现最好的那个版本；这 5 轮都没有改善，所以最好版本出现在它们之前。",
+    "explain": "耐心值为5表示连续5轮没有改善就停下来，同时要保留验证表现最好的那个版本，而不是最后一轮版本。",
     "basis": "耐心值 5：连续 5 轮没有改善就停下来",
     "source_time": "00:46–01:06"
   },

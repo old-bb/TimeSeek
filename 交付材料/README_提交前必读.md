@@ -1,6 +1,6 @@
 # 提交前必读（TimeSeek 知识时光机 · 深度学习实践期末）
 
-> 生成时间：2026-12-23；2026-12-29 深夜同步外接 API 改动。**本目录已包含除“组号/姓名/真实分工”外的全部材料初稿**；下面这些空必须由你本人补，不能编。
+> 生成时间：2026-12-23；2026-12-29 深夜同步外接 API 改动，并合入 Kcc44 的 PR #1（补充统计区间边界）与 PR #2（学习计划自测归属/每日预算/复盘时长）。**本目录已包含除“组号/姓名/真实分工”外的全部材料初稿**；下面这些空必须由你本人补，不能编。
 > 依据原件：`..\期末考核说明.pdf`（3 页）。请以学校/老师最新通知为准。
 
 ---
@@ -14,7 +14,7 @@
 | `XX组_TimeSeek知识时光机_系统运行说明.docx` | 环境、依赖安装、模型准备、配置、启动、核心功能使用、离线演示、故障恢复、数据/文件 | 已完成 |
 | `XX组_TimeSeek知识时光机_小组任务分工表.docx` | **四名成员（成员A 组长/项目负责人、成员B 管线、成员C 前端、成员D 测试运行）已写好**：具体任务、预期交付物、难度建议、工作量说明、实际完成情况；横幅 2 页 | 已完成分工稿，**姓名/学号待填、请本人确认** |
 | `XX组_TimeSeek知识时光机_个人贡献说明_成员A.docx` 等 4 份 | **四份已写好的个人贡献说明**（A 为组长/项目负责人；B/C/D 分工见文档）：负责工作、完成内容、成果文件与截图、测试记录、问题与解决、不足；**已嵌入真实成果截图**（A：2 张；B/C/D：各 1 张；A 3 页、B/C/D 3 页）；已写入新增配套讲义/AI 助教工作 | **核对本人实际参与、补姓名学号并手写签名；可按本人更直接的操作截图替换/追加** |
-| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本、`.env.example`（不含 `.env`；约 87.5MB / 225 个文件；见 §5） | 见 §5 |
+| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含 v2 文档脚本与 figures_v2）、构建脚本、`.env.example`（不含 `.env`；约 87.5MB / 226 个文件；见 §5） | 见 §5 |
 
 配套（不必放进提交总目录，用于答辩/备份）：
 - `../docs/答辩提纲与演示脚本.md`：新版 18 页逐页要点、两人 12 分钟分配（PPT 8.5 min + 演示 3 min）、29 条高频追问答案。
@@ -173,7 +173,7 @@ Set-Location D:\深度学习实践期末\TimeSeek
 | 冻结测试主结果/逐题明细 | `reports/test_frozen_v1/{summary.json,predictions.jsonl,config.json}` |
 | dev 阈值校准 | `reports/calibration.json`（含候选/目标值）、`reports/dev_predictions.jsonl` |
 | 真实 e2e（上传/解析/检索/Range/重启） | `reports/e2e/e2e_20261222_235223.json` + `server_*.log` |
-| 测试/自检 | `reports/pytest.txt`（67 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
+| 测试/自检 | `reports/pytest.txt`（74 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
 | 标注核查 | `reports/question_audit.md`（54 题；11 screen 题 0 泄漏；5 exact flags） |
 | 索引证据 | `data/videos/{id}/{rev}/manifest.json`、`asr.jsonl`、`ocr.jsonl`、`vectors.npy`、`row_ids.json` |
 | 截图 | `web/screenshots/real-*.png` |
