@@ -498,7 +498,7 @@ def build_project_report():
     bullet(doc, "全部校验通过后在一个 SQLite 事务里替换 units/frames/windows、切 active_rev 并把 job 置 ready；任务状态 queued / processing / ready / failed / interrupted；失败写 error_code、中文 error_message、warnings 与 traceback 日志。", bold_prefix="原子发布：")
     bullet(doc, "启动时把遗留 processing 标为 interrupted（可重试），queued 重新入队；单 worker 串行消费；后台线程预热 BGE。", bold_prefix="重启恢复：")
     h2(doc, "4.4　前后端与证据联动")
-    bullet(doc, "核心三页面：视频库 `/`（拖拽上传、真实进度、1s 轮询阶段与耗时、失败原因、重试、缓存提示）；工作台 `/watch/{id}`（播放器 + 字幕/关键画面页签 + 提问框 + 四模式 + 证据卡）；实验页 `/experiments`（阈值、四模式主表、分题型矩阵、逐题明细、失败标记）；2026-12-29 新增配套讲义 `/handout/:id` 与 AI 助教 `/assistant` 两页（见 §7.1）。2026-12-27 前端完成视觉升级（暖纸编辑风；标题用思源宋体；实验表改为编辑式排版；配置/校准折叠），并精简了界面小字。", bold_prefix="页面：")
+    bullet(doc, "核心三页面：视频库 `/`（拖拽上传、真实进度、1s 轮询阶段与耗时、失败原因、重试、缓存提示）；工作台 `/watch/{id}`（播放器 + 字幕/关键画面页签 + 提问框 + 四模式 + 证据卡）；实验页 `/experiments`（阈值、四模式主表、分题型矩阵、逐题明细、失败标记）；另提供配套讲义 `/handout/:id` 与 AI 助教 `/assistant` 两页（见 §7.1）。2026-12-27 前端完成视觉升级（暖纸编辑风；标题用思源宋体；实验表改为编辑式排版；配置/校准折叠），并精简了界面小字。", bold_prefix="页面：")
     bullet(doc, "点击证据卡才设置 `currentTime = seek_ms/1000`，`seeked` 后校验位置（误差 ≤1s）再尝试播放；不在 `timeupdate` 中反复 seek。用 AbortController + 请求序号丢弃过期响应；切换视频清空旧选中；输入法 composing 时不误触发 Enter。", bold_prefix="播放器：")
     bullet(doc, "宽屏约 64%/36% 两列（实测 64.0/36.0），<960px 纵排；1366×768 首屏同时可见播放器、输入框与首条证据；标签不只靠颜色（语音/画面/弱证据均有文字）；离线自包含，无外部字体/图标。", bold_prefix="布局：")
     bullet(doc, "11 个接口与交接 `contract.json` 对齐；统一错误体 `{code,message,retryable}`；404/409/413/415/422/503 状态语义；`error_message`、`thresholds`、`hits` 等为向后兼容的扩展字段。", bold_prefix="接口：")
@@ -643,7 +643,7 @@ def build_project_report():
     para(
         doc,
         "观察：fusion 在 0.433–0.533 区间结果稳定（正确接受 20/24、拒答 1/24、误报 0/6），阈值再降到 0.383 才出现 3/6 误报；ocr/asr 对阈值更敏感（asr 降 0.05 可把正确接受从 13 提到 16、拒答 10→6 而仍无 test 误报——说明 dev 选的 asr 阈值对 test 偏保守，校准迁移性有限）。"
-        "新增上传样例也出现阈值迁移问题：new_demo 上“知识蒸馏”的首条本就在正确页（12.0s，OCR，0.469），但 fusion 阈值 0.483 使其显示 weak（首条仍可浏览）；“剪枝与量化”0.598 为 ok。说明统一阈值有“宁可让用户核对”的保守倾向，不代表内容错误。",
+        "上传样例也出现阈值迁移问题：new_demo 上“知识蒸馏”的首条本就在正确页（12.0s，OCR，0.469），但 fusion 阈值 0.483 使其显示 weak（首条仍可浏览）；“剪枝与量化”0.598 为 ok。说明统一阈值有“宁可让用户核对”的保守倾向，不代表内容错误。",
     )
     h2(doc, "6.5　失败样例分析（全部保留，不删题）")
     fail_rows = []

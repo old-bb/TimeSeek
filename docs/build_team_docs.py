@@ -220,7 +220,7 @@ DIV_ROWS = [
         "app/services/{align,rank,search,embed,evaluation}.py；app/services/{handout,assistant,practice}.py；scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py；reports/{calibration.json,test_frozen_v1/,real_ext_v1/,asr_prompt_ablation/}；data/real_ext_v1/；tests/test_practice_extension.py；.env.example；docs/build_report_v2.py；项目文档、PPT、答辩材料",
         "高：横跨方案、检索/评测、统计与文档，需要守住冻结协议并集成多个模块。",
         "贯穿需求、方案、后端检索与评测、真实素材外测、文档统稿和答辩准备；负责上述交付物的设计、实现与复核，工作覆盖项目的多个阶段。",
-        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教改为知识点闯关，选做拓展题从本机 Ollama 切换为外接 DeepSeek API（密钥只存本地 .env）**；新增 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档增补 3.5 节（37 页、44 表、12 图）与新版答辩 PPT（19 页 = 18 页主讲 + 1 页备查）。",
+        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教改为知识点闯关，选做拓展题从本机 Ollama 切换为外接 DeepSeek API（密钥只存本地 .env）**；补充 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档设 3.5 节（37 页、44 表、12 图）与答辩 PPT（19 页 = 18 页主讲 + 1 页备查）。",
     ],
     [
         "成员 B\n（语音与画面证据管线）\n姓名：【待填】\n学号：【待填】",
@@ -235,8 +235,8 @@ DIV_ROWS = [
         "视频库、证据工作台、实验报告三页面，**配套讲义书页 `/handout/:id`、AI 助教 `/assistant`**（知识点闯关 / 选做拓展 / 二级入口「问一句」「排个计划」/ 五角色面板）的 Vue 3 + TypeScript 实现；播放器与证据卡联动（仅点击 seek、误差校验、过期响应、IME 防误触）；字幕/关键画面页签；实验页筛选、展开与查看视频；2026-12-27 视觉升级；OCR 展示清理与封面刷新 bug 修复；前端 e2e。",
         "web/src/{views,components,utils}/（含 HandoutView、AssistantView、AgentPanel、PracticePanel）；web/src/style.css；web/scripts/{ui-e2e,ui-capture}.mjs；web/screenshots/real-*.png 与 e2e-report-*.json；docs/figures_v2/ 中视频库、工作台、详情、实验页截图（图 4–7）",
         "中：前后端状态联动、播放器时序与多种异常状态需要逐项验证。",
-        "覆盖核心三页面与新增两页面前端、证据交互、视觉与响应式适配、浏览器端回归；交付物为完整前端、截图与 e2e 记录。",
-        "已完成核心三页面与暖纸/墨色/朱砂编辑式视觉升级，及新增配套讲义/AI 助教两页；完成证据卡/详情/实验页交互；**新增配套讲义书页（封面/目录/章节/下载打印）与 AI 助教页（知识点闯关地图、基础题、答错依据、过关解锁、外接 API 拓展；问一句/计划/五角色收进二级入口）**；修复“刷新后真实封面回退”与“同窗画面 OCR 噪声”；新增回归断言；真实 UI 套件 26/26、mock 套件 28/28 通过；新页面浏览器走查无 console.error。",
+        "覆盖核心三页面与配套讲义/AI 助教两页前端、证据交互、视觉与响应式适配、浏览器端回归；交付物为完整前端、截图与 e2e 记录。",
+        "已完成核心三页面与暖纸/墨色/朱砂编辑式视觉升级，及配套讲义/AI 助教两页；完成证据卡/详情/实验页交互；**实现配套讲义书页（封面/目录/章节/下载打印）与 AI 助教页（知识点闯关地图、基础题、答错依据、过关解锁、外接 API 拓展；问一句/计划/五角色收进二级入口）**；修复“刷新后真实封面回退”与“同窗画面 OCR 噪声”；加入回归断言；真实 UI 套件 26/26、mock 套件 28/28 通过；配套讲义/AI 助教页面浏览器走查无 console.error。",
     ],
     [
         "成员 D\n（测试、运行与材料复核）\n姓名：【待填】\n学号：【待填】",
@@ -244,7 +244,7 @@ DIV_ROWS = [
         "tests/（含 test_handout_assistant.py 7 项、test_extra_stats.py 4 项、test_practice_extension.py 5 项）；scripts/{e2e_check,doctor,evaluate_real_ext}.py（复核）；交付材料/README_提交前必读.md；docs/答辩提纲与演示脚本.md；启动演示.bat；演示操作卡；交付包（docx/pptx/zip）",
         "中：需要跨模块执行验收并核对环境、材料与数字，强调可复现。",
         "覆盖单元/端到端验收、运行说明、演示脚本、材料清单与一致性复核；交付物为可复现的验证记录与提交材料。",
-        "已完成 pytest 74 项（含配套讲义/多智能体/学习计划 7 项、补充统计 4 项、外接 API 5 项，其中 7 项来自 Kcc44 的 PR #1/#2 并经复核合入）、HTTP e2e 26/26、doctor 8/8 复验；完成新增页面浏览器走查（讲义 4 章/4 帧/3 个下载/6 道自测；闯关地图/基础题/外接 API 拓展；答疑 5 角色/3 条出处；计划 7 天）；整理交付清单与命名规则；核对文档关键数字与 reports 一致；复核真实素材 24 题（含 rx16 区间边界修正）；编写答辩演示脚本与演示操作卡。",
+        "已完成 pytest 74 项（含配套讲义/多智能体/学习计划 7 项、补充统计 4 项、外接 API 5 项，其中 7 项来自 Kcc44 的 PR #1/#2 并经复核合入）、HTTP e2e 26/26、doctor 8/8 复验；完成配套讲义/AI 助教页面浏览器走查（讲义 4 章/4 帧/3 个下载/6 道自测；闯关地图/基础题/外接 API 拓展；答疑 5 角色/3 条出处；计划 7 天）；整理交付清单与命名规则；核对文档关键数字与 reports 一致；复核真实素材 24 题（含 rx16 区间边界修正）；编写答辩演示脚本与演示操作卡。",
     ],
 ]
 
@@ -275,9 +275,9 @@ PEOPLE = {
             "**补充统计：** 编写 `scripts/extra_stats.py`，在既有预测上计算 MRR@3（fusion 0.910）、oracle 上界（asr∨ocr 24/24 vs fusion 20/24）、fusion 与各基线的配对检验（McNemar 精确检验）及错题偏离距离，并写进项目文档 §4.3。",
             "**真实素材外测：** 组织李宏毅 CNN 10 分钟片段 24 题（18 正例 + 6 无答案）外部抽测；编写 `scripts/evaluate_real_ext.py` 与 `--no-latest` 开关，输出独立的 reports/real_ext_v1；fusion Hit@1 83.3%、Hit@3 94.4%、无答案误报 0/6，并完成 3 道失败样例归因。",
             "**Whisper 领域提示消融：** 编写 `scripts/asr_prompt_ablation.py`，在 dev 两段视频上比较 baseline / initial_prompt / hotwords 的 CER、exact 二元组覆盖与 dev 检索；仅用于 dev，不触碰 test_frozen_v1 与生产索引。",
-            "**配套讲义与多智能体评议：** 设计并实现 `app/services/handout.py`（按课件页编排的抽取式 HTML / Word / Markdown 配套讲义，严格只用 OCR 原文 + ASR 原话，提供 3 种下载与打印样式）与 `app/services/assistant.py`（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席 5 个本地规则角色：答疑评议、同学回答评议、N 天学习计划）；新增 4 个扩展接口与 2 个页面，配套 4 项新增测试。",
+            "**配套讲义与多智能体评议：** 设计并实现 `app/services/handout.py`（按课件页编排的抽取式 HTML / Word / Markdown 配套讲义，严格只用 OCR 原文 + ASR 原话，提供 3 种下载与打印样式）与 `app/services/assistant.py`（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席 5 个本地规则角色：答疑评议、同学回答评议、N 天学习计划）；提供 4 个扩展接口与 2 个页面，配套 4 项测试。",
             "**后端检索/索引集成：** 复核 `align.py`、`rank.py`、`search.py`、`embed.py`、`evaluation.py` 的规则与边界（T01–T06）；检查锚点、预播、去重、单路退化与阈值应用。",
-            "**文档与答辩：** 按样例重写并增补项目文档（37 页、44 表、12 图，黑白学术版式；新增 3.5 节；`docs/build_report_v2.py`、`docs/make_figures_v2.py`）；统稿分工表、贡献说明与新版答辩 PPT（19 页 = 18 页主讲 + 1 页备查）；准备答辩口径与追问。",
+            "**文档与答辩：** 按样例重写并增补项目文档（37 页、44 表、12 图，黑白学术版式；设 3.5 节；`docs/build_report_v2.py`、`docs/make_figures_v2.py`）；统稿分工表、贡献说明与新版答辩 PPT（19 页 = 18 页主讲 + 1 页备查）；准备答辩口径与追问。",
             "**AI 辅助开发的组织与复核：** 明确任务拆分、验收标准与数据边界；对 AI 辅助生成的代码、图表与文档逐项复核，确认数字与 reports/ 一致，记录到 PROGRESS.md。",
         ],
         "files": [
@@ -294,7 +294,7 @@ PEOPLE = {
             "`python -m scripts.extra_stats` → MRR@3、oracle、McNemar、ok 精度与错题距离写入两份 `extra_stats.json`；核对无答案误报、分母与符号。",
             "`python -m scripts.evaluate_real_ext` → real_ext_v1（24 题；fusion 83.3%/94.4%，误报 0/6），并确认 `reports/latest.json` 仍指向 `test_frozen_v1`。",
             "`python -m scripts.asr_prompt_ablation --stage all` → dev-only 消融；核对未改动 test/生产索引。",
-            "复核 `python docs/build_report_v2.py` → 生成 37 页 docx；LibreOffice 渲染逐页检查 44 表、12 图、图/表编号与文内引用一致（3.5 节与附录 F 为新增功能）。",
+            "复核 `python docs/build_report_v2.py` → 生成 37 页 docx；LibreOffice 渲染逐页检查 44 表、12 图、图/表编号与文内引用一致（3.5 节与附录 F 为配套讲义与 AI 助教）。",
         ],
         "problems": [
             "**dev 题量偏少导致阈值不稳。** 原设计 dev 仅 8 题（demo），第一轮校准摆动较大；改为并入只作 dev 的 lecture_main 16 题共 24 题，并在文档中如实说明调整；blind_test 30 题始终不参与调参。",
@@ -344,14 +344,14 @@ PEOPLE = {
     },
     "C": {
         "role": "前端与证据交互",
-        "scope": "负责核心三页面及新增配套讲义/AI 助教页的前端、播放器与证据联动、视觉升级、OCR 展示清理与浏览器端回归。",
+        "scope": "负责核心三页面及配套讲义/AI 助教页的前端、播放器与证据联动、视觉升级、OCR 展示清理与浏览器端回归。",
         "done": [
             "**核心三页面：** 用 Vue 3 + TypeScript + Vite 实现视频库 `/`、证据工作台 `/watch/{id}`、实验报告 `/experiments`；五页面共用 API 层与状态，无外部 UI 库、字体或 CDN，核心页面断网可显示；只有选做拓展题需联网调用外接 API。",
             "**播放器与证据联动：** 原生 `<video>` + Range；点击证据卡/“回到原片”才 seek；`seeked` 后回读并校验误差 ≤1 s；`timeupdate` 只用于字幕高亮，不反向 seek；快速连续提问用 AbortController + 请求序号丢弃过期响应；中文 IME 组词不误触。",
             "**证据卡与实验页：** 证据卡展示来源、锚点、主证据、同窗上下文、三路分数、关键帧与跳转起点；实现 ok/weak/empty 状态；实验页展示核心对照、分题型矩阵、120 行逐题明细（模式/题型/只看失败筛选、展开 hits、查看视频）、配置/校准折叠与指标说明。",
             "**视觉升级（2026-12-27）：** 暖纸/墨色/朱砂编辑式界面；宋体 Heavy 标题；删眉标、编号与英文小标签等模板化小字；卡片真实首帧封面；实验页配置折叠；响应式（<960 px 纵排，390 px 无横向溢出）。",
-            "**修复与清理：** 修复“点击刷新后真实首帧退回占位字”（watch 监听改为 id@rev 字符串，并加 e2e 回归断言）；新增 `utils/text.ts` 清理同窗画面/关键画面的 OCR 0/1 噪声（仅展示层，原文保留）；同窗画面过长默认 3 行可展开。",
-            "**新增页面：** 实现 `/handout/:id` 配套讲义书页（封面、目录、章节、关键帧、原文、自测、下载 HTML/Word/Markdown、打印/存 PDF）与 `/assistant` AI 助教页（默认知识点闯关学习地图、基础题、答错原文依据、整轮重练、一次全对过关解锁、外接 API 拓展题；「问一句」/「排个计划」、同学回答评议、N 天学习计划与五角色在二级入口）；顶栏新增“AI 助教”，工作台与视频卡片新增“配套讲义”入口；两页在 1366 宽与窄屏下响应式、无 console.error。",
+            "**修复与清理：** 修复“点击刷新后真实首帧退回占位字”（watch 监听改为 id@rev 字符串，并加 e2e 回归断言）；加入 `utils/text.ts` 清理同窗画面/关键画面的 OCR 0/1 噪声（仅展示层，原文保留）；同窗画面过长默认 3 行可展开。",
+            "**配套讲义与 AI 助教页：** 实现 `/handout/:id` 配套讲义书页（封面、目录、章节、关键帧、原文、自测、下载 HTML/Word/Markdown、打印/存 PDF）与 `/assistant` AI 助教页（默认知识点闯关学习地图、基础题、答错原文依据、整轮重练、一次全对过关解锁、外接 API 拓展题；「问一句」/「排个计划」、同学回答评议、N 天学习计划与五角色在二级入口）；顶栏提供“AI 助教”入口，工作台与视频卡片提供“配套讲义”入口；两页在 1366 宽与窄屏下响应式、无 console.error。",
             "**前端回归：** 编写/维护 `web/scripts/ui-e2e.mjs` 真实套件 26/26 与 mock 套件 28/28；`vue-tsc`、`vite build` 通过；保存 `real-*.png` 与 e2e 报告；扩展 `ui-capture.mjs` 走查新页面（讲义 4 章/4 帧/3 下载；答疑 5 角色/3 条出处；计划 7 天/复盘日）。",
         ],
         "files": [
@@ -369,7 +369,7 @@ PEOPLE = {
         ],
         "problems": [
             "**刷新后真实封面丢失。** 点“刷新”后真实首帧退回“李/N/从/模”占位字；排查发现 `watch(() => [id, active_rev])` 每次返回新数组、列表刷新必触发，把 ready 清成 false，而 `<video>` 并未重载（loadeddata 不再触发）。改为监听 `id@rev` 字符串，并加回归断言；刷新前后 coversReady 5/5。",
-            "**同窗画面 OCR 噪声过长。** 李宏毅片段 0/1 网格被 OCR 成几十行，把证据卡撑得很长；新增展示层 `tidyOcrText`（丢弃纯数字/单字符/重复行），同窗画面 30+ 行缩为一行，过长 3 行折叠；索引与原始 text 不动。",
+            "**同窗画面 OCR 噪声过长。** 李宏毅片段 0/1 网格被 OCR 成几十行，把证据卡撑得很长；加入展示层 `tidyOcrText`（丢弃纯数字/单字符/重复行），同窗画面 30+ 行缩为一行，过长 3 行折叠；索引与原始 text 不动。",
         ],
         "gaps": [
             "移动端仅做基础响应式适配，未做触屏手势/独立移动布局；未提供证据卡导出图片或离线打印样式。",
@@ -386,7 +386,7 @@ PEOPLE = {
             "**评测脚本小修：** 为 `scripts/evaluate.py` 增加 `--no-latest`、让 `run_frozen_test` 支持 `update_latest`，并把 `app/services/reports.py::latest_experiment` 改为优先读取 `reports/latest.json` 指针（原先只按时间取最新目录，外测会被误当成官方报告）；保证真实外测不改写 latest，`/experiments` 仍指向 test_frozen_v1。",
             "**材料与一致性：** 维护 `交付材料/README_提交前必读.md`；核对材料清单、命名（组号_项目题目_…）、纸质/电子要求；逐项核对文档与 reports 的关键数字（fusion 83.3%、oracle 24/24、real_ext 83.3% 等）与截图/表格编号。",
             "**答辩材料：** 参与更新答辩提纲与演示脚本（12 分钟、两人分工、追问清单）；准备现场操作卡与失败回退方案。",
-            "**新增功能验收：** 编写 `tests/test_handout_assistant.py` 基础 4 项（抽取式讲义三格式、五角色答疑、同学回答评议与拒答、学习计划覆盖/复盘日）与 `tests/test_practice_extension.py` 5 项（外接 API 配置、调用、缓存、鉴权/缺 Key、输出校验）；复核并入 Kcc44 的 `test_extra_stats.py` 4 项与学习计划 3 项回归测试后，pytest 由 58 项增至 74 项；用 `ui-capture.mjs` 走查 `/handout/:id` 与 `/assistant`（讲义 4 章/4 帧/3 下载；闯关地图/基础题/外接 API 拓展；答疑 5 角色；计划 7 天），核对无 console.error；复核 requirements 增加 python-docx。",
+            "**学习功能验收：** 编写 `tests/test_handout_assistant.py` 基础 4 项（抽取式讲义三格式、五角色答疑、同学回答评议与拒答、学习计划覆盖/复盘日）与 `tests/test_practice_extension.py` 5 项（外接 API 配置、调用、缓存、鉴权/缺 Key、输出校验）；复核并入 Kcc44 的 `test_extra_stats.py` 4 项与学习计划 3 项回归测试后，pytest 由 58 项增至 74 项；用 `ui-capture.mjs` 走查 `/handout/:id` 与 `/assistant`（讲义 4 章/4 帧/3 下载；闯关地图/基础题/外接 API 拓展；答疑 5 角色；计划 7 天），核对无 console.error；复核 requirements 增加 python-docx。",
         ],
         "files": [
             "`tests/`（11 个文件、74 项，含 `test_handout_assistant.py`、`test_extra_stats.py`、`test_practice_extension.py`）、`scripts/e2e_check.py`、`scripts/doctor.py`",
@@ -399,7 +399,7 @@ PEOPLE = {
             "`python -m pytest -q` → 74 passed；`python docs/handoff/check_ranking.py --module app.services.rank` → 10/10。",
             "`python -m scripts.doctor --offline` → 8/8；`python -m scripts.e2e_check --port 8010` → 26/26。",
             "`python -m scripts.evaluate_real_ext` → 24 题；核对 rx16 修正后 fusion 83.3%、Hit@3 94.4%、无答案误报 0/6；`reports/latest.json` 仍为 test_frozen_v1。",
-            "核对交付文件：项目文档 37 页/44 表/12 图（3.5 节与附录 F 新增功能）；PPT 19 页/19 页备注（18 页主讲 + 1 页备查；PPT 8.5 分钟 + 演示 3 分钟）；源码 ZIP 目录结构；材料命名与 README 清单一致。",
+            "核对交付文件：项目文档 37 页/44 表/12 图（3.5 节与附录 F 为学习功能）；PPT 19 页/19 页备注（18 页主讲 + 1 页备查；PPT 8.5 分钟 + 演示 3 分钟）；源码 ZIP 目录结构；材料命名与 README 清单一致。",
         ],
         "problems": [
             "**真实外测把最新运行指针改走。** 首轮用 `--run-id real_ext_v1` 评测时，`run_frozen_test` 把 `reports/latest.json` 写成 real_ext，`/experiments` 会显示外测；发现后恢复为 test_frozen_v1，并加 `--no-latest` 开关与 latest 指针优先读取逻辑，令真实外测与正式冻结测试彻底分离；复验 `/api/experiments/latest` 返回 test_frozen_v1（30 题），pytest 仍全过。",
