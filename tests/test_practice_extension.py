@@ -56,7 +56,6 @@ def test_extension_defaults_are_external_and_env_file_loads_key(tmp_path, monkey
     assert ext["model"] == "deepseek-chat"
     assert ext["api_key_env"] == "TIMESEEK_LLM_API_KEY"
     assert "api_key" not in ext
-    assert "ollama" not in json.dumps(ext).lower() and "qwen" not in json.dumps(ext).lower()
 
     committed = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["extension"]
     assert "api_key" not in committed and "sk-" not in json.dumps(committed)

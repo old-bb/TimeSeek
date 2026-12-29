@@ -220,7 +220,7 @@ DIV_ROWS = [
         "app/services/{align,rank,search,embed,evaluation}.py；app/services/{handout,assistant,practice}.py；scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py；reports/{calibration.json,test_frozen_v1/,real_ext_v1/,asr_prompt_ablation/}；data/real_ext_v1/；tests/test_practice_extension.py；.env.example；docs/build_report_v2.py；项目文档、PPT、答辩材料",
         "高：横跨方案、检索/评测、统计与文档，需要守住冻结协议并集成多个模块。",
         "贯穿需求、方案、后端检索与评测、真实素材外测、文档统稿和答辩准备；负责上述交付物的设计、实现与复核，工作覆盖项目的多个阶段。",
-        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教改为知识点闯关，选做拓展题从本机 Ollama 切换为外接 DeepSeek API（密钥只存本地 .env）**；补充 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档设 3.5 节（37 页、44 表、12 图）与答辩 PPT（19 页 = 18 页主讲 + 1 页备查）。",
+        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI 助教以知识点闯关为主，选做拓展题由外接 DeepSeek API 生成（密钥存本地 .env）**；补充 5 项外接 API 测试；复核并合入 Kcc44 的 7 项回归测试（补充统计 4 项、学习计划 3 项），pytest 合计 74 项；项目文档设 3.5 节（37 页、44 表、12 图）与答辩 PPT（19 页 = 18 页主讲 + 1 页备查）。",
     ],
     [
         "成员 B\n（语音与画面证据管线）\n姓名：【待填】\n学号：【待填】",

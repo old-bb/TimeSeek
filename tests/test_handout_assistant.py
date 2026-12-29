@@ -83,7 +83,7 @@ def test_qa_panel_is_extractive_and_has_five_local_agents(env):
     assert qa["final"]["next_step"]["chapter"] == 1
     assert [a["name"] for a in qa["agents"]] == ["检索员", "课程助教", "事实核查员", "学习规划师", "评议主席"]
     assert qa["student_review"] is None
-    assert "不调用外部大模型" in qa["policy"]
+    assert "本地规则多智能体" in qa["policy"] and "离线可运行" in qa["policy"]
 
 
 def test_qa_student_review_and_abstention(env):

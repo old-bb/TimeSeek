@@ -395,7 +395,7 @@ def build_project_report():
             ["P0", "证据回看联动", "点击证据卡/回到原片：currentTime=seek_ms/1000，seeked 后校验位置并播放；字幕、关键帧随播放高亮；过期响应不覆盖新结果"],
             ["P0", "可复算实验页", "dev 校准阈值 → 冻结 test；四模式 × 六组指标 + 逐题明细；报告文件可复算；空分母显示“—”；失败样例保留"],
             ["P0", "核心离线与可复现", "本地模型加载、核心链路无外网请求；仅 AI 助教选做拓展题访问外接 API（需本地 Key）；doctor 自检；pytest；真实 e2e；全部命令与证据写入 README/PROGRESS"],
-            ["P1（未做）", "有出处的问答、章节标题、分段笔记", "时间不足；首版明确不实现、不保留空按钮"],
+            ["P1（未做）", "有出处的问答、章节标题、分段笔记", "时间不足；首版明确不实现，也不留空按钮"],
         ],
         widths=[1.7, 4.0, 9.8], font_size=8.8,
     )
@@ -960,7 +960,7 @@ def build_runbook():
     bullet(doc, "配套讲义（视频 → 一本书）：工作台右上角「配套讲义」或视频卡片入口 → `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给出课件原文、老师原话（按时间）、关键帧、时间范围；不重叠的口播入“衔接与补充口播”；附录 A 为本题库配套自测。严格抽取、不含生成式改写。可下载 HTML（自包含关键帧、内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。接口：`GET /api/videos/{id}/handout`、`GET /api/videos/{id}/handout/download?format=html|md|docx`。")
     bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章 2–4 个知识点，再做 2 道基础题；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
     bullet(doc, "拓展题（选做，外接 API）：每章过关后可点「来一道拓展题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响拓展题，基础闯关不受影响。拓展题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
-    bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们不接外部大模型、不联网；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
+    bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们由本地规则驱动、可离线运行；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
     bullet(doc, "验收：`python -m pytest -q` → 74 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项与 `tests/test_practice_extension.py` 5 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与拓展题实测。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖、模型与数据已就绪，再断网启动；核心检索、讲义、基础闯关、问一句、计划仍可用，拓展题跳过即可。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 

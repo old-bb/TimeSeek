@@ -319,7 +319,7 @@ def slide_answer():
         tb(s, x + 0.12, 4.72, 2.0, 0.55, big, size=24, bold=True, color=INDIGO if i != 3 else GREEN, align=PP_ALIGN.CENTER)
         tb(s, x + 0.12, 5.28, 2.0, 0.32, small, size=10, color=GRAY, align=PP_ALIGN.CENTER)
     tb(s, 0.68, 6.08, 12.0, 0.55, "技术路线：faster-whisper-small 中文转写  +  PyAV 采样 / RapidOCR 课件读字  +  BGE-small-zh 中文句向量  +  四模式融合排序  +  Vue 3 证据工作台", size=13.5, bold=True, color=NAVY)
-    tb(s, 0.68, 6.55, 12.0, 0.35, "全程本地、单进程、离线运行；不调用外部大模型/API；未实现生成式问答（也不保留空按钮）。", size=10.5, color=GRAY)
+    tb(s, 0.68, 6.55, 12.0, 0.35, "核心流程在本地单进程运行，可离线使用；生成式问答未纳入核心链路。", size=10.5, color=GRAY)
     set_notes(s, "【成员一 · 约 45 秒】我们的答案分三步：上传（本地、断网可跑）→ 用自己的话提问（四种模式对照）→ 拿到带原话、画面、关键帧、时间的证据卡，点击回原片。\n下面几个数字先给个印象：4 种模式、54 道标注题；在 30 题盲测里 fusion Hit@3 100%、无答案误报 0/6、检索中位 37ms。\n技术路线一句话：Whisper 转写 + RapidOCR 读屏 + BGE 句向量 + 四模式排序 + Vue 工作台，全部本地。")
 
 

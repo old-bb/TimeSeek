@@ -16,9 +16,9 @@
 >
 > **第二版增补（2026-12-28）**：加入 **补充统计**（MRR@3、oracle 上界、McNemar 配对检验、ok 精度、错题距离）、**真实素材外测 `real_ext_v1`**（李宏毅 CNN 10 分钟节选 24 题：fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6 — 另账，不计入主指标）、**Whisper 领域提示 dev 消融**（baseline / initial_prompt / hotwords；hotwords CER 5.5%→19.7% 不采用）、四人分工与四份个人贡献说明、18 页产品讲解 PPT（当时版本；PPT 8 分 30 秒 + 演示 3 分钟）、`启动演示.bat`/演示操作卡/备用回放；并修复 `latest_experiment` 只按时间取最新目录导致 `/experiments` 被外测顶替的问题（现在优先 latest.json 指针）。当时文档为 **36 页、44 表、12 图**（附录 A–F）；旧版 22 页文档与旧 15 / 14 / 17 页 PPT 已备份到 `_analysis/`。
 >
-> **第三版扩展（2026-12-29）**：加入 **配套讲义**（`/handout/:id`：把长视频按 OCR 课件页编排成一本可下载的书——HTML 自包含可打印 PDF / Word / Markdown；严格只用 OCR 原文 + ASR 原话，不含生成式改写）与 **AI 助教 · 多智能体评议**（`/assistant`：5 个本地规则角色——检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席；答疑评议、同学回答评议、N 天学习计划；不接外部大模型、无证据拒答）。加入 4 个扩展接口（`GET /api/videos/{id}/handout`、`GET .../handout/download?format=html|md|docx`、`POST /api/assistant/qa`、`POST /api/assistant/plan`）、2 个页面和 4 项 pytest（合计 **62 项**）；文档加入附录 F（表 43–44、图 10–12）。验证记录：`reports/new_features_v1.json`（`python -m scripts.check_new_features` 生成）、`web/screenshots/real-handout*.png` / `real-assistant-*.png`；加入 4 项测试见 `tests/test_handout_assistant.py`；完整讲稿 `docs/PPT_逐页讲稿_19页.md`。
+> **第三版扩展（2026-12-29）**：加入 **配套讲义**（`/handout/:id`：把长视频按 OCR 课件页编排成一本可下载的书——HTML 自包含可打印 PDF / Word / Markdown；严格只用 OCR 原文 + ASR 原话，不含生成式改写）与 **AI 助教 · 多智能体评议**（`/assistant`：5 个本地规则角色——检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席；答疑评议、同学回答评议、N 天学习计划；回答以原文摘录为主、无证据即拒答）。加入 4 个扩展接口（`GET /api/videos/{id}/handout`、`GET .../handout/download?format=html|md|docx`、`POST /api/assistant/qa`、`POST /api/assistant/plan`）、2 个页面和 4 项 pytest（合计 **62 项**）；文档加入附录 F（表 43–44、图 10–12）。验证记录：`reports/new_features_v1.json`（`python -m scripts.check_new_features` 生成）、`web/screenshots/real-handout*.png` / `real-assistant-*.png`；加入 4 项测试见 `tests/test_handout_assistant.py`；完整讲稿 `docs/PPT_逐页讲稿_19页.md`。
 >
-> **第四版增补（2026-12-29 晚）**：AI 助教改为 **知识点闯关为主**（`/assistant`）：按讲义章节解锁，先看「这一节的知识点」，再做 2 道基础题；**一次全对才过关并解锁下一章**，答错先看原文依据再练一轮。基础题由本地规则从课件原文生成；每章过关后可做 1 道选做的 **「拓展题」**，由**外接大模型 API（DeepSeek，OpenAI 兼容）**根据本章知识点生成并标注原文依据；**2026-12-29 深夜已从本机 Ollama 切换为外接 API**，密钥只保存在本地 `.env`，不进仓库与源码包。「问一句」「排个计划」收进页面右上角二级入口；五个本地角色与同学回答评议仍在二级页面与接口中。加入 2 个接口（`GET /api/videos/{id}/practice`、`POST /api/videos/{id}/practice/extension`）；配置见 §2.2.1。加入 `tests/test_practice_extension.py` 5 项测试：外部调用、`.env` 读取、缺失 Key 不联网、鉴权报错与选项校验。
+> **第四版增补（2026-12-29 晚）**：AI 助教改为 **知识点闯关为主**（`/assistant`）：按讲义章节解锁，先看「这一节的知识点」，再做 2 道基础题；**一次全对才过关并解锁下一章**，答错先看原文依据再练一轮。基础题由本地规则从课件原文生成；每章过关后可做 1 道选做的 **「拓展题」**，由**外接大模型 API（DeepSeek，OpenAI 兼容）**根据本章知识点生成并标注原文依据；拓展题通过外接 API 生成，密钥保存在本地 `.env`，不随仓库与源码包分发。「问一句」「排个计划」收进页面右上角二级入口；五个本地角色与同学回答评议仍在二级页面与接口中。加入 2 个接口（`GET /api/videos/{id}/practice`、`POST /api/videos/{id}/practice/extension`）；配置见 §2.2.1。加入 `tests/test_practice_extension.py` 5 项测试：外部调用、`.env` 读取、缺失 Key 不联网、鉴权报错与选项校验。
 >
 > **第五版增补（2026-12-29 深夜）**：已复核并合入 **Kcc44** 的两个 PR。PR #1 修正外测补充统计的区间边界（左闭右开）：真实外测 keyword MRR@3 由 0.500 改为 **0.389**、ocr 由 0.667 改为 **0.648**，补回 rx14/rx18 两条边界错例。PR #2 修正学习计划：自测题优先按标注页归章、预算按最忙的一天判断、复盘时长计入总用时。加入 `tests/test_extra_stats.py` 4 项，`tests/test_handout_assistant.py` 增至 7 项（+3），pytest 合计 **74 项全部通过**；真实外测 fusion 指标不变。
 >
@@ -91,7 +91,7 @@ Set-Location <本工程目录>   # 例：D:\深度学习实践期末\TimeSeek
   - ASR：`Systran/faster-whisper-small` @ `536b0662742c02347bc0e980a01041f333bce120`（约 486 MB）
   - 向量：`BAAI/bge-small-zh-v1.5` @ `7999e1d3359715c523056ef9478215996d62a620`（约 96 MB，512 维）
   - OCR：`rapidocr-onnxruntime==1.4.4` 自带 PP-OCR 模型（包内，无额外下载）
-- 核心检索**不联网**：`config.json` 默认 `offline: true`，三个本地模型只从 `models/` 目录加载；缺失时启动/检索给出 `MODEL_NOT_READY` 与修复命令。`models/` 权重不进源码 ZIP，按 `models/models.json` 的仓库+修订号用脚本重建即可。只有可选拓展题在配置 API Key 后访问外接 API。
+- 核心检索**可离线运行**：`config.json` 默认 `offline: true`，三个本地模型只从 `models/` 目录加载；缺失时启动/检索给出 `MODEL_NOT_READY` 与修复命令。`models/` 权重不进源码 ZIP，按 `models/models.json` 的仓库+修订号用脚本重建即可。只有可选拓展题在配置 API Key 后访问外接 API。
 
 ### 2.2.1 配置外接大模型 API（只影响 AI 助教·拓展题）
 
@@ -107,7 +107,7 @@ Copy-Item .env.example .env
 2. `.env` 已被 `.gitignore` 忽略，源码 ZIP 也不收录；**不要把 Key 写进 `config.json`、README 或提交记录**。启动时读取 `.env`，已存在的系统环境变量优先；也可以用 `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_TIMEOUT_S` / `TIMESEEK_LLM_MAX_TOKENS` / `TIMESEEK_LLM_ENABLED` 覆盖。改完需重启后端。
 3. 调用 OpenAI 兼容的 `POST {base_url}/chat/completions`，服务端校验选项、答案、依据与 JSON；选项里出现问号或「不，」等自我更正会被判为不合格并重试。密钥错误（401/403）、额度/频率（429）、超时或断网都会给出可读提示；**没配置 Key 或断网只影响拓展题**，基础闯关、讲义、问一句、排计划照常离线可用。
 4. 换模型/供应商：保持 OpenAI 兼容接口，改 `TIMESEEK_LLM_BASE_URL` 与 `TIMESEEK_LLM_MODEL` 即可（`deepseek-chat` 默认约 1–2 秒；推理型模型更慢，需要相应调大 `TIMESEEK_LLM_MAX_TOKENS`）。
-5. **外发范围**：点“来一道拓展题”只会把本章知识点文本（来自课件 OCR）发给所配置的服务商，不发送视频、音频或整门课程；如不希望外发，不配置 Key 即可，核心功能仍可离线使用。
+5. **发送范围**：点“来一道拓展题”时，系统只把本章知识点文本（来自课件 OCR）发送给所配置的服务商，视频与音频保留在本机；如不希望发送，跳过拓展题即可，核心功能仍可离线使用。
 
 ### 2.3 启动
 
@@ -169,7 +169,7 @@ $vpy = "D:\TimeSeek_venv\Scripts\python.exe"
 - **AI 助教 · 知识点闯关（默认）**：顶栏「AI 助教」→ `/assistant`。按配套讲义的章分成板块，先看「这一节的知识点」，再做基础题；**基础题一次全对才过关并解锁下一章**，答错会先给原文依据（可回看原片），再练一轮。基础题由本地规则从课件原文生成（定义匹配、判断、原文识别），不接大模型；知识点与答案均可回到原文。
 - **拓展题（选做，外接 API）**：每章过关后可点「来一道拓展题」，由**外接大模型 API（默认 DeepSeek `deepseek-chat`）**根据本章知识点生成，标注「拓展」与模型名，作答后给出原文依据；不计入过关。需要联网与本地 `.env` 里的 API Key（见 §2.2.1）；没配 Key、断网或额度不足只影响拓展题，基础闯关不受影响。页面在未配置 Key 时会禁用按钮并说明原因。
 - **问一句 / 排个计划（二级入口）**：页面右上角保留。答疑只摘录/引用原文、弱证据只给线索、无证据拒答；可附 ≤2000 字同学回答做评议；计划按章排到每天并检查预算。5 个本地规则角色与同学回答评议仍在二级页面和接口中，默认闯关页不显示。
-- **边界**：讲义、基础题、问一句、排计划都不调用外部大模型、不联网；只有可选拓展题调用**外接** API，需要网络与 API Key。拓展题属于生成式，可能有偏差，页面明确提示“以视频原文为准”。接口：`GET /api/videos/{id}/practice`、`POST /api/videos/{id}/practice/extension`。
+- **运行边界**：讲义、基础题、问一句、排计划均由本地规则完成，可离线使用；选做拓展题通过**外接** API 生成，需要网络与本地 API Key。拓展题属于生成式，可能有偏差，页面明确提示“以视频原文为准”。接口：`GET /api/videos/{id}/practice`、`POST /api/videos/{id}/practice/extension`。
 
 ---
 

@@ -1,7 +1,7 @@
 # TimeSeek 知识时光机 · 前端（`web/`）
 
 > 基于多模态语义融合的长视频知识定位与智能追溯系统 —— 前端五页面：
-> **视频库 `/`** · **证据工作台 `/watch/:id`** · **配套讲义 `/handout/:id`**（新增）· **AI 助教 `/assistant`**（新增）· **实验报告 `/experiments`**。
+> **视频库 `/`** · **证据工作台 `/watch/:id`** · **配套讲义 `/handout/:id`** · **AI 助教 `/assistant`** · **实验报告 `/experiments`**。
 
 > AI 助教默认是「知识点闯关」：基础题、问一句、排计划都走本地规则；每章过关后的选做「拓展题」走外接 DeepSeek API（需联网与项目根目录 `.env` 中的 API Key，`.env` 不提交）。未配置 Key 或断网只影响拓展题，基础闯关照常。
 >
@@ -337,7 +337,7 @@ web/
 **设计方向：暖纸 / 墨色 / 朱砂的「阅览室与放映机」编辑风**，取代原先偏 SaaS 模板的靛蓝渐变卡片风。
 
 - 色彩：纸色 `#f3eee4` / 卡片 `#fbf9f4` / 墨色 `#1f1c17` / 朱砂主操作 `#b5452c`；语音证据青绿、画面证据赭石、融合深蓝；去掉渐变光斑与紫蓝大按钮。
-- 字体：大标题改用本机 **Source Han Serif SC Heavy（思源宋体 Heavy）**；正文 Noto Sans SC；数字/时间用 Georgia / Cascadia Mono；不引入任何外部字体或网络资源。
+- 字体：大标题使用本机 **Source Han Serif SC Heavy（思源宋体 Heavy）**；正文 Noto Sans SC；数字/时间用 Georgia / Cascadia Mono；不引入任何外部字体或网络资源。
 - 顶栏：极简品牌标（墨色时钟 + 播放 + 朱砂点）、文字导航 + 当前下划线；健康状态收为轻量圆点胶囊。
 - 视频库：编辑式 Hero（两行宋体大标题 + 馆藏统计）；卡片改为「真实首帧封面 + 宋体标题 + 极简通道标签 + 文字链打开工作台」，去掉重复的“时长/创建于/索引已就绪/可用通道”等小字；封面占位改为深色放映卡（真实首帧加载后仍显示真实画面）。
 - 证据工作台：保留 64/36 两栏；搜索区更聚焦（宋体标题、48px 输入框、下划线式四模式切换、去掉 `Enter`/`top_k`/模式英文代码等小字）；证据卡改为墨色选中描边、圆形序号、来源徽标、较大正文、极简同窗上下文；按钮改为「回到原片」「详情与关键帧」；详情内隐藏原始 ID 与 raw ms，只保留窗口/锚点/跳转起点/来源与三路分数。弱证据横幅文案收敛。
@@ -353,13 +353,13 @@ web/
 - 现象：视频库首屏封面显示真实首帧；点击「刷新」后封面变成深色首字占位卡（李 / N / 从 / 模）。
 - 根因：`VideoCover.vue` 的 `watch(() => [props.video.id, props.video.active_rev], ...)` 返回新数组。Vue 3 对 getter 返回的新数组按引用比较，**每次列表刷新**（`videos.value` 被新对象替换）都会触发回调，把 `ready=false`；但 `<video>` 元素并未重新加载（`readyState=4`、未报错），`loadeddata` 不会再触发，于是 `is-video-ready` 永远为 false，`v-if="!ready"` 的首字占位一直显示。旧版浅色渐变占位也在，只是不明显；换成深色放映卡后暴露。
 - 修复：watch 源改为原始字符串 `` `${props.video.id}@${props.video.active_rev ?? ''}` ``，只有身份/索引版本真的变化才重置；`src` 带 `?v=rev`，版本变化时仍会重新加载并触发 `loadeddata`。
-- 验证：新增 `ui-e2e.mjs` 回归断言「刷新列表不丢已加载的真实封面」，CDP 实测刷新前后 `coversReady` 均为 5/5、同一 `<video>` 元素保持 `readyState=4`；真实套件 **26/26**。浏览器若缓存了旧 `index.html`，需 **Ctrl+F5** 一次才能拿到新 JS（`index-n3HIcZm0.js`）。
+- 验证：加入 `ui-e2e.mjs` 回归断言「刷新列表不丢已加载的真实封面」，CDP 实测刷新前后 `coversReady` 均为 5/5、同一 `<video>` 元素保持 `readyState=4`；真实套件 **26/26**。浏览器若缓存了旧 `index.html`，需 **Ctrl+F5** 一次才能拿到新 JS（`index-n3HIcZm0.js`）。
 
 
 ### 11.2 2026-12-27 下午：同窗画面 OCR 噪声展示清理
 
-- 用户反馈：李宏毅课程片段（Simplification 1 页）里「同窗画面」把 0/1 网格的几十行 OCR 原文全铺出来，又长又丑。
-- 新增 `src/utils/text.ts` 的 `tidyOcrText()`：**仅展示层**清洗——丢掉纯数字/符号行、单/双字符碎片（L / T / xi / xN…）和重复行，保留有信息的文字并拼成一段；不修改 `hit.ocr_text`、索引、检索或任何指标。
+- 问题：李宏毅课程片段（Simplification 1 页）里「同窗画面」把 0/1 网格的几十行 OCR 原文全铺出来，页面过长。
+- 加入 `src/utils/text.ts` 的 `tidyOcrText()`：**仅展示层**清洗——丢掉纯数字/符号行、单/双字符碎片（L / T / xi / xN…）和重复行，保留有信息的文字并拼成一段；不修改 `hit.ocr_text`、索引、检索或任何指标。
 - `EvidenceCard.vue`：OCR 主证据、同窗画面（OCR context）、详情关键帧说明都走 tidy；同窗画面超过 110 字符时默认 3 行截断并提供「展开全文 / 收起」。
 - `WatchView.vue`：左侧「关键画面」列表的 OCR 文本与图片 alt 同步 tidy；`ExperimentsView.vue`：逐题明细展开后的 OCR hits 文本同步 tidy。
 - 效果：`receptive field` 的同窗画面从 30+ 行变为一行「Simplification 1 3 x3 x3 weights Receptive field」（见 `_analysis/shots/v2/ocrfix-watch-full.png`）。

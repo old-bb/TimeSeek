@@ -87,7 +87,7 @@ def architecture():
     # bottom notes
     ax.text(50, 8.1, "统一时间口径：整数毫秒、区间左闭右开；所有接口、表、评测共用同一条 SearchService。",
             ha="center", fontsize=10.2, color="#334155")
-    ax.text(50, 4.5, "离线运行：模型只从 models/ 本地加载；不调用外部 API；重启后已建索引直接复用（active_rev）。",
+    ax.text(50, 4.5, "离线运行：模型只从 models/ 本地加载；重启后已建索引直接复用（active_rev）。",
             ha="center", fontsize=10.2, color="#334155")
     ax.text(50, 1.2, "证据可追溯：命中 = 时间窗 + 主证据单元（原话 / 画面原文）+ 关键帧 + 锚点 + 预播点；弱证据只供浏览。",
             ha="center", fontsize=10.2, color="#334155")
