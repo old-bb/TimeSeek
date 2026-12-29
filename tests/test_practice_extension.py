@@ -211,3 +211,34 @@ def test_extension_parser_rejects_self_correction_and_accepts_clean():
     wrong_basis = dict(CLEAN)
     wrong_basis["basis"] = "这是模型自己编的一句依据"
     assert PracticeService._parse_extension(json.dumps(wrong_basis, ensure_ascii=False), POINTS) is None
+
+
+def test_counting_question_is_retried_without_caching_the_bad_answer(tmp_path, monkeypatch):
+    monkeypatch.setenv("TIMESEEK_LLM_API_KEY", "test-only")
+    svc = _service(tmp_path)
+    basis = "耐心值 5：连续 5 轮没有改善就停下来"
+    points = [basis, "保留验证表现最好的那个版本"]
+    section = {"index": 3, "title": "早停", "knowledge_points": points}
+    monkeypatch.setattr(svc, "build", lambda vid, rev: {
+        "video": {"id": vid, "rev": "r1"}, "sections": [section],
+    })
+    invalid = {
+        "question": "第 15、16、17 轮持平，第 18 轮上升，何时停训？",
+        "options": ["第 23 轮停止", "第 20 轮停止", "第 22 轮停止", "第 21 轮停止"],
+        "answer": 2, "explanation": "第 18 到 22 轮连续无改善。", "basis": basis,
+    }
+    valid = {
+        "question": "耐心值为 5，连续 5 轮没有改善时应如何处理？",
+        "options": ["继续等待", "停止训练", "清空验证集", "删除模型"],
+        "answer": 1, "explanation": "已经达到停止条件。", "basis": basis,
+    }
+    replies = iter([invalid, valid])
+    monkeypatch.setattr(svc, "_call_llm", lambda *args: json.dumps(next(replies)))
+    result = svc.extension("v1", 3)
+    assert result["stem"] == valid["question"]
+    assert svc.extension("v1", 3) == result
+
+
+def test_extension_rejects_non_text_options():
+    item = dict(CLEAN, options=[None, *CLEAN["options"][1:]])
+    assert PracticeService._parse_extension(json.dumps(item), POINTS) is None

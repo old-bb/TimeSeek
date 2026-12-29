@@ -28,6 +28,9 @@ PRACTICE_VERSION = "1"
 # usable multiple-choice option even when the JSON is structurally valid.
 _BAD_OPTION_RE = re.compile(r"[?？]|(?:^|[，,；;])\s*(?:不|不对|不是|其实|等等)\s*[，,]")
 _LABELLED_OPTION_RE = re.compile(r"(?:^|\s)[A-DＡ-Ｄ]\s*[\.、:：)）]\s*\S")
+# The prompt allows single-step applications, not invented training histories.
+_ROUND_NUMBER = r"[\d零一二三四五六七八九十百几]+"
+_ROUND_RE = re.compile(rf"第\s*(?:{_ROUND_NUMBER}\s*[、，,至到–-]\s*)*{_ROUND_NUMBER}\s*轮")
 
 # Terms that look like a concept rather than a full sentence; used for "X 是什么" questions.
 _STOP_CHARS = "的是要还能会把被让使在因为于的了着与和及或就才都也不没有很更最越再先后并且即如若当从向到以因所其之者"
@@ -716,7 +719,9 @@ class PracticeService:
             return None
         options: list[str] = []
         for opt in raw_options:
-            opt = re.sub(r"^\s*[A-DＡ-Ｄ][\.、:：)）]\s*", "", str(opt)).strip()
+            if not isinstance(opt, str):
+                return None
+            opt = re.sub(r"^\s*[A-DＡ-Ｄ][\.、:：)）]\s*", "", opt).strip()
             if (
                 not opt
                 or len(opt) > 160
@@ -732,6 +737,12 @@ class PracticeService:
         if inline and inline.start() > 0:
             question = question[: inline.start()].rstrip(" ；;，,。:：")
         if len(question) < 5:
+            return None
+        # Reject multi-round calculations before caching. A rule like "连续 5 轮"
+        # is still allowed: it does not assert a result for any specific epoch.
+        text = " ".join([question, *options, explanation])
+        rounds = {re.sub(r"\s+", "", match) for match in _ROUND_RE.findall(text)}
+        if len(rounds) >= 2:
             return None
         answer_raw = obj.get("answer")
         if isinstance(answer_raw, bool):
