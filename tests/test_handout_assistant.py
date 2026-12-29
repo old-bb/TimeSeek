@@ -135,3 +135,53 @@ def test_study_plan_is_grounded_and_covers_all_chapters(env):
 
     assert c.post("/api/assistant/plan", json={"video_id": vid, "days": 99, "minutes_per_day": 10}).status_code == 422
     assert c.post("/api/assistant/plan", json={"video_id": "nope", "days": 1, "minutes_per_day": 10}).status_code == 404
+
+
+def test_plan_assigns_each_quiz_once_by_slide_then_by_overlap(env, monkeypatch):
+    vid = env.info["video_id"]
+    handout = env.container.handout.build(vid)
+    sample = handout["chapters"][0]
+    handout["chapters"] = [
+        dict(sample, index=1, page=1, start_ms=0, end_ms=46000),
+        dict(sample, index=2, page=2, start_ms=46000, end_ms=66000),
+    ]
+
+    def quiz(qid, page, hint):
+        return dict(id=qid, target_slide=page, query=qid, type_cn="仅画面", time_hints=[hint])
+
+    handout["self_test"] = [
+        quiz("slide", 2, "00:44–00:47"),
+        quiz("overlap", 99, "00:45–01:05"),
+        quiz("boundary", None, "00:20–00:46"),
+    ]
+    monkeypatch.setattr(env.container.handout, "build", lambda _: handout)
+    plan = env.container.assistant.plan(video_id=vid, days=1, minutes_per_day=30)
+    tasks = plan["schedule"][0]["tasks"]
+    assert [[q["id"] for q in t["self_test"]] for t in tasks] == [
+        ["boundary"], ["slide", "overlap"]
+    ]
+
+
+def test_plan_warns_if_one_day_exceeds_budget_even_when_total_fits(env, monkeypatch):
+    vid = env.info["video_id"]
+    handout = env.container.handout.build(vid)
+    sample = handout["chapters"][0]
+    handout["chapters"] = [
+        dict(sample, index=1, page=1, start_ms=0, end_ms=60000, ocr_lines=["x"] * 30, asr=[]),
+        dict(sample, index=2, page=2, start_ms=60000, end_ms=120000, ocr_lines=[], asr=[]),
+    ]
+    monkeypatch.setattr(env.container.handout, "build", lambda _: handout)
+    plan = env.container.assistant.plan(video_id=vid, days=2, minutes_per_day=10)
+    assert [d["minutes"] for d in plan["schedule"]] == [11, 3]
+    assert plan["final"]["total_estimated_minutes"] < plan["final"]["budget_minutes"]
+    assert plan["final"]["verdict"] == "tight"
+    assert "11 分钟" in plan["final"]["summary"]
+    assert plan["agents"][-1]["tone"] == "warn"
+    exact = env.container.assistant.plan(video_id=vid, days=2, minutes_per_day=11)
+    assert exact["final"]["verdict"] == "feasible"
+
+
+def test_plan_total_includes_review_days(env):
+    plan = env.container.assistant.plan(video_id=env.info["video_id"], days=3, minutes_per_day=10)
+    assert plan["final"]["review_days"] == 2
+    assert plan["final"]["total_estimated_minutes"] == sum(d["minutes"] for d in plan["schedule"])
