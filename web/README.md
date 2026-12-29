@@ -1,7 +1,7 @@
 # TimeSeek 知识时光机 · 前端（`web/`）
 
-> 基于多模态语义融合的长视频知识定位与智能追溯系统 —— 前端三页面：
-> **视频库 `/`** · **证据工作台 `/watch/:id`** · **实验报告 `/experiments`**。
+> 基于多模态语义融合的长视频知识定位与智能追溯系统 —— 前端五页面：
+> **视频库 `/`** · **证据工作台 `/watch/:id`** · **配套讲义 `/handout/:id`**（新增）· **AI 助教 `/assistant`**（新增）· **实验报告 `/experiments`**。
 >
 > 技术栈：Vue 3 + TypeScript + Vite（手写配置、原生 CSS 变量、无 UI 库、无外部字体/图标/网络请求）。
 > 生产构建由 FastAPI 在 `http://127.0.0.1:8000` 同源托管（`web/dist`，`base: '/'`，history 回退）。
@@ -13,7 +13,7 @@
 | 包 | 版本 | 说明 |
 | --- | --- | --- |
 | `vue` | 3.5.48 | 运行时框架（`<script setup>` + Composition API） |
-| `vue-router` | 4.6.5 | `createWebHistory()`；`/`、`/watch/:id`、`/experiments`、404 |
+| `vue-router` | 4.6.5 | `createWebHistory()`；`/`、`/watch/:id`、`/handout/:id`、`/assistant`、`/experiments`、404 |
 | `vite` | 7.3.8 | 构建与开发服务器（Node ≥20.19；本机 Node v24.21） |
 | `@vitejs/plugin-vue` | 6.1.2 | SFC 编译 |
 | `typescript` | 5.9.3 | 严格模式（`strict` / `noUnusedLocals` / `verbatimModuleSyntax`） |
