@@ -14,7 +14,9 @@
 >
 > **项目文档重写（2026-12-27 晚）**：按用户提供的《设计方案_学情诊断与个性化学习智能体.pdf》的写法与版式，重写为黑白学术报告。
 >
-> **第二版增补（2026-12-28）**：新增 **补充统计**（MRR@3、oracle 上界、McNemar 配对检验、ok 精度、错题距离）、**真实素材外测 `real_ext_v1`**（李宏毅 CNN 10 分钟节选 24 题：fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6 — 另账，不计入主指标）、**Whisper 领域提示 dev 消融**（baseline / initial_prompt / hotwords；hotwords CER 5.5%→19.7% 不采用）、四人分工与四份个人贡献说明、新版 17 页产品讲解 PPT（设计背景/设计思路/产品功能/创新点扩写；PPT 约 8.5 分钟 + 演示 3 分钟）、`启动演示.bat`/演示操作卡/备用回放；并修复 `latest_experiment` 只按时间取最新目录导致 `/experiments` 被外测顶替的问题（现在优先 latest.json 指针）。文档现为 **32 页、42 表、9 图**（附录 A–E）；旧版 22 页与旧 15 页 PPT 已备份到 `_analysis/`。
+> **第二版增补（2026-12-28）**：新增 **补充统计**（MRR@3、oracle 上界、McNemar 配对检验、ok 精度、错题距离）、**真实素材外测 `real_ext_v1`**（李宏毅 CNN 10 分钟节选 24 题：fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6 — 另账，不计入主指标）、**Whisper 领域提示 dev 消融**（baseline / initial_prompt / hotwords；hotwords CER 5.5%→19.7% 不采用）、四人分工与四份个人贡献说明、新版 18 页产品讲解 PPT（设计背景/设计思路/产品功能/创新点扩写；第 11 页为新增功能；PPT 8 分 30 秒 + 演示 3 分钟）、`启动演示.bat`/演示操作卡/备用回放；并修复 `latest_experiment` 只按时间取最新目录导致 `/experiments` 被外测顶替的问题（现在优先 latest.json 指针）。文档现为 **36 页、44 表、12 图**（附录 A–F）；旧版 22 页文档与旧 15 / 14 / 17 页 PPT 已备份到 `_analysis/`。
+>
+> **第三版扩展（2026-12-29）**：新增 **配套讲义**（`/handout/:id`：把长视频按 OCR 课件页编排成一本可下载的书——HTML 自包含可打印 PDF / Word / Markdown；严格只用 OCR 原文 + ASR 原话，不含生成式改写）与 **AI 助教 · 多智能体评议**（`/assistant`：5 个本地规则角色——检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席；答疑评议、同学回答评议、N 天学习计划；不接外部大模型、无证据拒答）。新增 4 个扩展接口（`GET /api/videos/{id}/handout`、`GET .../handout/download?format=html|md|docx`、`POST /api/assistant/qa`、`POST /api/assistant/plan`）、2 个页面和 4 项 pytest（合计 **62 项**）；文档新增附录 F（表 43–44、图 10–12）。验证记录：`reports/new_features_v1.json`（`python -m scripts.check_new_features` 生成）、`web/screenshots/real-handout*.png` / `real-assistant-*.png`；新增 4 项测试见 `tests/test_handout_assistant.py`；完整讲稿 `docs/PPT_逐页讲稿_18页.md`。
 
 | 真实入口 | 说明 |
 | --- | --- |
@@ -30,11 +32,11 @@
 - ✅ 端到端真实链路已跑通：MP4 上传 → PyAV 探测 → faster-whisper 中文转写 → 抽帧/判页/RapidOCR → 时间窗对齐 → BGE 向量 → 四模式检索 → 证据卡 → 播放器跳转 → 重启复用。
 - ✅ 真实样片：4 段**自制课件 + edge-tts 合成语音**的教学视频（90 秒 demo、12.6 分钟主片、8.9 分钟盲测片、40 秒上传演示片）。**不是真实课堂录像**，文档与界面都明确标注。GitHub 仓库为控制体积不把 mp4 放进 Git：请到 [Releases → v1.0-samples](https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples) 下载 4 个 mp4 放到 `samples/local/`（或运行 `_work/media/build_samples.py` 重建）；课程提交 ZIP 里已含样片。
 - ✅ 54 道人工标注题（dev 24 + test 30），已跑通 dev 阈值校准 + 冻结 test 评测，真实结果见 [`reports/`](reports/) 与项目文档。
-- ✅ 自动化测试 **58 项全部通过**（排序参考夹具 10/10、T01–T06、API/媒体 Range/上传去重/评测指标/校准等）；`scripts/e2e_check.py` 真实 HTTP 上传→解析→检索→重启复用 **26/26 通过**；`scripts/doctor --offline` 8/8 通过。
+- ✅ 自动化测试 **62 项全部通过**（含新增 4 项：讲义三格式、五角色答疑、同学回答评议与拒答、学习计划；另有排序参考夹具 10/10、T01–T06、API/媒体 Range/上传去重/评测指标/校准等）；`scripts/e2e_check.py` 真实 HTTP 上传→解析→检索→重启复用 **26/26 通过**；`scripts/doctor --offline` 8/8 通过。
 - ✅ 冻结测试（`reports/test_frozen_v1/`，24 正例 + 6 无答案）：**fusion Hit@1 83.3%、Hit@3 100%、MRR@3 0.910**，ocr 79.2%/95.8%，keyword 75.0%/95.8%，asr 70.8%/87.5%；四模式无答案误报 0/6；fusion 正例拒答 1/24、延迟中位 37ms/P95 40.6ms。仅画面题 asr 16.7% → ocr 100%；改述题 ocr 83.3% > fusion 66.7%（融合并非每题最好）。补充统计：oracle asr∨ocr 24/24 vs fusion 20/24；McNemar 对 keyword/asr/ocr 的 p=.625/.375/1.000（不显著）。完整表格见 `交付材料/XX组_TimeSeek知识时光机_项目文档.docx` 与 `/experiments`。
 - ✅ **真实素材外测**（`reports/real_ext_v1/`，李宏毅 CNN 10 分钟节选，24 题 = 18 正例 + 6 无答案；项目组事后标注、非独立盲标）：**fusion Hit@1 83.3% / Hit@3 94.4%、MRR .880、无答案误报 0/6**；keyword 33.3/44.4、asr 61.1/72.2、ocr 55.6/77.8%；另账、不参与调参、不覆盖 `test_frozen_v1`（`--no-latest`）。
 - ✅ **Whisper 领域提示 dev 消融**（`reports/asr_prompt_ablation/`）：baseline CER 5.5% / asr Hit@1 61.1% / fusion 83.3%；initial_prompt 6.3% / 72.2% / 83.3%；hotwords 19.7% / 66.7% / 88.9%——hotwords 的 fusion 略高但转写退化，**不采用、不改主配置**。
-- ✅ 文档：设计评审、项目文档（**32 页、42 表、9 图**，六章 + 附录 A–E；源 `docs/build_report_v2.py`）、系统运行说明、**17 页新版产品讲解 PPT**（`docs/build_ppt_v2.py`；主讲 8.5 分钟 + 演示 3 分钟；逐页讲稿见 `docs/PPT_逐页讲稿_17页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A 为组长/项目负责人，A–D 为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。四份个人贡献说明已嵌入真实成果截图（A 2 张、B/C/D 各 1 张）；截图均来自 `web/screenshots/` 与 `docs/figures_v2/`。
+- ✅ 文档：设计评审、项目文档（**36 页、44 表、12 图**，六章 + 附录 A–F；源 `docs/build_report_v2.py`）、系统运行说明、**18 页新版产品讲解 PPT**（`docs/build_ppt_v2.py`；第 11 页配套讲义 + AI 助教；主讲 8 分 30 秒 + 演示 3 分钟；逐页讲稿见 `docs/PPT_逐页讲稿_18页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A 为组长/项目负责人，A–D 为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。四份个人贡献说明已嵌入真实成果截图（A 2 张、B/C/D 各 1 张）；截图均来自 `web/screenshots/` 与 `docs/figures_v2/`。新增 `web/src/views/{HandoutView,AssistantView}.vue`、`web/src/components/AgentPanel.vue`、`tests/test_handout_assistant.py`；新页面截图见 `web/screenshots/real-handout*.png`、`real-assistant-*.png`。
 - ⚠️ **未验证/已知边界**：受控样片仍为干净白底课件+合成语音；真实素材外测只有一段 10 分钟公开课、24 题，项目组事后标注、非独立盲标，阈值沿用合成 dev，只作外部抽测；样本量小（dev 24 / test 30 / 外测 18 正例），结论只作趋势参考；未重训/未微调模型；未实现生成式问答、章节、笔记等 P1。详见项目文档 §4.9。
 
 ---
@@ -137,6 +139,15 @@ $vpy = "D:\TimeSeek_venv\Scripts\python.exe"
 1. **视频库** `/`：点“导入视频”，选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化）。等待阶段 `probe → asr → ocr → index` 走完变“已就绪”。（也可直接使用已建库的 demo / lecture_main / blind_test。）
 2. **工作台** `/watch/{id}`：输入自己的话，例如 `为什么训练变好了，新数据却更差`。查看前三条证据卡（时间、来源、原话/画面、关键帧、分数），点击卡片/“回到原片”回到原视频位置。
 3. **仅画面词 + 四模式对照**：在 demo 或 lecture_main 里搜 `Early Stopping`（口播没有念过），切换 `仅语音 asr` 与 `语音+画面 fusion` 观察差异；再到 `/experiments` 看冻结测试的四模式对比与逐题明细。
+
+
+### 2.5 配套讲义与 AI 助教（2026-12-29 新增）
+
+- **配套讲义（把长视频变成一本书）**：在工作台右上角或视频卡片点「配套讲义」→ `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给课件原文 + 老师原话（按时间，保留识别原文）+ 关键帧 + 时间范围；与任何课件页不重叠的口播进入“衔接与补充口播”；附录含本题库配套自测（只给题面与时间提示）。**严格抽取、不含生成式改写**；可下载 HTML（自包含关键帧，内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。
+- **AI 助教 · 多智能体评议**：顶栏「AI 助教」→ `/assistant`。5 个**本地规则角色**（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）围绕证据给出：
+  1. **答疑评议**：只摘录/引用原文回答；可附 ≤2000 字的“同学回答”，由核查员按原文覆盖、时间/页码引用、证据外术语与未覆盖要点评议（证据支持 / 部分支持 / 证据不足 / 无法核对）；无证据或仅弱证据时只给线索或拒答。
+  2. **学习计划**：选视频、天数（1–30）、每天分钟数（10–240）与目标 → 按章分配到每天（多出天数变复盘日），每项任务有原片时间段、动作与配套自测；预算不足会标 `tight` 并建议加时，不硬塞。
+- 两个功能都**不调用外部大模型、不联网**；多智能体是本地规则角色（可复现、可解释，语言组织不如 LLM 自然），讲义是“原文编排”而非教师官方教材。接口与数据格式见 `docs/联调说明` / 项目文档附录 F；实测入口 `POST /api/assistant/qa`、`POST /api/assistant/plan`、`GET /api/videos/{id}/handout`。
 
 ---
 
@@ -292,7 +303,7 @@ Set-Location <本工程目录>
 
 ## 6. 测试与验收证据
 
-- `pytest -q`：**58 项全部通过**（输出存 `reports/pytest.txt`）。覆盖：T01–T06、融合公式与边界、参考夹具 10 例、媒体 Range 解析、上传去重/缓存/重试/故障、队列与中断恢复、API 契约（11 操作、统一错误体、状态码、SPA 回退）、评测指标与校准、冻结守卫、experiments/latest。
+- `pytest -q`：**62 项全部通过**（输出存 `reports/pytest.txt`）。覆盖：T01–T06、融合公式与边界、参考夹具 10 例、媒体 Range 解析、上传去重/缓存/重试/故障、队列与中断恢复、API 契约（11 个契约操作 + 4 个扩展接口、统一错误体、状态码、SPA 回退）、评测指标与校准、冻结守卫、experiments/latest；新增 `tests/test_handout_assistant.py` 4 项（讲义 HTML/Word/Markdown、五角色答疑、同学回答评议/拒答、学习计划覆盖/复盘日）。
 - `docs/handoff/check_ranking.py --module app.services.rank` → **10/10 passed**（`reports/check_ranking.txt`）。
 - 模型自检：`scripts.doctor --offline` **8/8 通过**（`reports/doctor.txt`；BGE 512 维单位范数、RapidOCR 读字、Whisper 本地加载、PyAV 探测）。
 - 真实模型端到端：`reports/e2e/e2e_20261222_235223.json`（**26/26**：真实 HTTP 启动→上传 39.96s 新片→73.3s 解析→四模式/证据/关键帧/Range→重复上传缓存命中→停服重启复用）；服务日志同目录。

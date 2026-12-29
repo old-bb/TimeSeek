@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LibraryView from './views/LibraryView.vue'
 import WatchView from './views/WatchView.vue'
 import ExperimentsView from './views/ExperimentsView.vue'
+import HandoutView from './views/HandoutView.vue'
+import AssistantView from './views/AssistantView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 
 /**
@@ -23,6 +25,19 @@ const router = createRouter({
       component: WatchView,
       props: true,
       meta: { title: '证据工作台' },
+    },
+    {
+      path: '/handout/:id',
+      name: 'handout',
+      component: HandoutView,
+      props: true,
+      meta: { title: '配套讲义' },
+    },
+    {
+      path: '/assistant',
+      name: 'assistant',
+      component: AssistantView,
+      meta: { title: 'AI 助教 · 多智能体评议' },
     },
     {
       path: '/experiments',

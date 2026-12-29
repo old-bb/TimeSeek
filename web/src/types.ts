@@ -182,6 +182,219 @@ export interface ExperimentThresholds {
   [key: string]: unknown
 }
 
+/** 配套讲义（视频 → 一本书，严格抽取式） */
+export interface HandoutAsrLine {
+  unit_id: string
+  start_ms: number
+  end_ms: number
+  time: string
+  text: string
+}
+
+export interface HandoutChapter {
+  index: number
+  title: string
+  time_range: string
+  start_ms: number
+  end_ms: number
+  page: number
+  frame_id: string | null
+  image_rel?: string | null
+  image_url: string | null
+  ocr_lines: string[]
+  asr: HandoutAsrLine[]
+  quote_count: number
+  session_note?: string
+}
+
+export interface HandoutSelfTest {
+  id: string
+  type: string
+  type_cn: string
+  query: string
+  time_hints: string[]
+  target_slide: number | null
+  screen_terms: string[]
+}
+
+export interface Handout {
+  video: {
+    id: string
+    name: string
+    duration_ms: number
+    rev: string
+    config_hash: string
+    channels: Channel[]
+    alias: string
+  }
+  title: string
+  kicker: string
+  subtitle: string
+  generated_at: string
+  generated_label: string
+  disclaimer: string
+  meta: {
+    n_pages: number
+    n_asr: number
+    n_questions: number
+    duration_ms: number
+    rev: string
+    config_hash: string
+    channels: Channel[]
+  }
+  toc: { index: number; title: string; time_range: string; start_ms: number }[]
+  chapters: HandoutChapter[]
+  loose_asr: HandoutAsrLine[]
+  self_test: HandoutSelfTest[]
+  source_note: string
+}
+
+/** AI 助教 · 多智能体评议（本地规则角色，不调用大模型） */
+export type AgentTone = 'good' | 'warn' | 'bad' | 'info'
+
+export interface AgentOpinion {
+  id: string
+  name: string
+  role: string
+  tone: AgentTone
+  verdict_label: string
+  summary: string
+  findings: string[]
+}
+
+export interface AssistantEvidence {
+  evidence_id: string
+  video_id: string
+  video_name: string
+  anchor_ms: number
+  start_ms: number
+  end_ms: number
+  time: string
+  time_range: string
+  source: Channel
+  source_label: string
+  text: string
+  companion: string | null
+  companion_label: string
+  score: number
+  scores: Record<string, number | null>
+  status: SearchStatus
+  window_id?: string | null
+  unit_id?: string | null
+  frame_id?: string | null
+}
+
+export interface StudentReview {
+  verdict: 'supported' | 'partial' | 'unsupported' | 'unverifiable'
+  verdict_label: string
+  tone: AgentTone
+  summary: string
+  coverage: number
+  question_recall: number
+  has_citation: boolean
+  missing_clauses: string[]
+  unsupported_terms: string[]
+  answer_length: number
+}
+
+export interface AssistantNextStep {
+  chapter: number | null
+  title: string
+  time_range: string | null
+  anchor_ms: number | null
+  text: string
+}
+
+export interface QAResponse {
+  mode: 'qa'
+  query: string
+  mode_used: SearchMode
+  video_id: string | null
+  generated_at: string
+  generated_label: string
+  policy: string
+  caveats: string[]
+  final: {
+    verdict: string
+    verdict_label: string
+    tone: AgentTone
+    answer: string
+    citations: AssistantEvidence[]
+    next_step: AssistantNextStep
+    student_review: StudentReview | null
+  }
+  student_review: StudentReview | null
+  evidence: AssistantEvidence[]
+  per_video: { video_id: string; name: string; status: SearchStatus; hits: number; mode: SearchMode }[]
+  agents: AgentOpinion[]
+  consensus: string
+  dissent: string[]
+}
+
+export interface QARequest {
+  query: string
+  video_id?: string
+  student_answer?: string
+  mode?: SearchMode
+  top_k?: number
+}
+
+export interface PlanTask {
+  chapter: number | null
+  title: string
+  time_range: string
+  start_ms: number
+  anchor_ms: number
+  est_minutes: number
+  actions: string[]
+  self_test: { id: string; query: string; type_cn: string; time_hints: string[] }[]
+}
+
+export interface PlanDay {
+  day: number
+  title: string
+  kind: 'study' | 'review'
+  minutes: number
+  tasks: PlanTask[]
+  checkpoint: string
+}
+
+export interface PlanResponse {
+  mode: 'plan'
+  generated_at: string
+  generated_label: string
+  policy: string
+  caveats: string[]
+  params: { video_id: string; days: number; minutes_per_day: number; goal: string }
+  video: { id: string; name: string; duration_ms: number; rev: string }
+  goal: string
+  final: {
+    verdict: 'feasible' | 'tight'
+    verdict_label: string
+    tone: AgentTone
+    summary: string
+    total_estimated_minutes: number
+    budget_minutes: number
+    chapters: number
+    days: number
+    study_days: number
+    review_days: number
+    self_test_total: number
+  }
+  schedule: PlanDay[]
+  agents: AgentOpinion[]
+  consensus: string
+  dissent: string[]
+  handout: { title: string; meta: Handout['meta'] }
+}
+
+export interface PlanRequest {
+  video_id?: string
+  days: number
+  minutes_per_day: number
+  goal?: string
+}
+
 export interface Experiment {
   state: 'empty' | 'ready'
   run_id: string | null

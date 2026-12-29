@@ -15,6 +15,8 @@ from ..container import ServiceContainer
 from ..db import now_iso
 from ..errors import AppError
 from ..schemas import (
+    AssistantPlanRequest,
+    AssistantQARequest,
     Experiment,
     Health,
     Job,
@@ -213,6 +215,52 @@ def make_router(c: ServiceContainer) -> APIRouter:
     @r.post("/videos/{v}/search", response_model=SearchResult)
     def search_video(v: str, body: SearchRequest) -> dict:
         return c.search.search(v, body.query, body.mode, body.top_k, body.rev)
+
+    # ------------------------------------------------------------------ handout / 配套讲义
+    @r.get("/videos/{v}/handout")
+    def get_handout(v: str, rev: str | None = Query(default=None, min_length=1)) -> dict:
+        """Extractive study handout ("video → book") built only from OCR + ASR text."""
+        return c.handout.build(v, rev)
+
+    @r.get("/videos/{v}/handout/download")
+    def download_handout(
+        v: str,
+        format: str = Query(default="html", pattern="^(html|md|docx)$"),
+        rev: str | None = Query(default=None, min_length=1),
+    ) -> Response:
+        """Download the handout as self-contained HTML (printable to PDF), Markdown or Word."""
+        content, media_type, filename = c.handout.download(v, format, rev)
+        ext = {"html": "html", "md": "md", "docx": "docx"}[format]
+        return Response(
+            content=content,
+            media_type=media_type,
+            headers={
+                "Content-Disposition": c.handout.content_disposition(filename, ext),
+                "Cache-Control": "no-store",
+            },
+        )
+
+    # ------------------------------------------------------------------ multi-agent study assistant
+    @r.post("/assistant/qa")
+    def assistant_qa(body: AssistantQARequest) -> dict:
+        """Local multi-agent evidence review for a student question (optionally review a student answer)."""
+        return c.assistant.qa(
+            query=body.query,
+            video_id=body.video_id,
+            student_answer=body.student_answer,
+            mode=body.mode,
+            top_k=body.top_k,
+        )
+
+    @r.post("/assistant/plan")
+    def assistant_plan(body: AssistantPlanRequest) -> dict:
+        """Local multi-agent study plan grounded in the video's chapters and question bank."""
+        return c.assistant.plan(
+            video_id=body.video_id,
+            days=body.days,
+            minutes_per_day=body.minutes_per_day,
+            goal=body.goal,
+        )
 
     # ------------------------------------------------------------------ experiments
     @r.get("/experiments/latest", response_model=Experiment)

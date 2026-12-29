@@ -5,7 +5,8 @@ import HealthBadge from './HealthBadge.vue'
 
 const route = useRoute()
 
-const isLibrary = computed(() => route.name === 'library' || route.name === 'watch')
+const isLibrary = computed(() => route.name === 'library' || route.name === 'watch' || route.name === 'handout')
+const isAssistant = computed(() => route.name === 'assistant')
 const isExperiments = computed(() => route.name === 'experiments')
 </script>
 
@@ -35,6 +36,14 @@ const isExperiments = computed(() => route.name === 'experiments')
           :aria-current="isLibrary ? 'page' : undefined"
         >
           视频库
+        </router-link>
+        <router-link
+          to="/assistant"
+          class="nav-link"
+          :class="{ 'is-active': isAssistant }"
+          :aria-current="isAssistant ? 'page' : undefined"
+        >
+          AI 助教
         </router-link>
         <router-link
           to="/experiments"

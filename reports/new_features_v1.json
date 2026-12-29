@@ -1,0 +1,359 @@
+{
+  "generated_at": "2026-12-29T17:40:20+08:00",
+  "base": "http://127.0.0.1:8000",
+  "pytest": {
+    "total": 62,
+    "new_file": "tests/test_handout_assistant.py",
+    "new_cases": 4
+  },
+  "handout_demo": {
+    "title": "《模型评估与早停（90 秒教学样片）》配套讲义",
+    "meta": {
+      "n_pages": 4,
+      "n_asr": 5,
+      "n_questions": 8,
+      "duration_ms": 90000,
+      "rev": "r2",
+      "config_hash": "9381f982d2a9bddb",
+      "channels": [
+        "asr",
+        "ocr"
+      ]
+    },
+    "chapters": [
+      {
+        "index": 1,
+        "title": "模型评估",
+        "time_range": "00:00–00:20",
+        "quotes": 1
+      },
+      {
+        "index": 2,
+        "title": "训练曲线",
+        "time_range": "00:20–00:46",
+        "quotes": 2
+      },
+      {
+        "index": 3,
+        "title": "早停EarlyStopping，耐心值5",
+        "time_range": "00:46–01:06",
+        "quotes": 1
+      },
+      {
+        "index": 4,
+        "title": "操作回顾",
+        "time_range": "01:06–01:30",
+        "quotes": 1
+      }
+    ],
+    "toc_items": 4,
+    "self_test": 8,
+    "loose_asr": 0,
+    "downloads": {
+      "html": {
+        "bytes": 482976,
+        "content_type": "text/html; charset=utf-8",
+        "attachment": true
+      },
+      "md": {
+        "bytes": 3810,
+        "content_type": "text/markdown; charset=utf-8",
+        "attachment": true
+      },
+      "docx": {
+        "bytes": 305250,
+        "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "attachment": true
+      }
+    },
+    "html_has_base64_frame": true
+  },
+  "handout_main": {
+    "title": "《模型评估、过拟合与正则化》配套讲义",
+    "meta": {
+      "n_pages": 14,
+      "n_asr": 203,
+      "n_questions": 16,
+      "duration_ms": 757000,
+      "rev": "r1",
+      "config_hash": "9381f982d2a9bddb",
+      "channels": [
+        "asr",
+        "ocr"
+      ]
+    },
+    "chapters": [
+      {
+        "index": 1,
+        "title": "模型评估：不只看训练误差",
+        "time_range": "00:00–00:48",
+        "quotes": 8
+      },
+      {
+        "index": 2,
+        "title": "训练集、验证集与测试集",
+        "time_range": "00:48–01:38",
+        "quotes": 19
+      },
+      {
+        "index": 3,
+        "title": "欠拟合与过拟合",
+        "time_range": "01:38–02:26",
+        "quotes": 12
+      },
+      {
+        "index": 4,
+        "title": "偏差与方差",
+        "time_range": "02:26–03:18",
+        "quotes": 13
+      },
+      {
+        "index": 5,
+        "title": "学习曲线与训练曲线诊断",
+        "time_range": "03:18–04:08",
+        "quotes": 19
+      },
+      {
+        "index": 6,
+        "title": "早停法：什么时候停下来",
+        "time_range": "04:08–04:52",
+        "quotes": 16
+      },
+      {
+        "index": 7,
+        "title": "L2正则化：让权重更小",
+        "time_range": "04:52–05:50",
+        "quotes": 19
+      },
+      {
+        "index": 8,
+        "title": "L1正则化与稀疏性",
+        "time_range": "05:50–06:48",
+        "quotes": 24
+      },
+      {
+        "index": 9,
+        "title": "Dropout：随机失活",
+        "time_range": "06:48–07:44",
+        "quotes": 13
+      },
+      {
+        "index": 10,
+        "title": "数据增强：让样本更多样",
+        "time_range": "07:44–08:44",
+        "quotes": 14
+      },
+      {
+        "index": 11,
+        "title": "批归一化：让每层输入更稳定",
+        "time_range": "08:44–09:38",
+        "quotes": 9
+      },
+      {
+        "index": 12,
+        "title": "学习率调度：预热与余弦退火",
+        "time_range": "09:38–10:38",
+        "quotes": 16
+      },
+      {
+        "index": 13,
+        "title": "混淆矩阵与分类指标",
+        "time_range": "10:38–11:38",
+        "quotes": 11
+      },
+      {
+        "index": 14,
+        "title": "总结：评估流程与易错点",
+        "time_range": "11:38–12:37",
+        "quotes": 10
+      }
+    ],
+    "toc_items": 14,
+    "self_test": 16,
+    "loose_asr": 0,
+    "downloads": {
+      "html": {
+        "bytes": 2158544,
+        "content_type": "text/html; charset=utf-8",
+        "attachment": true
+      },
+      "md": {
+        "bytes": 23799,
+        "content_type": "text/markdown; charset=utf-8",
+        "attachment": true
+      },
+      "docx": {
+        "bytes": 1365274,
+        "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "attachment": true
+      }
+    },
+    "html_has_base64_frame": true
+  },
+  "qa_demo": {
+    "verdict": "pass",
+    "verdict_label": "证据充分 · 可回答",
+    "agents": [
+      "检索员",
+      "课程助教",
+      "事实核查员",
+      "学习规划师",
+      "评议主席"
+    ],
+    "evidence": 4,
+    "next_chapter": 3,
+    "answer_preview": "根据视频原文（只摘录，不生成）：\n《模型评估与早停（90 秒教学样片）》00:48 的画面证据（课件原文）：\n「早停EarlyStopping，耐心值5\n早停EarlyStoppi"
+  },
+  "student_review": {
+    "good": {
+      "verdict": "supported",
+      "verdict_label": "证据支持 · 可采纳",
+      "tone": "good",
+      "summary": "回答的主要内容能在视频原文中找到依据，并给出了回看线索；建议保留原片时间。",
+      "coverage": 56.5,
+      "question_recall": 75.0,
+      "has_citation": true,
+      "missing_clauses": [
+        "请记下这项方法的英文名和参数"
+      ],
+      "unsupported_terms": [],
+      "answer_length": 67
+    },
+    "bad": {
+      "verdict": "unsupported",
+      "verdict_label": "证据不足 · 建议重答",
+      "tone": "bad",
+      "summary": "回答与视频原文的重合度低；请先看证据卡与配套讲义，再引用原话作答。",
+      "coverage": 1.6,
+      "question_recall": 0.0,
+      "has_citation": false,
+      "missing_clauses": [
+        "早停EarlyStopping，耐心值5",
+        "早停EarlyStopping",
+        "耐心值5：连续5轮没有改善就停下来",
+        "保留验证表现最好的那个版本"
+      ],
+      "unsupported_terms": [],
+      "answer_length": 23
+    }
+  },
+  "qa_absent": {
+    "verdict": "caution",
+    "verdict_label": "弱证据 · 仅提供线索",
+    "evidence": 5
+  },
+  "qa_all_videos": {
+    "verdict": "pass",
+    "top_video": "从词袋到 Transformer：文本表示与注意力机制",
+    "top_time": "00:04",
+    "videos_considered": [
+      [
+        "李宏毅_CNN_10分钟节选.mp4",
+        "weak",
+        5
+      ],
+      [
+        "new_demo.mp4",
+        "weak",
+        4
+      ],
+      [
+        "从词袋到 Transformer：文本表示与注意力机制",
+        "ok",
+        5
+      ],
+      [
+        "模型评估、过拟合与正则化",
+        "weak",
+        5
+      ],
+      [
+        "模型评估与早停（90 秒教学样片）",
+        "weak",
+        5
+      ]
+    ]
+  },
+  "plan_demo": {
+    "final": {
+      "verdict": "feasible",
+      "verdict_label": "计划可执行",
+      "tone": "good",
+      "summary": "3 天 × 20 分钟 = 60 分钟预算；覆盖 4 章，预计需约 12 分钟。预算覆盖预计用时，按计划执行即可。",
+      "total_estimated_minutes": 12,
+      "budget_minutes": 60,
+      "chapters": 4,
+      "days": 3,
+      "study_days": 3,
+      "review_days": 0,
+      "self_test_total": 8
+    },
+    "schedule": [
+      {
+        "day": 1,
+        "title": "第 1 天 · 第 1–2 章",
+        "kind": "study",
+        "minutes": 6,
+        "self_tests": 5
+      },
+      {
+        "day": 2,
+        "title": "第 2 天 · 第 3 章",
+        "kind": "study",
+        "minutes": 3,
+        "self_tests": 1
+      },
+      {
+        "day": 3,
+        "title": "第 3 天 · 第 4 章",
+        "kind": "study",
+        "minutes": 3,
+        "self_tests": 0
+      }
+    ],
+    "agents": [
+      "学习规划师",
+      "课程助教",
+      "事实核查员",
+      "督学教练",
+      "评议主席"
+    ]
+  },
+  "plan_tight": {
+    "final": {
+      "verdict": "tight",
+      "verdict_label": "时间偏紧 · 建议加时",
+      "tone": "warn",
+      "summary": "1 天 × 10 分钟 = 10 分钟预算；覆盖 14 章，预计需约 87 分钟。预算不足，建议每天加时或增加天数。",
+      "total_estimated_minutes": 87,
+      "budget_minutes": 10,
+      "chapters": 14,
+      "days": 1,
+      "study_days": 1,
+      "review_days": 0,
+      "self_test_total": 16
+    },
+    "chair": "时间偏紧 · 建议加时"
+  },
+  "browser_walkthrough": {
+    "tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo",
+    "handout": {
+      "chapters": 4,
+      "frames": 4,
+      "download_buttons": 3,
+      "toc_items": 5
+    },
+    "qa": {
+      "agents": 5,
+      "evidence": 4,
+      "verdict": "证据充分 · 可回答"
+    },
+    "plan": {
+      "days": 7,
+      "agents": 5,
+      "self_test_chips": 30
+    },
+    "js_errors": 0,
+    "console_errors": 0
+  }
+}

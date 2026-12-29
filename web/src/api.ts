@@ -1,9 +1,14 @@
 import type {
   ApiErrorBody,
   Experiment,
+  Handout,
   Health,
   Job,
   LibraryResponse,
+  PlanRequest,
+  PlanResponse,
+  QARequest,
+  QAResponse,
   SearchRequest,
   SearchResult,
   Timeline,
@@ -215,6 +220,34 @@ export function searchVideo(
 
 export function getLatestExperiment(signal?: AbortSignal): Promise<Experiment> {
   return request<Experiment>('/experiments/latest', { signal })
+}
+
+/** 配套讲义：严格抽取式“视频 → 一本书”。 */
+export function getHandout(id: string, signal?: AbortSignal): Promise<Handout> {
+  return request<Handout>(`/videos/${enc(id)}/handout`, { signal })
+}
+
+/** 讲义下载地址：html（自包含、可打印 PDF）/ md / docx。 */
+export function handoutDownloadUrl(id: string, format: 'html' | 'md' | 'docx' = 'html'): string {
+  return apiUrl(`/videos/${enc(id)}/handout/download?format=${enc(format)}`)
+}
+
+/** 多智能体评议：答疑 + 可选的同学回答评议。 */
+export function runAssistantQA(payload: QARequest, signal?: AbortSignal): Promise<QAResponse> {
+  return request<QAResponse>('/assistant/qa', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
+  })
+}
+
+/** 多智能体评议：生成学习计划。 */
+export function runAssistantPlan(payload: PlanRequest, signal?: AbortSignal): Promise<PlanResponse> {
+  return request<PlanResponse>('/assistant/plan', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    signal,
+  })
 }
 
 /** 关键帧图片地址：rev 必填（按接口约定）。 */

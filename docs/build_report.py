@@ -429,7 +429,7 @@ def build_project_report():
             ["服务端", "FastAPI 0.168.4、Uvicorn 0.58.0、Starlette、Pydantic 2.13.5、python-multipart 0.0.37", "自带 OpenAPI；流式 Range；异步上传；类型校验"],
             ["存储", "SQLite（WAL）+ 每版本目录（JSONL / NPY / JPEG）+ manifest", "零运维、可移植；数据库与文件都可直接检查；便于断点续跑与复盘"],
             ["前端", "Vue 3.5.48、Vue Router 4.6.5、Vite 7.3.8、TypeScript 5.9.3、原生 CSS", "三页面轻量应用；无重 UI 框架；离线自包含；可控样式"],
-            ["测试/工程", "pytest 9.2.0、httpx 0.29.0、imageio-ffmpeg 0.8.2、edge-tts 7.4.2（仅样片制作）", "58 项自动化测试；真实 HTTP 验收；样片可重建"],
+            ["测试/工程", "pytest 9.2.0、httpx 0.29.0、imageio-ffmpeg 0.8.2、edge-tts 7.4.2（仅样片制作）", "62 项自动化测试；真实 HTTP 验收；样片可重建"],
         ],
         widths=[2.2, 6.8, 6.5], font_size=8.4, first_col_bold=True,
     )
@@ -682,7 +682,7 @@ def build_project_report():
 
     # ---- 7 testing ----
     h1(doc, "7　软件测试与验收")
-    h2(doc, "7.1　自动化测试（pytest 58 项全部通过）")
+    h2(doc, "7.1　自动化测试（pytest 62 项全部通过）")
     table(
         doc,
         ["测试文件", "数量", "覆盖重点"],
@@ -951,6 +951,10 @@ def build_runbook():
     bullet(doc, "所有模型、前端资源、字体都在本地；连接器只监听 127.0.0.1；`offline=true` 会设置 HF_HUB_OFFLINE=1；代码中没有任何外部 API 调用或遥测。")
     bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。")
     bullet(doc, "演示新上传：选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化），等待 1–2 分钟解析；搜索“知识蒸馏”/“剪枝与量化”，或切换模式比较。")
+    h2(doc, "7.1　配套讲义与 AI 助教（2026-12-29 扩展功能）")
+    bullet(doc, "配套讲义（视频 → 一本书）：工作台右上角「配套讲义」或视频卡片入口 → `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给出课件原文、老师原话（按时间）、关键帧、时间范围；不重叠的口播入“衔接与补充口播”；附录 A 为本题库配套自测。严格抽取、不含生成式改写。可下载 HTML（自包含关键帧、内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。接口：`GET /api/videos/{id}/handout`、`GET /api/videos/{id}/handout/download?format=html|md|docx`。")
+    bullet(doc, "AI 助教 · 多智能体评议：顶栏「AI 助教」→ `/assistant`。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议（原文覆盖、时间引用、证据外术语、未覆盖要点）；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。不接外部大模型、不联网；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
+    bullet(doc, "验收：`python -m pytest -q` → 62 项（含新增 `tests/test_handout_assistant.py` 4 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（新增 `/handout/:id`、`/assistant`）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant-*.png`。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖与模型已就绪，再断网启动；首次检索仍可用。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
     h1(doc, "8　常见故障与恢复")
@@ -1033,7 +1037,7 @@ def build_division_and_contribution():
         ("一、本人负责的任务", "用 1–3 句话说明你在项目中的职责范围与边界（例如：“负责 OCR 画面证据链：抽帧、判页、RapidOCR 与同页合并”）。"),
         ("二、具体完成的工作", "按条目列出你实际完成的工作，每条尽量对应到文件、函数、页面或数据。示例（请按实际修改）：\n① 实现 app/services/ocr.py 的抽帧/判页/RapidOCR/同页合并，并修复页码识别抖动导致拆页的问题；\n② 编写 tests/test_media.py、参与 tests/test_alignment.py；\n③ 生成 4 段样片与 54 题标注草稿；\n④ 编写 Vue 工作台与播放器证据联动。"),
         ("三、对应代码 / 功能模块 / 文档位置", "列出文件路径与关键行/函数，例如：app/services/ocr.py::extract_pages；web/src/views/WatchView.vue；reports/test_frozen_v1/predictions.jsonl；docs/项目文档 第 6.5 节。"),
-        ("四、测试与调试情况", "写出你实际运行过的命令、环境、结果与问题复现。示例：`python -m pytest -q` → 58 passed；`python -m scripts.e2e_check --port 8010` → 26/26；`bash/ps` 某次失败现象、定位过程与修复后复测。可附截图编号。"),
+        ("四、测试与调试情况", "写出你实际运行过的命令、环境、结果与问题复现。示例：`python -m pytest -q` → 62 passed；`python -m scripts.e2e_check --port 8010` → 26/26；`bash/ps` 某次失败现象、定位过程与修复后复测。可附截图编号。"),
         ("五、遇到的问题及解决方法", "至少写 1 个真实问题：现象 → 定位（日志/数据）→ 原因 → 修复 → 复测。示例：OCR 把页码“1/4”读成“1/ 4”导致同一页被拆成两页；在 ocr.py 过滤纯页码行后 demo OCR 从 5 页回到 4 页。"),
         ("六、成果截图与证据", "附工作台/实验页/测试输出/代码片段截图；标注文件路径与运行时间。可引用 web/screenshots/ 与 reports/ 中的证据。"),
         ("七、贡献自评与不足", "说明自己工作的完成度、对项目整体的作用、未完成或做得不够好的地方（例如未用真实课堂录像验证、标注未由第二人独立复核）。"),

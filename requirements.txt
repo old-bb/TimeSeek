@@ -29,11 +29,12 @@ scipy==1.17.1
 scikit-learn==1.8.0
 pytest==9.2.0
 httpx==0.29.0
+# 配套讲义 Word 下载（/api/videos/{id}/handout/download?format=docx）；本机 1.2.0 已验证
+python-docx==1.2.0
 
 # --- optional: regenerate sample videos (not needed to run the app) ---
 imageio-ffmpeg==0.8.2
 edge-tts==7.4.2
 
-# --- optional: rebuild the Word/PPT deliverables (bundled runtime also has them) ---
-# python-docx==1.2.0
+# --- optional: rebuild the PPT deliverables (bundled runtime also has them) ---
 # python-pptx==1.0.2

@@ -390,7 +390,8 @@ para(
     "经语音识别与关键帧 OCR 建立带毫秒时间戳的双路证据索引；用户用一句自然语言提问后，系统在四种检索模式下返回至多 3 张证据卡，"
     "给出时间窗、锚点、讲解原话或课件原文、同窗另一路上下文、关键帧与分数，点击即可回到原片对应时刻核对。"
     "系统在 4 段自制教学样片（90 s、12:37、8:56、40 s）、54 道人工标注题上进行开发集校准与冻结测试，并保留全部失败样例；"
-    "另在一段 10 分钟真实公开课节选上标注 24 题做外部抽测（单列、不计入冻结主指标）。产品速览如表 1 所示。",
+    "另在一段 10 分钟真实公开课节选上标注 24 题做外部抽测（单列、不计入冻结主指标）。"
+    "在检索、证据卡与回看之外，系统还提供两项面向“期末速成/复习”的扩展功能：**配套讲义**（把视频严格按 OCR 课件页与 ASR 原话编排为一本可下载的 HTML / Word / Markdown 书）与 **AI 助教 · 多智能体评议**（五个本地规则角色完成答疑评议、同学回答评议与 N 天学习计划）；二者不接外部大模型、不联网，仍坚持“只引用原文、无证据即拒答”。产品速览如表 1 所示。",
 )
 
 table(
@@ -398,9 +399,9 @@ table(
     [
         ["使用对象", "复习长教学视频的学习者；本地单用户；课程验收与评审时由展示者操作；不设账号体系"],
         ["系统形态", "自研本地 Web 系统：FastAPI + SQLite + Vue 3 + Vite；单进程；浏览器访问 127.0.0.1:8000；离线运行"],
-        ["核心机制", "语音（Whisper-small）与画面（RapidOCR）双路证据 → 统一毫秒时间轴 → BGE 语义向量 → 四模式检索 → 证据卡与一键回看"],
+        ["核心机制", "语音（Whisper-small）与画面（RapidOCR）双路证据 → 统一毫秒时间轴 → BGE 语义向量 → 四模式检索 → 证据卡与一键回看 → 配套讲义 / 多智能体评议（扩展）"],
         ["设计要点", "证据优先、检索与生成分离：不调用生成式模型，只回到原话/原文/关键帧/时间；规则、阈值与分数可复算；失败样例全部保留"],
-        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；58 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；真实公开课 24 题外部抽测 fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6（另账，不计入主指标）"],
+        ["验证结论", "冻结 test（24 正例 + 6 无答案）：fusion Hit@1 83.3%、Hit@3 100%、无答案误报 0/6、正例拒答 1/24；仅画面题 ASR 16.7% → OCR 100%；62 项 pytest、夹具 10/10、HTTP e2e 26/26、doctor 8/8、UI e2e 26/26；真实公开课 24 题外部抽测 fusion Hit@1 83.3% / Hit@3 94.4%、无答案误报 0/6（另账，不计入主指标）；配套讲义三种格式下载、AI 助教五角色评议与学习计划通过 4 项新增测试与浏览器走查"],
     ],
     [2.9, 13.5],
     "产品速览",
@@ -482,8 +483,8 @@ bullet("**单机离线、前后端同源。** 前端构建产物由 FastAPI 同�
 h("2　方案设计", 1)
 h("2.1　总体架构", 2)
 para(
-    "系统采用单机、单进程的本地 Web 架构（图 1）。后端使用 FastAPI，共 11 个接口；前端是 Vue 3 三页面；数据层为 SQLite 6 张表与按版本存放的文件目录；"
-    "模型层为三个本地预训练模型。服务端代码 25 个 Python 文件、约 3,968 行；前端 19 个源文件、约 14,096 行；测试 8 个文件、58 项用例。"
+    "系统采用单机、单进程的本地 Web 架构（图 1）。后端使用 FastAPI，共 11 个契约接口 + 4 个扩展接口；前端是 Vue 3 五页面（三核心页 + 配套讲义 + AI 助教）；数据层为 SQLite 6 张表与按版本存放的文件目录；"
+    "模型层为三个本地预训练模型。服务端代码 27 个 Python 文件、约 5,100 行；前端 22 个源文件、约 15,500 行；测试 9 个文件、62 项用例（含新增配套讲义与多智能体 4 项）。"
     "各层职责与规模如表 5 所示。",
 )
 figure(FIG / "fig1_architecture.png", "TimeSeek 系统分层架构（本地、单进程、可追溯）", width=15.4)
@@ -713,7 +714,7 @@ table(
     [
         ["运行环境", "Windows 11 x64；Python 3.12.9；Node 24.21；16 GB 内存", "开发与验收环境；CPU 推理，不依赖 GPU；venv 位于纯英文路径"],
         ["后端", "FastAPI 0.168.4；Uvicorn；Pydantic；sqlite3；PyAV 19.1.0；NumPy", "11 个接口、Range 流、持久化与解码、向量运算；服务默认监听 127.0.0.1"],
-        ["前端", "Vue 3.5.48；Vue Router 4.6.5；Vite 7.3.8；TypeScript 5.9.3", "三页面；原生 `<video>` + Range；无外部字体/CDN；构建产物由 FastAPI 同源托管"],
+        ["前端", "Vue 3.5.48；Vue Router 4.6.5；Vite 7.3.8；TypeScript 5.9.3", "五页面；原生 `<video>` + Range；无外部字体/CDN；构建产物由 FastAPI 同源托管"],
         ["深度学习推理", "faster-whisper 1.2.1（CTranslate2）；rapidocr-onnxruntime 1.4.4（ONNX Runtime）；sentence-transformers（PyTorch）", "本地 CPU 推理；offline=true；不调用任何外部 API；模型文件由 models/models.json 记录修订号"],
         ["生成 / 测试 / 文档", "pytest 9.2.0；httpx；python-docx；python-pptx；matplotlib；Pillow；imageio-ffmpeg；edge-tts", "测试与验收；生成报告/PPT/图/自制样片；样片语音由 edge-tts 合成，运行时不需要"],
     ],
@@ -726,7 +727,7 @@ table(
 h("3　功能说明", 1)
 h("3.1　页面构成与用户主流程", 2)
 para(
-    "前端是一个三页面的单页应用（表 16）：视频库负责导入与状态；证据工作台负责提问、证据卡与回看；实验报告页负责把冻结测试的指标与失败样例摆出来。"
+    "前端是一个五页面的单页应用（表 16）：视频库负责导入与状态；证据工作台负责提问、证据卡与回看；实验报告页负责把冻结测试的指标与失败样例摆出来；新增的配套讲义页把视频按课件页编成可下载的书，AI 助教页用五个本地角色完成答疑评议与学习计划。"
     "典型流程为：导入 MP4 → 等待 probe → asr → ocr → index 阶段完成 → 打开工作台 → 选择模式并提问 → 阅读证据卡 → 点击回到原片核对 → "
     "在实验页查看该模式在盲测题上的整体表现与失败样例。顶部栏显示“服务在线 · 离线”或“后端未连接”，每 30 s 检测一次 `/api/health`，点击可看 ASR/OCR/BGE 三项就绪状态与设备。",
 )
@@ -736,6 +737,8 @@ table(
         ["视频库", "/", "导入 MP4、上传进度与取消、解析阶段与已用时间、缓存命中、失败重试、打开工作台", "不伪造百分比；每秒轮询；全窗口拖拽；完成后自动刷新列表"],
         ["证据工作台", "/watch/{id}", "播放器、字幕/关键画面页签、四模式提问、证据卡、详情与关键帧、定位回看", "点击卡片/按钮才 seek；`seeked` 校验 ≤1 s；过期响应丢弃；IME 组词不误触"],
         ["实验报告", "/experiments", "运行概览、阈值、核心对照、分题型矩阵、120 行逐题明细（筛选/展开/查看视频）、配置与校准折叠、指标说明", "只读接口真实数据；空分母显示 —；失败行红色标记；不补造指标"],
+        ["配套讲义（新增）", "/handout/{id}", "按课件页编排的封面/目录/章节；课件原文、老师原话、关键帧、配套自测；下载 HTML（可打印 PDF）/ Word / Markdown", "严格抽取、不含生成式改写；展示层只去纯页码/0-1 噪声；下载 HTML 自包含关键帧"],
+        ["AI 助教 · 多智能体评议（新增）", "/assistant", "答疑评议（可选同学回答评议）；N 天学习计划；五角色评议面板与证据卡", "本地规则角色、不接 LLM；无证据或弱证据只给线索/拒答；计划标注非官方安排"],
     ],
     [2.2, 2.7, 6.3, 5.2],
     "页面构成与功能",
@@ -863,7 +866,7 @@ table(
     [
         ["标注层", "题目与目标区间是否与真实素材一致？", "依据样片 manifest 与讲稿构造题目；用真实 ASR/OCR 核对；question_audit 检查 screen 词泄漏与 exact 覆盖", "reports/question_audit.md（54 题；5 个 flags）"],
         ["算法层", "四模式能否命中、是否误报、融合是否必要？", "dev 校准 → 冻结 test；Hit@1/3、无答案误报、拒答、误差、延迟；分题型、Wilson CI、阈值敏感性", "表 23–26；图 3、8、9；reports/test_frozen_v1/"],
-        ["系统层", "接口、媒体、队列、恢复与页面是否可靠？", "pytest 58 项；夹具 10/10；HTTP e2e 26/26；doctor 8/8；UI e2e 26/26；mock 28/28；typecheck/build", "表 27；reports/；web/screenshots/e2e-report-*.json"],
+        ["系统层", "接口、媒体、队列、恢复与页面是否可靠？", "pytest 62 项；夹具 10/10；HTTP e2e 26/26；doctor 8/8；UI e2e 26/26；mock 28/28；typecheck/build", "表 27；reports/；web/screenshots/e2e-report-*.json"],
         ["真实素材层", "真实课程视频能否使用？边界在哪？", "公开课 10 分钟节选；24 题（18 正例 + 6 无答案）外部抽测；四模式；失败/噪声归因", "表 28；4.7 节；reports/real_ext_v1/"],
     ],
     [1.9, 5.2, 5.8, 3.4],
@@ -1023,7 +1026,7 @@ para(
 table(
     ["检查项", "对象 / 命令", "结果"],
     [
-        ["单元测试", "pytest（tests/ 8 个文件）", "58 项全部通过（reports/pytest.txt）"],
+        ["单元测试", "pytest（tests/ 9 个文件）", "62 项全部通过（reports/pytest.txt）"],
         ["排序参考夹具", "docs/handoff/check_ranking.py --module app.services.rank", "10/10 passed（reports/check_ranking.txt）"],
         ["离线自检", "scripts.doctor --offline", "8/8 PASS（reports/doctor.txt）"],
         ["真实 HTTP e2e", "scripts.e2e_check --port 8010", "26/26：上传 39.96 s 新片→73.3 s ready；时间轴/关键帧/Range 200·206·416/四模式/重启复用"],
@@ -1189,7 +1192,7 @@ table(
         ["操作系统", "Windows 11 x64"],
         ["Python", "3.12.9（独立虚拟环境，路径纯英文 `D:\\TimeSeek_venv`；工程路径含中文）"],
         ["Node", "24.21（Vite 7 要求 ≥20.19）"],
-        ["硬件", "16 GB 内存；CPU 推理（不依赖 GPU）；显示 1366×768 可完整展示三页面"],
+        ["硬件", "16 GB 内存；CPU 推理（不依赖 GPU）；显示 1366×768 可完整展示五个页面"],
         ["推理设备与模型", "CPU：faster-whisper int8；RapidOCR ONNX CPU；BGE CPU。Whisper-small ≈486 MB，BGE-small-zh ≈96 MB，RapidOCR 模型随包"],
         ["浏览器 / 网络", "Edge / Chrome 现代版本（原生 `<video>` + HTTP Range）；运行期离线，仅首次安装依赖与下载模型需联网"],
     ],
@@ -1201,7 +1204,7 @@ table(
 h("6.2　完成方式与工作包", 2)
 para(
     "项目按四个角色协作：成员 A（组长/项目负责人）负责选题与总体方案、检索与评测主线、真实素材外测设计、统计复核、文档统稿与答辩；成员 B 负责语音与画面证据管线、样片与题库/真实素材整理；"
-    "成员 C 负责三页面前端、证据交互、视觉升级与浏览器回归；成员 D 负责测试验收、系统运行说明、一键启动、材料清单与数字一致性复核。开发过程中使用 AI 编程助手辅助代码生成、测试与文档排版；"
+    "成员 C 负责核心三页面及新增配套讲义/AI 助教页的前端、证据交互、视觉升级与浏览器回归；成员 D 负责测试验收、系统运行说明、一键启动、材料清单与数字一致性复核。开发过程中使用 AI 编程助手辅助代码生成、测试与文档排版；"
     "选题、方案取舍、数据标注、结果确认与最终提交由项目组负责，所有数字均经成员复核（见 §4.6 与 `PROGRESS.md`）。成员姓名、学号待补；工作包与对应关系如表 31 所示，详细分工见《小组任务分工表》与四份《个人贡献说明》。",
 )
 table(
@@ -1210,7 +1213,7 @@ table(
         ["W1 需求、题库与评测", "选题与任务定义、54 题标注、dev/test 划分、校准与冻结协议、补充统计、失败分析", "data/questions.jsonl、data/real_ext_v1/、reports/、§4–5", "成员 A（成员 B 协助题库）"],
         ["W2 语音/画面管线", "Whisper / RapidOCR 接入、抽帧判页、时间对齐、断点续跑、样片与讲稿", "app/services/{asr,ocr,media,align,pipeline}.py、samples/、_work/media/", "成员 B"],
         ["W3 索引/检索/接口", "版本化、缓存恢复、四模式、11 个接口与错误契约、真实外测脚本", "app/services/{search,rank,embed,queue,uploads}.py、api/routes.py、scripts/evaluate_real_ext.py", "成员 A"],
-        ["W4 前端与交互", "三页面、播放器联动、证据卡、实验报告、视觉升级、OCR 展示清理", "web/（Vue 3）、web/screenshots/、docs/figures_v2/ 图 4–7", "成员 C"],
+        ["W4 前端与交互", "五页面（三核心 + 配套讲义 + AI 助教）、播放器联动、证据卡、实验报告、视觉升级、OCR 展示清理", "web/（Vue 3）、web/screenshots/、docs/figures_v2/ 图 4–7", "成员 C"],
         ["W5 样片、文档与验收", "自制样片、系统运行说明、一键启动、复现脚本、演示与答辩材料、材料复核", "samples/、docs/、reports/e2e/、启动演示.bat、交付包", "成员 D（成员 B 协助样片）"],
     ],
     [2.4, 5.5, 5.7, 2.4],
@@ -1246,7 +1249,7 @@ table(
         ["阈值", "keyword 0.090909；asr 0.626074；ocr 0.460282；fusion 0.482824", "reports/calibration.json", "表 10"],
         ["失败样例", "bt06/bt09/bt10 ok 但首条错；bt13 weak；q01 46→48 s", "predictions.jsonl；question_audit.md", "表 26、4.5 节"],
         ["标注核查", "54 题；11 道 screen 词 0 次进入 ASR；5 个 exact flags（覆盖 0.67–0.93）", "reports/question_audit.md", "4.2 节"],
-        ["工程验证", "58 pytest；10/10；26/26；8/8；UI 26/26；mock 28/28", "reports/{pytest,check_ranking,doctor}.txt；reports/e2e/；web/screenshots/e2e-report-*.json", "表 27"],
+        ["工程验证", "62 pytest；10/10；26/26；8/8；UI 26/26；mock 28/28", "reports/{pytest,check_ranking,doctor}.txt；reports/e2e/；web/screenshots/e2e-report-*.json", "表 27"],
         ["真实素材外测", "600 s；257/25/99/282；解析 611 s；24 题：fusion Hit@1 83.3% / Hit@3 94.4%、MRR .880、误报 0/6；oracle 17/18", "reports/real_ext_v1/（summary、predictions、extra_stats）；data/real_ext_v1/", "4.7 节、表 28、附录 E 表 42"],
         ["ASR 领域提示消融", "dev-only：baseline CER 5.5% / initial_prompt 6.3% / hotwords 19.7%；hotwords 未采用", "reports/asr_prompt_ablation/summary.json、transcripts/", "4.8 节、附录 D 表 41"],
     ],
@@ -1325,7 +1328,8 @@ table(
         ["app/services/{asr,ocr,embed}.py", "Whisper / RapidOCR / BGE 三个模型的加载与推理", "2.3、2.4、2.8"],
         ["app/services/{align,rank}.py", "时间轴、窗口、四模式融合、去重与排序", "2.3、2.4"],
         ["app/services/{pipeline,uploads,queue}.py", "处理管线、格式校验与 SHA 去重、单 worker 状态机与恢复", "2.2、2.6"],
-        ["app/services/{search,db}.py、app/api/routes.py", "SearchService 与四模式检索、SQLite 6 表、11 个接口", "2.1、2.4、2.6"],
+        ["app/services/{search,db}.py、app/api/routes.py", "SearchService 与四模式检索、SQLite 6 表、11 个契约接口 + 4 个扩展接口（handout / assistant）", "2.1、2.4、2.6、附录 F"],
+        ["app/services/{handout,assistant}.py", "抽取式配套讲义（HTML/Word/Markdown）与五角色多智能体答疑评议/学习计划", "附录 F"],
         ["scripts/{evaluate,index_video,question_audit,e2e_check,doctor}.py", "校准与冻结评测、入库、标注核查、HTTP 端到端、离线自检", "2.5、4.2、4.6"],
         ["scripts/{extra_stats,evaluate_real_ext,asr_prompt_ablation}.py", "补充统计（MRR/oracle/McNemar）、真实素材外测、ASR 领域提示消融", "4.3、4.7、4.8、附录 D"],
         ["data/questions.jsonl、data/videos.json", "54 题主测试题库；视频别名 → video_id / active_rev", "4.2、附录 A"],
@@ -1333,10 +1337,12 @@ table(
         ["reports/calibration.json、reports/test_frozen_v1/*", "阈值与校准记录；冻结 test 的 summary/predictions/extra_stats/config（120 条）", "2.5、4.3–4.5"],
         ["reports/{real_ext_v1,asr_prompt_ablation}/", "真实素材外测的 summary/predictions/extra_stats；ASR 消融的 summary 与转录", "4.7、4.8、附录 D 表 41"],
         ["reports/{question_audit.md,e2e/*,pytest.txt,doctor.txt,check_ranking.txt}", "标注核查与工程验证产物", "4.2、4.6"],
-        ["web/src/{views,components,utils}", "视频库 / 证据工作台 / 实验报告；证据卡、OCR 文本清理（utils/text.ts）", "3.1–3.5"],
-        ["web/screenshots/real-*.png、e2e-report-*.json", "真实截图（图 4–7）与浏览器回归报告", "3、4.6"],
-        ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–9 与文档/图的生成脚本（表 37–42 由 build_report_v2.py 生成）", "图 1–9、附录 D–E"],
-        ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 17 页产品讲解 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
+        ["web/src/{views,components,utils}", "五页面：视频库 / 证据工作台 / 配套讲义 / AI 助教 / 实验报告；证据卡、OCR 文本清理（utils/text.ts）", "3.1–3.5、附录 F"],
+        ["web/src/views/{HandoutView,AssistantView}.vue、components/AgentPanel.vue", "配套讲义书页与下载/打印；AI 助教答疑评议、学习计划与五角色评议面板", "附录 F"],
+        ["tests/test_handout_assistant.py", "配套讲义三格式与多智能体答疑/同学回答评议/学习计划 4 项新增测试", "4.6、附录 F"],
+        ["web/screenshots/real-*.png、e2e-report-*.json", "真实截图（图 4–7、10–12）与浏览器回归报告", "3、4.6、附录 F"],
+        ["docs/figures_v2/*.png、docs/build_report_v2.py、docs/make_figures_v2.py", "本文图 1–12 与文档/图的生成脚本（表 37–44 由 build_report_v2.py 生成）", "图 1–12、附录 D–F"],
+        ["docs/build_ppt_v2.py、docs/build_team_docs.py", "新版 18 页产品讲解 PPT；四成员分工表与四份个人贡献说明", "答辩材料、§6.2"],
         ["samples/、_work/media/", "4 段样片、manifest、讲稿 scripts.json、题目草稿与生成脚本", "4.2、6.3"],
         ["docs/设计评审与选题评估.md、设计书_原始.md、handoff/", "选题评审与交接包参考（交接包排序夹具 10/10）", "1.1、4.6"],
     ],
@@ -1473,6 +1479,88 @@ table(
     note_text="注：24 题由项目组依据李宏毅 CNN 第 9 讲 07:30–17:30 的幻灯片与 ASR 事后标注，非独立盲标；不参与阈值/权重选择，不计入 test_frozen_v1。完整 rationale 见 data/real_ext_v1/questions.jsonl。",
     font_size=7.7,
     align_center_cols={0, 1, 3, 4},
+)
+
+h("附录 F　扩展功能：配套讲义与多智能体评议", 1)
+para(
+    "除核心的“检索—证据卡—回看”链路外，系统在 2026-12-29 增加了两个面向“期末速成/复习”的产品功能：**配套讲义**（把长视频自动编排成一本可下载的书）与 **AI 助教 · 多智能体评议**（答疑评议 / 同学回答评议 / 学习计划）。两者都不调用外部大模型、不联网，仍然坚持“不生成、只引用原文；无证据即拒答”的原则。",
+    indent=False,
+)
+h("F.1　配套讲义：把长视频变成一本书", 2)
+para(
+    "动机来自真实复习场景：有的同学期末不想逐段翻视频，希望有一本“配套讲义”能直接读、能打印、能带走。我们的做法不是让模型“写一本教材”，而是把视频已有的两类证据**确定性地编排**成一本书：课件原文（OCR）与老师原话（ASR）。全书以**课件关键帧（OCR 页）为章**：标题取该页首行；每章给出本章时间范围、关键帧、课件原文、老师原话（按时间顺序，保留识别原文）；与任何课件页都不重叠的口播单列为“衔接与补充口播”，不丢失；并把本题库中该视频的题目作为“配套自测”（只给题面与时间提示，不给答案）。展示层只做纯页码与 0/1 噪声的清理，**不改写词句、不引入视频之外的任何内容**。",
+    indent=False,
+)
+table(
+    ["环节", "规则", "产物 / 接口"],
+    [
+        ["章节编排", "以课件关键帧（OCR 页）为章，标题取该页首行；每章时间范围 [start, end)；ASR 句按与页时间重叠最大者归入；不重叠者入附录“衔接与补充口播”", "每视频 N 章（demo 4 章、主片 14 章）；目录含章号、标题、时间"],
+        ["课件原文", "OCR 行仅做展示层去噪（纯页码、孤立 0/1 token），不改写词句；索引原文不变", "每章“课件原文（OCR）”"],
+        ["老师原话", "ASR 原句保留识别原文（含可能的错字），附起止毫秒；同页按时间排序", "每章“老师原话（ASR）”＋时间戳"],
+        ["关键帧", "内嵌该页真实关键帧；HTML 以 base64 自包含，Word 直接嵌图", "HTML / DOCX 中的课件画面"],
+        ["配套自测", "读取本项目题库中该视频的题（demo 8 题、主片 16 题、盲测 30 题）；仅题面与时间提示，不放答案", "附录 A 配套自测（可点击回原片检索）"],
+        ["下载", "HTML（自包含、内置打印样式，可存为 PDF）/ Word / Markdown；文件名带视频名，`Content-Disposition: attachment`", "`GET /api/videos/{id}/handout/download?format=html|md|docx`"],
+        ["严格性", "不接生成模型、不引入外部知识；声明“只从本视频 ASR 原话 + OCR 原文抽取”；随书附原始记录（视频 ID、rev、config_hash、时间）", "`GET /api/videos/{id}/handout`；页面 `/handout/:id`"],
+    ],
+    [2.1, 9.4, 4.9],
+    "配套讲义编排规则与导出格式",
+    note_text="注：真实素材外测视频（公开课节选）同样可生成；其题目不在 54 题主测试题库中，故无“配套自测”附录。演示视频的 HTML 约 483 KB（含 4 张 base64 关键帧）、Word 约 305 KB、Markdown 约 3.8 KB。",
+    font_size=8.1,
+)
+figure(
+    ROOT / "web" / "screenshots" / "real-handout.png",
+    "配套讲义页面（真实后端）：封面、目录、按课件页编排的章节与原文",
+    width=12.6,
+    note_text="注：完整页面还含每页关键帧、老师原话、配套自测与“这本书从哪里来”的生成记录；HTML 下载文件自包含关键帧并内置打印样式。",
+)
+para(
+    "安全与边界：讲义接口只读当前已就绪的索引与关键帧，不触发生成模型、不修改索引或报告；XHTML/HTML 内容全部经转义，图片只读 `frames/` 下已登记的关键帧；下载文件名使用 RFC 5987 `filename*` 支持中文。诚实地讲，这是一本“**原文编排的讲义**”而不是教师官方教材：它保证每一句都能追溯，但不替代老师、也不做知识扩展；ASR/OCR 的识别错字会保留原样，并提醒以原片为准。",
+    indent=False,
+)
+h("F.2　多智能体评议：五个本地角色围着证据开会", 2)
+para(
+    "“回答同学问题/生成学习计划”采用 5 个**本地规则角色**（检索员、课程助教、事实核查员、学习规划师、评议主席），而不是调用外部大模型：每个角色读取同一组检索证据与配套讲义，输出自己的结论与理由；主席按“从严”规则汇总裁决。好处是可复现、可解释、离线、不会编造视频之外的答案；代价是语言不如大模型自然，回答以“原文摘录 + 定位”为主。",
+    indent=False,
+)
+table(
+    ["角色", "职责", "输入", "输出 / 判定"],
+    [
+        ["检索员", "在所选视频或全部已就绪视频中检索候选证据", "问题、模式、top-k", "证据候选；证据充分 / 仅弱证据 / 未找到"],
+        ["课程助教", "用证据原文起草回答；只摘录，不生成", "证据卡", "带引号的原文；弱证据只给线索，无证据拒答"],
+        ["事实核查员", "核对引用与时间；若有同学回答：计算原文覆盖、是否引用时间/页码、证据外术语、未覆盖要点", "回答 / 同学答案 + 证据", "通过 / 部分支持 / 证据不足 / 无法核对"],
+        ["学习规划师", "给出下一步：对应讲义章节 + 原片时间；计划模式把章分到每天", "证据 / 章节 / 预算", "学习建议、日程、自测分配"],
+        ["评议主席", "汇总五角色意见，按从严规则裁定并写明共识/保留意见", "各角色结论", "最终 verdict + 共识 / 保留意见"],
+    ],
+    [1.8, 6.4, 2.5, 5.7],
+    "多智能体评议的五个本地角色",
+    note_text="注：五个角色均由确定性规则 + 现有 SearchService 证据驱动，不调用外部大模型、不联网；相似度只用于排序，不是正确概率；弱证据不会被当作确定答案。",
+    font_size=8.3,
+)
+para(
+    "**答疑评议**（`POST /api/assistant/qa`）：输入问题（1–200 字）、可选视频、可选 ≤2000 字的“同学回答”。系统先在所选视频/全部已就绪视频上走同一套检索链路（默认 fusion，也可 keyword/asr/ocr），再按证据状态（ok / weak / empty）决定：证据充分 → 只摘录命中原文形成参考回答；仅弱证据 → 只展示最接近的线索并明确不能确定；无证据 → 拒答。若附了同学回答，事实核查员会按“与证据原文的字符二元组覆盖率、是否引用时间/页码、是否出现证据外术语、未覆盖的证据句”做评议，给出证据支持 / 部分支持 / 证据不足 / 无法核对，并列出缺漏；这些是**可解释的启发式指标**，不是语义级自动评分。",
+    indent=False,
+)
+para(
+    "**学习计划**（`POST /api/assistant/plan`）：输入视频、天数（1–30）、每天分钟数（10–240）与目标；系统按配套讲义的章估算学习量（原片时长 × 0.7 + 读讲义/复述），按章均分到 min(天数, 章数) 个学习日；多出的天数变成“复盘与自测”日；每个任务给出章、时间范围、动作与配套自测。事实核查员检查“N/N 章覆盖、每项任务有时间与章节、预算是否足够”；若预算不足（tight），主席会明确建议加时或增加天数，而不是硬塞。计划按章节与原片自动估算，**不是教师官方安排，也不猜测考试范围**。",
+    indent=False,
+)
+figure(
+    ROOT / "web" / "screenshots" / "real-assistant-qa-result.png",
+    "AI 助教 · 答疑评议（真实后端）：评议结论、原文摘录式回答与下一步建议",
+    width=12.6,
+)
+figure(
+    ROOT / "web" / "screenshots" / "real-assistant-plan-result.png",
+    "AI 助教 · 学习计划（真实后端）：预算/覆盖结论与按天任务",
+    width=12.6,
+)
+para(
+    "**验证**：新增 `tests/test_handout_assistant.py` 4 项 pytest（讲义抽取式生成与 HTML/Word/MD 下载、五角色答疑、同学回答评议与拒答、学习计划覆盖与复盘日），全套 **62 项 pytest 通过**；浏览器走查（`web/scripts/ui-capture.mjs`）显示：讲义 4 章 / 4 张关键帧 / 3 个下载按钮 / 5 个目录项；答疑评议 5 个角色 / 4 张证据卡；学习计划 7 天 / 5 个角色 / 30 个自测；五个页面均无 console.error。接口实测：讲义 HTML 483 KB（自包含 4 张关键帧）、DOCX 305 KB、MD 3.8 KB；全库提问“什么是注意力机制？”命中 `blind_test` 00:04 证据充分；无答案“校园停车费是多少”只给弱证据（0.371 < 0.483）、不编答案。",
+    indent=False,
+)
+para(
+    "**边界与未来**：多智能体是“本地规则角色”，不是 LLM Agent；它擅长把证据摆出来、把红线守住，但语言组织与语义级评分有限；学习计划按内容量而非个人掌握度估算，不能替代老师安排。若未来接入 LLM，只应让它“组织语言”，引用、证据 ID、回看入口与“无证据拒答”必须保留，并先在 dev 与新外部外测验证。",
+    indent=False,
 )
 
 # core properties

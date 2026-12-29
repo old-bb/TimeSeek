@@ -971,6 +971,16 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
+        <div v-if="phase === 'ready' && video" class="watch-head-right">
+          <router-link
+            :to="`/handout/${encodeURIComponent(video.id)}`"
+            class="btn btn-secondary btn-sm"
+            :title="`把《${video.name}》变成可下载的配套讲义`"
+          >
+            <Icon name="list" :size="14" />
+            配套讲义
+          </router-link>
+        </div>
       </header>
 
       <!-- 就绪：两列工作台 -->
@@ -1572,6 +1582,14 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 10px;
   min-width: 0;
+}
+
+.watch-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-top: 2px;
 }
 
 .back-btn {

@@ -23,6 +23,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'retry', id: string): void }>()
 
 const watchLink = computed(() => `/watch/${encodeURIComponent(props.video.id)}`)
+const handoutLink = computed(() => `/handout/${encodeURIComponent(props.video.id)}`)
 const state = computed(() => props.job.state)
 const stateMeta = computed(() => jobStateMeta(state.value))
 const stage = computed(() => jobStageMeta(props.job.stage))
@@ -203,7 +204,11 @@ const retryTitle = computed(() =>
             打开工作台
             <Icon name="arrow-right" :size="14" />
           </router-link>
-          <span class="action-note">检索证据 · 回看原片</span>
+          <router-link :to="handoutLink" class="btn btn-secondary btn-sm" :title="`把《${video.name}》变成可下载的配套讲义`">
+            <Icon name="list" :size="14" />
+            配套讲义
+          </router-link>
+          <span class="action-note">检索证据 · 回看原片 · 配套讲义</span>
         </template>
         <template v-else-if="isFailed">
           <button

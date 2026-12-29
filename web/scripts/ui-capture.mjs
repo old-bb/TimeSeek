@@ -353,6 +353,69 @@ async function main() {
   console.log('  · 实验页状态：', expState)
   reportPageErrors('实验报告')
 
+  /* 4. 配套讲义 */
+  if (videoId) {
+    console.log(`\n[4/5] 配套讲义 /handout/${videoId}`)
+    await navigate(`${BASE}/handout/${encodeURIComponent(videoId)}`)
+    await waitFor(`!!document.querySelector('.book-chapter')`, '配套讲义渲染', 30000)
+    await sleep(1200)
+    await screenshot(`${PREFIX}-handout.png`)
+    if (full) await screenshot(`${PREFIX}-handout-full.png`, true)
+    const handoutState = await evaluate(`(() => ({
+      chapters: document.querySelectorAll('.book-chapter').length,
+      toc: document.querySelectorAll('.book-toc .toc-link').length,
+      frames: document.querySelectorAll('.chapter-figure img').length,
+      downloads: document.querySelectorAll('.toolbar-actions a[download]').length,
+      title: document.title,
+    }))()`)
+    console.log('  · 讲义状态：', JSON.stringify(handoutState))
+    reportPageErrors('配套讲义')
+  }
+
+  /* 5. AI 助教（答疑评议 + 学习计划） */
+  console.log('\n[5/5] AI 助教 /assistant')
+  await navigate(`${BASE}/assistant`)
+  await waitFor(`document.querySelectorAll('#assistant-video option').length > 1`, '助教视频载入', 20000)
+  await evaluate(`document.querySelector('.example-chip')?.click()`)
+  await sleep(200)
+  await evaluate(`document.querySelector('.form-foot .btn-primary')?.click()`)
+  await waitFor(`!!document.querySelector('.result-area .verdict-banner')`, '答疑评议完成', 60000)
+  await sleep(900)
+  await screenshot(`${PREFIX}-assistant-qa.png`)
+  if (full) await screenshot(`${PREFIX}-assistant-qa-full.png`, true)
+  const qaState = await evaluate(`(() => ({
+    verdict: document.querySelector('.verdict-banner h2')?.textContent?.trim() || '',
+    agents: document.querySelectorAll('.agent-card').length,
+    evidence: document.querySelectorAll('.evidence-item').length,
+    answer: (document.querySelector('.answer-text')?.textContent || '').slice(0, 60),
+  }))()`)
+  console.log('  · 答疑评议状态：', JSON.stringify(qaState))
+  await evaluate(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const el = document.querySelector('.result-area'); if (el) { window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); } return window.scrollY; })()`)
+  await sleep(900)
+  await screenshot(`${PREFIX}-assistant-qa-result.png`)
+  reportPageErrors('AI 助教 · 答疑评议')
+
+  await evaluate(`window.scrollTo(0, 0)`)
+  await evaluate(`document.querySelectorAll('.assistant-tab')[1]?.click()`)
+  await waitFor(`!!document.querySelector('.plan-form-grid')`, '学习计划表单', 10000)
+  await sleep(300)
+  await evaluate(`document.querySelector('.form-foot .btn-primary')?.click()`)
+  await waitFor(`!!document.querySelector('.schedule .day-card')`, '学习计划完成', 30000)
+  await sleep(700)
+  await screenshot(`${PREFIX}-assistant-plan.png`)
+  if (full) await screenshot(`${PREFIX}-assistant-plan-full.png`, true)
+  const planState = await evaluate(`(() => ({
+    verdict: document.querySelector('.verdict-banner h2')?.textContent?.trim() || '',
+    days: document.querySelectorAll('.day-card').length,
+    agents: document.querySelectorAll('.agent-card').length,
+    selfTests: document.querySelectorAll('.test-chip').length,
+  }))()`)
+  console.log('  · 学习计划状态：', JSON.stringify(planState))
+  await evaluate(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const el = document.querySelector('.result-area'); if (el) { window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); } return window.scrollY; })()`)
+  await sleep(900)
+  await screenshot(`${PREFIX}-assistant-plan-result.png`)
+  reportPageErrors('AI 助教 · 学习计划')
+
   if (pageErrors.length || consoleErrors.length) process.exitCode = 2
 }
 

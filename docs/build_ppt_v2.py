@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Build the redesigned 17-slide product-story editorial deck (PPTX).
+"""Build the redesigned 18-slide product-story editorial deck (PPTX).
 
 v3 (2026-12-28): more weight on design background, design thinking, product features and
-innovation; client-facing narrative. 17 slides; PPT talk ~8.5 min + 3 min demo = 12 min.
+innovation; client-facing narrative. 18 slides; PPT talk 8.5 min + 3 min demo = 12 min.
 
 Previous 14-slide version is preserved in _analysis/backup_build_ppt_v2_14页.py.
 
@@ -176,7 +176,7 @@ def base(num, section="", *, dark=False):
     line(slide, 0.72, 0.62, 12.61, 0.62, RULE if not dark else RGBColor(0x5B, 0x55, 0x49), 0.75)
     line(slide, 0.72, 7.08, 12.61, 7.08, RULE if not dark else RGBColor(0x5B, 0x55, 0x49), 0.75)
     txt(slide, 0.72, 7.16, 8.0, 0.22, "XX组 · 成员A / B / C / D（姓名、学号待填）", size=8, color=MUTED if not dark else RULE, font=SANS)
-    txt(slide, 11.65, 7.14, 0.96, 0.24, f"{num:02d} / 17", size=8.5, color=MUTED if not dark else RULE, font=NUM, align=PP_ALIGN.RIGHT)
+    txt(slide, 11.65, 7.14, 0.96, 0.24, f"{num:02d} / 18", size=8.5, color=MUTED if not dark else RULE, font=NUM, align=PP_ALIGN.RIGHT)
     if section:
         txt(slide, 0.72, 0.88, 8.0, 0.26, section, size=10, bold=True, color=VERM, font=SANS)
     return slide
@@ -268,7 +268,7 @@ def s01():
     line(sl, 7.6, 6.02, 12.45, 6.02, RULE, 0.75)
     txt(sl, 7.6, 6.14, 5.0, 0.3, "证据优先 · 检索与生成分离", size=9, bold=True, color=VERM, font=SANS)
     txt(sl, 0.78, 6.3, 6.3, 0.3, "不生成答案。只把原话、画面、时间找出来，点一下回到原片。", size=10, color=MUTED, font=SANS)
-    set_notes(sl, "【约 15 秒 · 汇报人一 · 开场】\n各位老师好，我们是 XX组，项目是 TimeSeek 知识时光机。今天按“给客户讲产品”的方式：先讲我们为什么做、怎么想、产品能做什么，再给证据、创新点与边界。\n一句话：把长视频变成可以回看的证据——用你记得的一句话，找到那一分钟、那一页、那一句。")
+    set_notes(sl, "【约 10 秒 · 汇报人一 · 开场】\n各位老师好，我们是 XX组，项目是 TimeSeek 知识时光机。今天按“给客户讲产品”的方式：先讲我们为什么做、怎么想、产品能做什么，再给证据、创新点与边界。\n一句话：把长视频变成可以回看的证据——用你记得的一句话，找到那一分钟、那一页、那一句。")
 
 
 # ================================================================ 02 background 1
@@ -413,7 +413,7 @@ def s06():
         txt(sl, x + 0.02, 4.78, 3.72, 0.96, "\n".join("· " + b for b in bullets), size=8.7, color=INK2, font=SANS, line_spacing=1.34)
     line(sl, 0.72, 5.93, 12.61, 5.93, RULE, 0.75)
     txt(sl, 0.78, 6.05, 11.8, 0.3, "体验主线：看到视频　→　问一句话　→　拿到证据　→　回到原片　→　用实验报告复核", size=12.2, bold=True, color=INK, font=SANS)
-    txt(sl, 0.78, 6.48, 11.8, 0.3, "后面四页，逐个讲透“视频库、工作台、证据卡、实验报告”这四件产品。", size=8.8, color=MUTED, font=SANS)
+    txt(sl, 0.78, 6.48, 11.8, 0.3, "后面五页，逐个讲透“视频库、工作台、证据卡、实验报告”四件核心产品，再加配套讲义与 AI 助教。", size=8.8, color=MUTED, font=SANS)
     set_notes(sl, "【约 25 秒 · 汇报人一 · 产品功能】\n先看产品全貌：三大页面，一条证据链。\n视频库负责导入和就绪：拖入 MP4，自动解析，5 条就绪视频有真实首帧、时长和通道标记；证据工作台负责提问和回看：一句话、四种找法、三态证据卡、字幕和关键画面、一键回到原片；实验报告负责可信和复算：冻结主表、分题型、120 条逐题明细，失败行还能一键查看视频。\n主线就是：看到视频、问一句话、拿到证据、回到原片、用报告复核。")
 
 
@@ -506,9 +506,35 @@ def s10():
     set_notes(sl, "【约 25 秒 · 汇报人一 · 实验报告】\n第三块产品功能是实验报告。它不是截图装饰，而是验收面板：主表一眼看懂 hit 率、误报、拒答和延迟；下面可以展开 120 条逐题明细，看到锚点、标注区间、分数和命中。\n失败不隐藏：3 道 status=ok 但首条错、1 道弱证据正例；错题能看到偏离距离，并一键“查看视频”回到工作台，带着原来的 query 和模式。版本、阈值、config_hash 都可追溯。")
 
 
-# ================================================================ 11 demo
+# ================================================================ 11 new: handout + AI assistant
+def s_new():
+    sl = base(11, "03　产品功能 · 新增")
+    title(sl, "再加两块：把视频变成一本书，把复习变成一条计划", size=27)
+    subtitle(sl, "配套讲义 + AI 助教 · 多智能体评议——查到之后，还要能学完。", y=1.82)
+
+    # left: handout
+    card(sl, 0.72, 2.16, 5.78, 4.38, fill=SURFACE)
+    txt(sl, 0.94, 2.28, 5.3, 0.3, "新增 01　配套讲义 · 视频 → 一本书", size=12.8, bold=True, color=VERM, font=SANS)
+    txt(sl, 0.94, 2.6, 5.35, 0.3, "严格抽取：按课件页成章；课件原文 + 老师原话 + 关键帧；不生成、不改写。", size=8.0, color=MUTED, font=SANS)
+    pic(sl, SHOT / "real-handout.png", 0.95, 2.92, 4.95, 2.78, bg=None)
+    txt(sl, 0.95, 5.73, 5.3, 0.22, "真实后端 /handout/demo：4 章 · 4 张关键帧 · 8 道配套自测", size=7.2, color=MUTED, font=SANS)
+    txt(sl, 0.95, 5.98, 5.32, 0.5, "· 下载 HTML（自包含，可打印 PDF）/ Word / Markdown\n· 每章附自测；所有原文可回原片 / 讲义核对", size=8.0, color=INK2, font=SANS, line_spacing=1.28)
+
+    # right: multi-agent assistant
+    card(sl, 6.66, 2.16, 5.78, 4.38, fill=SURFACE)
+    txt(sl, 6.88, 2.28, 5.3, 0.3, "新增 02　AI 助教 · 多智能体评议", size=12.8, bold=True, color=VERM, font=SANS)
+    txt(sl, 6.88, 2.6, 5.38, 0.3, "5 个本地角色：检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席。", size=7.8, color=MUTED, font=SANS)
+    pic(sl, SHOT / "real-assistant-qa-result.png", 6.89, 2.92, 4.95, 2.78, bg=None)
+    txt(sl, 6.89, 5.73, 5.3, 0.22, "真实后端 /assistant：评议结论 + 原文摘录式回答 + 下一步建议", size=7.2, color=MUTED, font=SANS)
+    txt(sl, 6.89, 5.98, 5.34, 0.5, "· 答疑只摘录原文；附同学回答 → 逐条评议（覆盖/引用/缺漏）\n· 学习计划：N 天 × M 分钟 → 按章排 + 预算检查；无证据即拒答", size=8.0, color=INK2, font=SANS, line_spacing=1.28)
+
+    txt(sl, 0.78, 6.66, 11.8, 0.26, "边界：本地规则智能体、不接 LLM；讲义是“原文编排”，不是教师官方教材——两条都保持证据可追溯、可回原片核对。", size=8.4, color=MUTED, font=SANS)
+    set_notes(sl, "【约 35 秒 · 汇报人一 · 产品功能 · 新增】\n查到之后，还要能学完：我们加了两个扩展功能。\n第一，配套讲义：把视频按课件页编排成一本书，每章有课件原文、老师原话、关键帧和配套自测，可下载 HTML（可打印 PDF）/ Word / Markdown；严格抽取、不生成、不改写。\n第二，AI 助教：5 个本地角色——检索员、课程助教、事实核查员、学习规划师、评议主席；答疑只摘录原文，附上同学回答会逐条评议；还能按 N 天 × 每天 M 分钟生成学习计划，检查章节覆盖和预算；无证据就拒答。\n边界：本地规则智能体、不是 LLM；讲义是原文编排、不是教师官方教材。")
+
+
+# ================================================================ 11 demo (now page 12)
 def s11():
-    sl = base(11, "04　现场演示")
+    sl = base(12, "04　现场演示")
     title(sl, "3 分钟，走一遍真实产品链路", size=32)
     subtitle(sl, "演示人：汇报人二　|　备用：截图回放 + 预置链接 + 启动演示.bat", y=1.84)
     steps = [
@@ -537,7 +563,7 @@ def s11():
 
 # ================================================================ 12 proof 1: protocol + main results
 def s12():
-    sl = base(12, "05　可信度")
+    sl = base(13, "05　可信度")
     title(sl, "可信不是自说自话：先定规矩，再只跑一次", size=29)
     subtitle(sl, "开发集选阈值，冻结测试只报告一次；真实素材另账、不参与调参。", y=1.82)
     blocks = [
@@ -580,12 +606,12 @@ def s12():
         txt(sl, x + 0.16, 4.92, 2.06, 0.44, big, size=big_sizes[i], bold=True, color=INK, font=NUM, line_spacing=1.02)
         txt(sl, x + 0.16, 5.4, 2.06, 0.7, b, size=7.1, color=MUTED, font=SANS, line_spacing=1.2)
     txt(sl, 5.2, 6.28, 7.3, 0.36, "“证据充分”不等于“首条正确”：3 道题 status=ok 但首条错；正例拒答 1/24；MRR 0.910 也是四模式最高；全部 120 条明细保留。", size=7.8, color=MUTED, font=SANS, line_spacing=1.2)
-    set_notes(sl, "【约 35 秒 · 汇报人一 · 可信度】\n产品要可信，先看评测规矩：dev 24 题只选阈值；blind_test 30 题冻结后只跑一次；真实外测 24 题另账，不参与调参。\n主结果：fusion Hit@1 83.3%、Hit@3 100%、MRR 0.910、无答案误报 0/6、正例拒答 1/24、延迟 37 毫秒；keyword 75.0、asr 70.8、ocr 79.2。\n但别只看 Hit@1：oracle（asr 或 ocr 取优）24/24，fusion 20/24，还有 4 题空间；McNemar p 值都不显著，所以我们只说趋势；仅画面题 ASR 16.7% → OCR 100%，画面价值很直接。\n3 道 ok 但首条错，全部保留——status 只表示证据强弱，不是正确率。")
+    set_notes(sl, "【约 30 秒 · 汇报人一 · 可信度】\n产品要可信，先看评测规矩：dev 24 题只选阈值；blind_test 30 题冻结后只跑一次；真实外测 24 题另账，不参与调参。\n主结果：fusion Hit@1 83.3%、Hit@3 100%、MRR 0.910、无答案误报 0/6、正例拒答 1/24、延迟 37 毫秒；keyword 75.0、asr 70.8、ocr 79.2。\n但别只看 Hit@1：oracle（asr 或 ocr 取优）24/24，fusion 20/24，还有 4 题空间；McNemar p 值都不显著，所以我们只说趋势；仅画面题 ASR 16.7% → OCR 100%，画面价值很直接。\n3 道 ok 但首条错，全部保留——status 只表示证据强弱，不是正确率。")
 
 
 # ================================================================ 13 proof 2: real ext + ablation + self-check
 def s13():
-    sl = base(13, "05　可信度")
+    sl = base(14, "05　可信度")
     title(sl, "走出白底课件：真实素材外测，以及我们主动拆台", size=28)
     subtitle(sl, "真实公开课 24 题另账；oracle 差距与 ASR 领域提示只用于诊断，不碰 test。", y=1.82)
     # real ext table
@@ -635,12 +661,12 @@ def s13():
     txt(sl, 6.95, 4.18, 5.55, 1.45, "\n".join("· " + c for c in checks), size=8.7, color=INK2, font=SANS, line_spacing=1.36)
     rect(sl, 6.95, 5.75, 5.65, 0.86, VERM_SOFT)
     txt(sl, 7.13, 5.84, 5.3, 0.68, "**真实噪声也如实记录**：ASR 把 kernel 念成 carnal、neuron 成 NewRoll；OCR 的 0/1 网格产生 452 个孤立 token，公式/上下标不稳。", size=7.6, color=INK2, font=SANS, line_spacing=1.25)
-    set_notes(sl, "【约 35 秒 · 汇报人一 · 可信度】\n受控样片都是合成白底课件，真实课堂到底行不行？我们拿李宏毅 CNN 10 分钟节选，事后标 24 题：fusion Hit@1 83.3%、Hit@3 94.4%、MRR .880、无答案误报 0/6；keyword 只有 33.3%；fusion 对 keyword 9 胜 0 负，p=.0039。边界要讲清：项目组事后标注、非独立盲标、不参与调参。\n再看我们怎么避免自欺：oracle 24/24 对 fusion 20/24，说明单路不弱，瓶颈在怎么合；下一步做重排/学习融合，只在 dev 和外测验证。\nWhisper 领域提示消融：baseline CER 5.5%；initial_prompt 6.3%、asr Hit@1 61.1→72.2；hotwords 19.7%、fusion 虽到 88.9% 但转写退化——所以不采用、不改主配置。\n真实噪声、失败样例、CI 和 McNemar 全公开。")
+    set_notes(sl, "【约 30 秒 · 汇报人一 · 可信度】\n受控样片都是合成白底课件，真实课堂到底行不行？我们拿李宏毅 CNN 10 分钟节选，事后标 24 题：fusion Hit@1 83.3%、Hit@3 94.4%、MRR .880、无答案误报 0/6；keyword 只有 33.3%；fusion 对 keyword 9 胜 0 负，p=.0039。边界要讲清：项目组事后标注、非独立盲标、不参与调参。\n再看我们怎么避免自欺：oracle 24/24 对 fusion 20/24，说明单路不弱，瓶颈在怎么合；下一步做重排/学习融合，只在 dev 和外测验证。\nWhisper 领域提示消融：baseline CER 5.5%；initial_prompt 6.3%、asr Hit@1 61.1→72.2；hotwords 19.7%、fusion 虽到 88.9% 但转写退化——所以不采用、不改主配置。\n真实噪声、失败样例、CI 和 McNemar 全公开。")
 
 
 # ================================================================ 14 innovation 1
 def s14():
-    sl = base(14, "06　创新点")
+    sl = base(15, "06　创新点")
     title(sl, "创新点（一）：让“找得到”变成“信得过”", size=31)
     subtitle(sl, "不是又训练一个模型——三条产品级创新，直接改变用户拿到的东西。", y=1.84)
     rows = [
@@ -672,12 +698,12 @@ def s14():
         txt(sl, 7.18, y + 0.4, 5.2, 0.74, new, size=8.5, color=INK, font=SANS, line_spacing=1.26)
     line(sl, 0.72, 6.56, 12.61, 6.56, RULE, 0.75)
     txt(sl, 0.78, 6.67, 11.8, 0.3, "一句话：别人给答案，我们给能回到原片的证据。——创新不夸大：不新造模型，把组合、评测与交互做成产品能力。", size=9.8, color=INK2, font=SANS)
-    set_notes(sl, "【约 35 秒 · 汇报人一 · 创新点】\n创新点分两页讲。先声明：我们没有提出新模型，也没有重训/微调；创新在设计、评测与交互。\n第一，证据式检索：从给答案到给证据，证据四元组加一键回原片；用户得到的是可核对，而不是只能相信。\n第二，双路证据与四模式：语音和画面各自建索引，四种模式并列对照；只在画面上出现的词也搜得到，还能看到答案从哪来。\n第三，校准–冻结评测协议：dev 选阈值、test 冻结只跑一次、config_hash 绑定、失败不删、逐题可复算。这把“自报分数”变成“可验收的产品能力”。")
+    set_notes(sl, "【约 30 秒 · 汇报人一 · 创新点】\n创新点分两页讲。先声明：我们没有提出新模型，也没有重训/微调；创新在设计、评测与交互。\n第一，证据式检索：从给答案到给证据，证据四元组加一键回原片；用户得到的是可核对，而不是只能相信。\n第二，双路证据与四模式：语音和画面各自建索引，四种模式并列对照；只在画面上出现的词也搜得到，还能看到答案从哪来。\n第三，校准–冻结评测协议：dev 选阈值、test 冻结只跑一次、config_hash 绑定、失败不删、逐题可复算。这把“自报分数”变成“可验收的产品能力”。")
 
 
 # ================================================================ 15 innovation 2 + compare
 def s15():
-    sl = base(15, "06　创新点")
+    sl = base(16, "06　创新点")
     title(sl, "创新点（二）：藏在体验背后的三条工程创新", size=30)
     subtitle(sl, "用户不一定看见它们，但每一次“找得到、对得上、敢相信”都靠它们。", y=1.84)
     cards = [
@@ -702,12 +728,12 @@ def s15():
          ["方案", "能给原片证据", "能搜画面文字", "评测可复算", "主要局限"], rows,
          row_h=0.34, header_h=0.32, font=8.6, header_font=8.0, highlight=3, aligns=["l", "c", "c", "c", "l", "l"], pad=0.05)
     txt(sl, 0.78, 6.5, 11.8, 0.28, "六条创新 = 01 证据式检索 · 02 双路四模式 · 03 校准-冻结协议 · 04 实测优先时间轴 · 05 长视频 OCR 采样 · 06 证据式交互与不确定性。", size=8.0, color=MUTED, font=SANS)
-    set_notes(sl, "【约 35 秒 · 汇报人一 · 创新点】\n另外三条工程创新藏在体验背后。\n第四，实测优先时间轴：OCR 第一次看到是 46 秒，就记 46 秒，不把锚点挪进标注区间；锚点和预播点分开，所以 48 秒锚点、47 秒起播，实测误差 0 毫秒。\n第五，长视频 OCR 采样取舍：2 秒采样、判页、10 秒强制、同页合并、页码过滤；主片 18,925 帧只触发 14 次 OCR；真实课 300 个候选只保留 25 次。\n第六，证据式交互与不确定性：三态、弱证据说明、过期响应丢弃、IME 防误触、OCR 展示清理。\n和 RAG、字幕搜索、纯文本向量检索相比，区别在最后一列：小样本与融合仍是我们的局限，但“能回原片、能搜画面字、评测可复算”是实打实的不同。")
+    set_notes(sl, "【约 30 秒 · 汇报人一 · 创新点】\n另外三条工程创新藏在体验背后。\n第四，实测优先时间轴：OCR 第一次看到是 46 秒，就记 46 秒，不把锚点挪进标注区间；锚点和预播点分开，所以 48 秒锚点、47 秒起播，实测误差 0 毫秒。\n第五，长视频 OCR 采样取舍：2 秒采样、判页、10 秒强制、同页合并、页码过滤；主片 18,925 帧只触发 14 次 OCR；真实课 300 个候选只保留 25 次。\n第六，证据式交互与不确定性：三态、弱证据说明、过期响应丢弃、IME 防误触、OCR 展示清理。\n和 RAG、字幕搜索、纯文本向量检索相比，区别在最后一列：小样本与融合仍是我们的局限，但“能回原片、能搜画面字、评测可复算”是实打实的不同。")
 
 
 # ================================================================ 16 limits + next
 def s16():
-    sl = base(16, "07　边界与下一步")
+    sl = base(17, "07　边界与下一步")
     title(sl, "主动说清边界，比藏起来更可信", size=31)
     subtitle(sl, "这些边界写在项目文档 §4.9 与每一份材料里；不夸大，是产品的一部分。", y=1.84)
     txt(sl, 0.78, 2.26, 5.7, 0.28, "还没做好的", size=9.4, bold=True, color=VERM, font=SANS)
@@ -740,12 +766,12 @@ def s16():
         yy += 0.69
     rect(sl, 0.72, 6.26, 11.89, 0.58, VERM_SOFT)
     txt(sl, 0.96, 6.35, 11.4, 0.4, "**我们的底线**：不拿 test 调参；oracle 不当可实现成绩；失败样例全部保留；真实外测另账；所有补丁都写进 PROGRESS。", size=9.2, color=INK2, font=SANS)
-    set_notes(sl, "【约 20 秒 · 汇报人一 · 边界】\n这一页主动说局限：样片以合成白底课件为主；真实外测只有一段 10 分钟公开课、24 题，事后标注、非独立盲标；样本小，1 题约 4.2 个百分点，CI 很宽。\n三个模型都是预训练推理，没有重训/微调，也没有做生成式问答；CPU 解析 10 分钟要 6–10 分钟。\n下一步：扩大真实外测、做 cross-encoder 重排或学习式融合（只在 dev 和外测验证）、ASR 纠错；如果做生成式，必须引用证据并保留回看。底线：不拿 test 调参，失败全保留。")
+    set_notes(sl, "【约 15 秒 · 汇报人一 · 边界】\n这一页主动说局限：样片以合成白底课件为主；真实外测只有一段 10 分钟公开课、24 题，事后标注、非独立盲标；样本小，1 题约 4.2 个百分点，CI 很宽。\n三个模型都是预训练推理，没有重训/微调，也没有做生成式问答；CPU 解析 10 分钟要 6–10 分钟。\n下一步：扩大真实外测、做 cross-encoder 重排或学习式融合（只在 dev 和外测验证）、ASR 纠错；如果做生成式，必须引用证据并保留回看。底线：不拿 test 调参，失败全保留。")
 
 
 # ================================================================ 17 team & close
 def s17():
-    sl = base(17, "08　团队")
+    sl = base(18, "08　团队")
     title(sl, "四个人，一条证据链", size=32)
     subtitle(sl, "XX组 · 成员A / B / C / D（姓名、学号待填）｜任务见《小组任务分工表》，个人贡献见四份《个人贡献说明》", y=1.8)
     team = [
@@ -767,12 +793,12 @@ def s17():
     txt(sl, 0.78, 5.86, 7.2, 0.32, "谢谢，欢迎各位老师提问。", size=13, color=VERM, font=SANS)
     txt(sl, 0.78, 6.3, 8.0, 0.28, "开发中使用 AI 编程助手辅助实现与排版；选题、方案、标注、结果确认与提交由项目组负责。", size=7.8, color=MUTED, font=SANS)
     txt(sl, 8.4, 6.3, 4.2, 0.28, "TimeSeek 知识时光机 · XX组", size=9, color=MUTED, font=SANS, align=PP_ALIGN.RIGHT)
-    set_notes(sl, "【约 15 秒 · 汇报人一 / 二 · 收束】\n最后介绍团队：成员 A 是组长/项目负责人，负责总体方案、检索与评测主线、真实外测与文档统稿；成员 B 负责语音与画面证据管线；成员 C 负责前端与证据交互；成员 D 负责测试、运行与材料复核。姓名、学号待补。\n最后一句：TimeSeek 把“记得内容、找不到时间”变成可以回看的证据。谢谢老师，欢迎提问。")
+    set_notes(sl, "【约 10 秒 · 汇报人一 / 二 · 收束】\n最后介绍团队：成员 A 是组长/项目负责人，负责总体方案、检索与评测主线、真实外测与文档统稿；成员 B 负责语音与画面证据管线；成员 C 负责前端与证据交互；成员 D 负责测试、运行与材料复核。姓名、学号待补。\n最后一句：TimeSeek 把“记得内容、找不到时间”变成可以回看的证据。谢谢老师，欢迎提问。")
 
 
 def build():
     set_meta()
-    for fn in (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s11, s12, s13, s14, s15, s16, s17):
+    for fn in (s01, s02, s03, s04, s05, s06, s07, s08, s09, s10, s_new, s11, s12, s13, s14, s15, s16, s17):
         fn()
     out = OUT / "XX组_TimeSeek知识时光机_项目展示.pptx"
     prs.save(out)

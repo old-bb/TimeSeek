@@ -205,3 +205,49 @@ class Experiment(BaseModel):
     calibration: dict | None = None
     split: str | None = None
     notes: list[str] | None = None
+
+
+# ---- 配套讲义 / 多智能体评议（扩展功能） ----
+class AssistantQARequest(BaseModel):
+    query: str = Field(min_length=1, max_length=200)
+    video_id: str | None = None
+    student_answer: str | None = Field(default=None, max_length=2000)
+    mode: Mode = "fusion"
+    top_k: int = Field(default=5, ge=1, le=10)
+
+    @field_validator("query")
+    @classmethod
+    def _clean_query(cls, v: str) -> str:
+        v = (v or "").strip()
+        if not v:
+            raise ValueError("query 不能为空")
+        return v
+
+    @field_validator("video_id", "student_answer")
+    @classmethod
+    def _clean_optional(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        return v or None
+
+
+class AssistantPlanRequest(BaseModel):
+    video_id: str | None = None
+    days: int = Field(default=7, ge=1, le=30)
+    minutes_per_day: int = Field(default=30, ge=10, le=240)
+    goal: str = Field(default="期末速成", max_length=80)
+
+    @field_validator("video_id")
+    @classmethod
+    def _clean_video(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        return v or None
+
+    @field_validator("goal")
+    @classmethod
+    def _clean_goal(cls, v: str) -> str:
+        v = (v or "").strip()
+        return v or "期末速成"

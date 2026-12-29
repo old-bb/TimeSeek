@@ -13,6 +13,8 @@ from .services.pipeline import Pipeline, _elapsed_ms
 from .services.queue import JobQueue
 from .services.search import BundleCache, SearchService
 from .services.uploads import UploadService
+from .services.handout import HandoutService
+from .services.assistant import AssistantService
 
 
 @dataclass
@@ -23,6 +25,8 @@ class ServiceContainer:
     models: ModelManager = field(init=False)
     bundles: BundleCache = field(init=False)
     search: SearchService = field(init=False)
+    handout: HandoutService = field(init=False)
+    assistant: AssistantService = field(init=False)
     pipeline: Pipeline = field(init=False)
     queue: JobQueue = field(init=False)
     uploads: UploadService = field(init=False)
@@ -36,6 +40,8 @@ class ServiceContainer:
         self.models = ModelManager(s)
         self.bundles = BundleCache(s, self.db)
         self.search = SearchService(s, self.db, self.models, self.bundles)
+        self.handout = HandoutService(s, self.db, self.bundles)
+        self.assistant = AssistantService(s, self.db, self.search, self.handout)
         self.pipeline = Pipeline(s, self.db, self.models, self.bundles)
         self.queue = JobQueue(s, self.db, self.pipeline)
         self.uploads = UploadService(s, self.db, self.models, self.queue)
