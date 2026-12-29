@@ -169,7 +169,14 @@ async function loadTimeline(): Promise<void> {
     ensureModeAvailable()
     if (pendingAutoSearch) {
       pendingAutoSearch = false
-      void submitSearch()
+      void (async () => {
+        await submitSearch()
+        if (disposed) return
+        await nextTick()
+        applyInitialSeek()
+      })()
+    } else {
+      void nextTick(() => applyInitialSeek())
     }
   } catch (err) {
     if (disposed) return
@@ -288,6 +295,24 @@ function firstQueryValue(value: unknown): string {
 const initialQuery = firstQueryValue(route.query.q).slice(0, 200)
 const initialModeRaw = firstQueryValue(route.query.mode)
 let wantedMode: SearchMode | null = isSearchMode(initialModeRaw) ? initialModeRaw : null
+const initialFrom = firstQueryValue(route.query.from)
+const initialSeekPlay = firstQueryValue(route.query.play) === '1'
+const initialSeekLabel =
+  initialFrom === 'handout' ? '讲义位置' : initialFrom === 'assistant' ? '回答出处' : initialFrom === 'plan' ? '学习计划' : '指定位置'
+
+/** 讲义/回答里的深链用 ?t=<毫秒> 定位；也接受 46s 或 00:46 的写法。 */
+function parseSeekMs(rawValue: unknown): number | null {
+  const raw = firstQueryValue(rawValue).trim()
+  if (!raw) return null
+  const clock = raw.match(/^(\d+):([0-5]?\d(?:\.\d+)?)$/)
+  if (clock) return Math.round((Number(clock[1]) * 60 + Number(clock[2])) * 1000)
+  if (/^\d+(?:\.\d+)?s$/.test(raw)) return Math.round(Number(raw.slice(0, -1)) * 1000)
+  const ms = Number(raw)
+  return Number.isFinite(ms) && ms >= 0 ? Math.round(ms) : null
+}
+
+const initialSeekMs = parseSeekMs(route.query.t)
+let initialSeekPending = initialSeekMs !== null
 
 const query = ref(initialQuery)
 /** 从实验报告 / 分享链接带 ?q= 进入时，就绪后自动执行一次检索（仅首次）。 */
@@ -765,6 +790,7 @@ function applyPendingSeek(waitForMetadata: boolean): void {
     return
   }
 
+  const beforeMs = Math.max(0, Math.round(media.currentTime * 1000))
   try {
     media.currentTime = pending.expectedMs / 1000
   } catch {
@@ -774,6 +800,11 @@ function applyPendingSeek(waitForMetadata: boolean): void {
       kind: 'error',
       text: '无法设置播放位置：视频可能尚未加载完成，请稍后重试。',
     }
+    return
+  }
+  // 目标就是当前位置时浏览器不一定会再发 seeked；直接完成，避免“定位超时”的假警告。
+  if (Math.abs(beforeMs - pending.expectedMs) <= 20) {
+    onSeeked()
     return
   }
   setSeekTimeout(
@@ -804,6 +835,17 @@ function beginSeek(ms: number, options: { hitKey: string | null; play: boolean; 
     text: `正在定位到${options.label ? ` ${options.label}` : ''} ${fmtTimePrecise(targetMs)}…`,
   }
   applyPendingSeek(true)
+}
+
+/** 从讲义/助教深链进入时，等视频与检索结果就绪后定位到目标时间；不使用自动播放。 */
+function applyInitialSeek(attempt = 0): void {
+  if (!initialSeekPending || initialSeekMs === null || phase.value !== 'ready') return
+  if (!videoEl.value) {
+    if (attempt < 20) window.setTimeout(() => applyInitialSeek(attempt + 1), 50)
+    return
+  }
+  initialSeekPending = false
+  beginSeek(initialSeekMs, { hitKey: null, play: initialSeekPlay, label: initialSeekLabel })
 }
 
 async function attemptPlay(baseText: string, withinTolerance: boolean): Promise<void> {

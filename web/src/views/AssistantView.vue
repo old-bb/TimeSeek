@@ -173,14 +173,17 @@ const studentTone = (sr: StudentReview) => `tone-${sr.tone}`
 function searchLink(q: string, videoId?: string): string {
   return `/watch/${encodeURIComponent(videoId || selectedVideo.value)}?q=${encodeURIComponent(q)}&mode=fusion`
 }
-function watchLink(videoId: string): string {
-  return `/watch/${encodeURIComponent(videoId)}`
+function watchLink(videoId: string, startMs?: number | null): string {
+  const base = `/watch/${encodeURIComponent(videoId)}`
+  return typeof startMs === 'number' && Number.isFinite(startMs)
+    ? `${base}?t=${Math.max(0, Math.round(startMs))}&from=plan`
+    : base
 }
 function handoutLink(videoId: string, chapter?: number | null): string {
   return `/handout/${encodeURIComponent(videoId)}${chapter ? `#ch${chapter}` : ''}`
 }
 function sourceWatchLink(e: AssistantEvidence, q: string): string {
-  return searchLink(q, e.video_id)
+  return `${searchLink(q, e.video_id)}&t=${Math.max(0, Math.round(e.start_ms))}&from=assistant`
 }
 
 /* ---------- plan display helpers ---------- */
@@ -194,6 +197,10 @@ function dayTestCount(day: PlanDay): number {
 }
 const planVideo = computed(() => planResult.value?.video.id || planVideoId.value)
 const tight = computed(() => planResult.value?.final.verdict === 'tight')
+const planFirstStart = computed(() => {
+  const task = planResult.value?.schedule.find((d) => d.kind === 'study')?.tasks[0]
+  return typeof task?.start_ms === 'number' ? task.start_ms : null
+})
 
 watch([selectedVideo], () => {
   qaResult.value = null
@@ -373,7 +380,7 @@ onMounted(loadVideos)
 
           <div class="plan-foot">
             <router-link :to="handoutLink(planVideo)" class="btn btn-primary btn-sm">打开配套讲义</router-link>
-            <router-link :to="watchLink(planVideo)" class="btn btn-ghost btn-sm">回看原片</router-link>
+            <router-link :to="watchLink(planVideo, planFirstStart)" class="btn btn-ghost btn-sm">回看原片</router-link>
             <span class="plan-foot-hint">按视频章节估算，不是老师官方安排；可以回来改天数重排。</span>
           </div>
 

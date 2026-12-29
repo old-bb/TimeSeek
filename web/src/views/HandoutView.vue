@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorInfo, getHandout, handoutDownloadUrl } from '../api'
-import type { Handout, HandoutChapter } from '../types'
+import type { Handout, HandoutChapter, HandoutSelfTest } from '../types'
 import Icon from '../components/Icon.vue'
 import { fmtTime } from '../utils/format'
 
@@ -98,8 +98,21 @@ async function load(): Promise<void> {
 function printBook(): void {
   window.print()
 }
-function searchLink(query: string): string {
-  return `/watch/${encodeURIComponent(videoId.value)}?q=${encodeURIComponent(query)}&mode=fusion`
+function watchAt(ms: number, extra = ''): string {
+  return `/watch/${encodeURIComponent(videoId.value)}?t=${Math.max(0, Math.round(ms))}&from=handout${extra}`
+}
+function chapterLink(ch: HandoutChapter): string {
+  return watchAt(ch.start_ms)
+}
+function hintStartMs(q: HandoutSelfTest): number | null {
+  const m = q.time_hints[0]?.match(/(\d+):(\d{2})/)
+  return m ? (Number(m[1]) * 60 + Number(m[2])) * 1000 : null
+}
+function searchLink(query: string, startMs: number | null = null): string {
+  const extra = `&q=${encodeURIComponent(query)}&mode=fusion`
+  return startMs === null
+    ? `/watch/${encodeURIComponent(videoId.value)}?${extra.slice(1)}`
+    : watchAt(startMs, extra)
 }
 
 watch(() => route.params.id, () => load())
@@ -207,7 +220,7 @@ onMounted(load)
             <p v-else-if="ch.session_note" class="quiet-note">{{ ch.session_note }}</p>
 
             <footer class="chapter-end">
-              <router-link :to="watchLink" class="chapter-back">回到这段原片 <span aria-hidden="true">→</span></router-link>
+              <router-link :to="chapterLink(ch)" class="chapter-back">回到这段原片 <span aria-hidden="true">→</span></router-link>
             </footer>
           </article>
 
@@ -231,7 +244,7 @@ onMounted(load)
             <ol class="quiz-list">
               <li v-for="q in handout.self_test" :key="`${q.id}-${q.query}`" class="quiz-item">
                 <span class="quiz-q">{{ q.query }}</span>
-                <router-link :to="searchLink(q.query)" class="quiz-link">
+                <router-link :to="searchLink(q.query, hintStartMs(q))" class="quiz-link">
                   <span class="quiz-hint">{{ q.time_hints.join(' / ') || '回看原片' }}</span>
                   <span>去看看 →</span>
                 </router-link>
