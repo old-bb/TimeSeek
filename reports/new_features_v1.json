@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T17:40:20+08:00",
+  "generated_at": "2026-12-29T18:51:12+08:00",
   "base": "http://127.0.0.1:8000",
   "pytest": {
     "total": 62,
@@ -11,7 +11,7 @@
     "meta": {
       "n_pages": 4,
       "n_asr": 5,
-      "n_questions": 8,
+      "n_questions": 6,
       "duration_ms": 90000,
       "rev": "r2",
       "config_hash": "9381f982d2a9bddb",
@@ -47,21 +47,21 @@
       }
     ],
     "toc_items": 4,
-    "self_test": 8,
+    "self_test": 6,
     "loose_asr": 0,
     "downloads": {
       "html": {
-        "bytes": 482976,
+        "bytes": 482802,
         "content_type": "text/html; charset=utf-8",
         "attachment": true
       },
       "md": {
-        "bytes": 3810,
+        "bytes": 3660,
         "content_type": "text/markdown; charset=utf-8",
         "attachment": true
       },
       "docx": {
-        "bytes": 305250,
+        "bytes": 305173,
         "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "attachment": true
       }
@@ -73,7 +73,7 @@
     "meta": {
       "n_pages": 14,
       "n_asr": 203,
-      "n_questions": 16,
+      "n_questions": 12,
       "duration_ms": 757000,
       "rev": "r1",
       "config_hash": "9381f982d2a9bddb",
@@ -169,21 +169,21 @@
       }
     ],
     "toc_items": 14,
-    "self_test": 16,
+    "self_test": 12,
     "loose_asr": 0,
     "downloads": {
       "html": {
-        "bytes": 2158544,
+        "bytes": 2158135,
         "content_type": "text/html; charset=utf-8",
         "attachment": true
       },
       "md": {
-        "bytes": 23799,
+        "bytes": 23438,
         "content_type": "text/markdown; charset=utf-8",
         "attachment": true
       },
       "docx": {
-        "bytes": 1365274,
+        "bytes": 1365110,
         "content_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "attachment": true
       }
@@ -200,9 +200,9 @@
       "学习规划师",
       "评议主席"
     ],
-    "evidence": 4,
+    "evidence": 3,
     "next_chapter": 3,
-    "answer_preview": "根据视频原文（只摘录，不生成）：\n《模型评估与早停（90 秒教学样片）》00:48 的画面证据（课件原文）：\n「早停EarlyStopping，耐心值5\n早停EarlyStoppi"
+    "answer_preview": "《模型评估与早停（90 秒教学样片）》00:48，课件原文：\n「早停 EarlyStopping，耐心值 5。耐心值 5：连续 5 轮没有改善就停下来。保留验证表现最好的那个版本。"
   },
   "student_review": {
     "good": {
@@ -210,7 +210,7 @@
       "verdict_label": "证据支持 · 可采纳",
       "tone": "good",
       "summary": "回答的主要内容能在视频原文中找到依据，并给出了回看线索；建议保留原片时间。",
-      "coverage": 56.5,
+      "coverage": 54.7,
       "question_recall": 75.0,
       "has_citation": true,
       "missing_clauses": [
@@ -228,10 +228,10 @@
       "question_recall": 0.0,
       "has_citation": false,
       "missing_clauses": [
-        "早停EarlyStopping，耐心值5",
-        "早停EarlyStopping",
-        "耐心值5：连续5轮没有改善就停下来",
-        "保留验证表现最好的那个版本"
+        "早停 EarlyStopping，耐心值 5",
+        "耐心值 5：连续 5 轮没有改善就停下来",
+        "保留验证表现最好的那个版本",
+        "请记下这项方法的英文名和参数"
       ],
       "unsupported_terms": [],
       "answer_length": 23
@@ -286,7 +286,7 @@
       "days": 3,
       "study_days": 3,
       "review_days": 0,
-      "self_test_total": 8
+      "self_test_total": 6
     },
     "schedule": [
       {
@@ -331,7 +331,7 @@
       "days": 1,
       "study_days": 1,
       "review_days": 0,
-      "self_test_total": 16
+      "self_test_total": 12
     },
     "chair": "时间偏紧 · 建议加时"
   },
@@ -341,17 +341,18 @@
       "chapters": 4,
       "frames": 4,
       "download_buttons": 3,
-      "toc_items": 5
+      "toc_items": 5,
+      "self_test": 6
     },
     "qa": {
       "agents": 5,
-      "evidence": 4,
-      "verdict": "证据充分 · 可回答"
+      "evidence": 3,
+      "answer_kicker": "视频里是这样说的"
     },
     "plan": {
       "days": 7,
       "agents": 5,
-      "self_test_chips": 30
+      "self_test_badges": 3
     },
     "js_errors": 0,
     "console_errors": 0

@@ -48,7 +48,8 @@ def main() -> int:
             "html_has_base64_frame": b"data:image/jpeg;base64," in get(f"/api/videos/{vid}/handout/download?format=html")[1],
         }
     # 2) QA
-    qa = post("/api/assistant/qa", {"query": "Early Stopping 是什么？", "video_id": DEMO, "mode": "fusion"})
+    # Match the UI: ask for the top-3 evidence cards that the page shows.
+    qa = post("/api/assistant/qa", {"query": "Early Stopping 是什么？", "video_id": DEMO, "mode": "fusion", "top_k": 3})
     report["qa_demo"] = {"verdict": qa["final"]["verdict"], "verdict_label": qa["final"]["verdict_label"], "agents": [a["name"] for a in qa["agents"]], "evidence": len(qa["evidence"]), "next_chapter": qa["final"]["next_step"]["chapter"], "answer_preview": qa["final"]["answer"][:90]}
     good = "早停就是 Early Stopping：耐心值是 5，连续 5 轮没有改善就停下来，保留验证表现最好的版本（见 00:48 的课件）。"
     qa_good = post("/api/assistant/qa", {"query": "Early Stopping 是什么？", "video_id": DEMO, "mode": "fusion", "student_answer": good})
@@ -63,7 +64,14 @@ def main() -> int:
     report["plan_demo"] = {"final": pl["final"], "schedule": [{"day": d["day"], "title": d["title"], "kind": d["kind"], "minutes": d["minutes"], "self_tests": sum(len(t["self_test"]) for t in d["tasks"])} for d in pl["schedule"]], "agents": [a["name"] for a in pl["agents"]]}
     pl_tight = post("/api/assistant/plan", {"video_id": MAIN, "days": 1, "minutes_per_day": 10})
     report["plan_tight"] = {"final": pl_tight["final"], "chair": pl_tight["agents"][-1]["verdict_label"]}
-    report["browser_walkthrough"] = {"tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo", "handout": {"chapters": 4, "frames": 4, "download_buttons": 3, "toc_items": 5}, "qa": {"agents": 5, "evidence": 4, "verdict": "证据充分 · 可回答"}, "plan": {"days": 7, "agents": 5, "self_test_chips": 30}, "js_errors": 0, "console_errors": 0}
+    report["browser_walkthrough"] = {
+        "tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo",
+        "handout": {"chapters": 4, "frames": 4, "download_buttons": 3, "toc_items": 5, "self_test": 6},
+        "qa": {"agents": 5, "evidence": 3, "answer_kicker": "视频里是这样说的"},
+        "plan": {"days": 7, "agents": 5, "self_test_badges": 3},
+        "js_errors": 0,
+        "console_errors": 0,
+    }
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("written", OUT)
     print("handout main:", report["handout_main"]["meta"], "chapters", len(report["handout_main"]["chapters"]), "downloads", {k: v["bytes"] for k, v in report["handout_main"]["downloads"].items()})

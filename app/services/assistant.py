@@ -25,8 +25,8 @@ CAVEATS = [
     "多智能体是本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席），不是大模型生成的自由文本。",
     "所有回答只引用视频原话或课件原文；相似度只用于排序，不是正确概率；以原片为准。",
 ]
-_SRC_CN = {"asr": "语音证据（老师原话）", "ocr": "画面证据（课件原文）"}
-_COMP_CN = {"asr": "语音（老师原话）", "ocr": "画面（课件原文）"}
+_SRC_CN = {"asr": "老师原话", "ocr": "课件原文"}
+_COMP_CN = {"asr": "老师原话", "ocr": "课件原文"}
 _STATUS_RANK = {"ok": 0, "weak": 1, "empty": 2}
 _LATIN_RE = re.compile(r"[A-Za-z][A-Za-z0-9_\-]{2,}")
 _CLAUSE_RE = re.compile(r"[^。；!?！？\n]+[。；!?！？]?")
@@ -44,6 +44,63 @@ def _agent(aid: str, name: str, role: str, tone: str, verdict_label: str, summar
 
 def _clauses(text: str) -> list[str]:
     return [m.group(0).strip(" \t\r\n。；;，,") for m in _CLAUSE_RE.finditer(text or "") if len(m.group(0).strip()) >= 4]
+
+
+def _plain_key(text: str) -> str:
+    """Normalised text for spotting OCR lines that repeat each other."""
+    return re.sub(r"[\s，,。.；;：:、!?！？「」“”\"'()（）]+", "", text or "").lower()
+
+
+def _typeset(text: str) -> str:
+    """Add the usual spacing between Chinese characters and Latin/digits (visual only)."""
+    out = re.sub(r"([\u4e00-\u9fff])([A-Za-z0-9])", r"\1 \2", text)
+    out = re.sub(r"([A-Za-z0-9])([\u4e00-\u9fff])", r"\1 \2", out)
+    return re.sub(r" {2,}", " ", out)
+
+
+def _readable_text(text: str) -> str:
+    """Presentation-only pass over extracted OCR/ASR text.
+
+    OCR often returns a slide as short visual lines, with a repeated heading and a
+    continuation line that begins with a comma. Deduplicate those lines and join
+    the rest into a readable paragraph. No words are added or rewritten.
+    """
+    keep: list[str] = []
+    for raw in (text or "").splitlines():
+        line = re.sub(r"\s+", " ", raw).strip()
+        line = re.sub(r"^[•·▪‣\-–—*]\s*", "", line)
+        line = re.sub(r"^[，,。.；;：:\s]+", "", line)
+        line = re.sub(r"[，,；;：:]+$", "", line)
+        if not line:
+            continue
+        if re.match(r"^(自制课件|合成语音|非真实课堂|仅供|本页)", line):
+            continue
+        key = _plain_key(line)
+        if not key:
+            continue
+        if any(_plain_key(x) == key for x in keep):
+            continue
+        if any(key in _plain_key(x) and len(key) >= 3 for x in keep):
+            continue
+        shorter = -1
+        # If the new line extends an earlier short fragment, keep the fuller one.
+        for i, old in enumerate(keep):
+            old_key = _plain_key(old)
+            if old_key and old_key in key and len(old_key) >= 3:
+                shorter = i
+                break
+        if shorter >= 0:
+            keep[shorter] = line
+        else:
+            keep.append(line)
+    if not keep:
+        return _typeset((text or "").strip())
+    out = ""
+    for line in keep:
+        out += line
+        if not re.search(r"[。！？；.!?;，,、：:]$", line):
+            out += "。"
+    return _typeset(out)
 
 
 def _label_for_score(e: dict) -> str:
@@ -88,6 +145,8 @@ class AssistantService:
                 if not (primary or "").strip():
                     primary = companion or ""
                     companion = None
+                primary = _readable_text(primary or "")
+                companion = _readable_text(companion or "")
                 evidence.append(
                     {
                         "video_id": v["id"],
@@ -179,27 +238,19 @@ class AssistantService:
         # ---- tutor: extractive answer, never free-form
         if has_strong:
             t = ok_hits[0]
-            lines = ["根据视频原文（只摘录，不生成）：", f'《{t["video_name"]}》{t["time"]} 的{t["source_label"]}：', f'「{t["text"]}」']
-            if t.get("companion"):
-                lines.append(f'同窗{t["companion_label"]}：「{t["companion"]}」')
-            if len(ok_hits) > 1:
-                t2 = ok_hits[1]
-                if t2["video_id"] == t["video_id"] and t2["anchor_ms"] != t["anchor_ms"]:
-                    lines.append(f'另一处 {t2["time"]} 的{t2["source_label"]}也提到：「{t2["text"]}」')
-            lines += ["", f'建议回原片核对：{t["time"]}（锚点 {t["anchor_ms"]} ms）。']
-            answer = "\n".join(lines)
+            answer = f'《{t["video_name"]}》{t["time"]}，{t["source_label"]}：\n「{t["text"]}」'
             answer_tone = "good"
         elif has_weak:
             t = weak_hits[0]
             answer = (
-                "视频中没有找到“证据充分”的直接回答；最接近的线索只够核对，不能当作确定答案：\n"
-                f'《{t["video_name"]}》{t["time"]} 的{t["source_label"]}（相似度 {t["score"]:.3f}，低于阈值）：「{t["text"]}」\n'
-                "建议换一种说法，或切换“仅语音 / 仅画面”模式再试；不要根据弱证据直接下结论。"
+                f'视频里没有找到很确定的答案。最接近的是 {t["time"]} 的{t["source_label"]}'
+                f'（相似度偏低，仅供参考）：「{t["text"]}」\n'
+                "可以换一种说法，或切换“仅语音 / 仅画面”再试。"
             )
             answer_tone = "warn"
         else:
             t = None
-            answer = "视频中没有找到能回答这个问题的依据。按“证据优先”原则，本助教不编造答案；可以换一种说法，或切换到“仅语音 / 仅画面”模式再试。"
+            answer = "视频里没有讲到这个问题，我就不乱猜了。可以换一种说法，或换一个视频再问。"
             answer_tone = "bad"
 
         # ---- student answer review (optional)

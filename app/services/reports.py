@@ -47,7 +47,7 @@ def list_runs(reports_dir: Path) -> list[dict]:
         if not isinstance(summary, dict) or not summary.get("metrics"):
             continue
         out.append({"dir": d, "summary": summary, "created_at": str(summary.get("created_at") or ""), "mtime": (d / "summary.json").stat().st_mtime})
-    out.sort(key=lambda r: (r["created_at"], r["mtime"]), reverse=True)
+    out.sort(key=lambda r: (r["created_at"], r["mtime"], r["dir"].name), reverse=True)
     return out
 
 

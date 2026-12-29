@@ -125,6 +125,10 @@ class HandoutService:
         for q in rows:
             if q.get("video") != alias:
                 continue
+            # "No answer in the video" questions belong to the evaluation set, not to
+            # the book's exercises: a textbook appendix should only ask about this lesson.
+            if q.get("type") == "absent" or q.get("target_slide") is None:
+                continue
             intervals = q.get("intervals_ms") or []
             hints = [fmt_range(int(a), int(b)) for a, b in intervals if isinstance(a, (int, float)) and isinstance(b, (int, float))]
             out.append(

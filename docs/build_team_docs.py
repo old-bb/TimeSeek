@@ -244,7 +244,7 @@ DIV_ROWS = [
         "tests/（含 test_handout_assistant.py 4 项）；scripts/{e2e_check,doctor,evaluate_real_ext}.py（复核）；交付材料/README_提交前必读.md；docs/答辩提纲与演示脚本.md；启动演示.bat；演示操作卡；交付包（docx/pptx/zip）",
         "中：需要跨模块执行验收并核对环境、材料与数字，强调可复现。",
         "覆盖单元/端到端验收、运行说明、演示脚本、材料清单与一致性复核；交付物为可复现的验证记录与提交材料。",
-        "已完成 pytest 62 项（含新增 4 项）、HTTP e2e 26/26、doctor 8/8 复验；完成新增页面浏览器走查（讲义 4 章/4 帧/3 个下载；答疑 5 角色/4 证据卡；计划 7 天）；整理交付清单与命名规则；核对文档关键数字与 reports 一致；复核真实素材 24 题（含 rx16 区间边界修正）；编写答辩演示脚本与演示操作卡。",
+        "已完成 pytest 62 项（含新增 4 项）、HTTP e2e 26/26、doctor 8/8 复验；完成新增页面浏览器走查（讲义 4 章/4 帧/3 个下载/6 道自测；答疑 5 角色/3 条出处；计划 7 天）；整理交付清单与命名规则；核对文档关键数字与 reports 一致；复核真实素材 24 题（含 rx16 区间边界修正）；编写答辩演示脚本与演示操作卡。",
     ],
 ]
 
@@ -331,7 +331,7 @@ PEOPLE = {
             "`python -m scripts.doctor --offline` → 8/8（含 ASR、OCR、PyAV 本地检查）。",
             "`python -m scripts.e2e_check --port 8010` → 26/26（新片 new_demo 39.96 s 上传→70.9 s 解析→检索→重启复用）。",
             "核验 0/1 网格噪声：真实片段共 452 个孤立 token（单页 33–36 个）；展示层清理后同窗画面从 30+ 行缩为一行。",
-            "核对配套讲义：真实接口返回 demo 4 章 / 4 张关键帧 / 8 道自测，OCR 行与原始索引逐条对照（仅去纯页码/0-1 噪声，不改写）。",
+            "核对配套讲义：真实接口返回 demo 4 章 / 4 张关键帧 / 6 道自测（只取有答案且对应课件页的题），OCR 行与原始索引逐条对照（仅去纯页码/0-1 噪声、去重、加标点，不改写）。",
         ],
         "problems": [
             "**页码被 OCR 拆页。** demo 的 `1/4` 被识别成不同写法，导致同页被拆成 5 页；在 OCR 后处理中过滤纯页码行，并把页码排除出同页合并键后，demo 回到 4 页。",
@@ -351,8 +351,8 @@ PEOPLE = {
             "**证据卡与实验页：** 证据卡展示来源、锚点、主证据、同窗上下文、三路分数、关键帧与跳转起点；实现 ok/weak/empty 状态；实验页展示核心对照、分题型矩阵、120 行逐题明细（模式/题型/只看失败筛选、展开 hits、查看视频）、配置/校准折叠与指标说明。",
             "**视觉升级（2026-12-27）：** 暖纸/墨色/朱砂编辑式界面；宋体 Heavy 标题；删眉标、编号与英文小标签等模板化小字；卡片真实首帧封面；实验页配置折叠；响应式（<960 px 纵排，390 px 无横向溢出）。",
             "**修复与清理：** 修复“点击刷新后真实首帧退回占位字”（watch 监听改为 id@rev 字符串，并加 e2e 回归断言）；新增 `utils/text.ts` 清理同窗画面/关键画面的 OCR 0/1 噪声（仅展示层，原文保留）；同窗画面过长默认 3 行可展开。",
-            "**新增页面：** 实现 `/handout/:id` 配套讲义书页（封面、目录、章节、关键帧、原文、自测、下载 HTML/Word/Markdown、打印/存 PDF）与 `/assistant` AI 助教页（答疑评议、可选同学回答评议、N 天学习计划、五角色评议卡片）；顶栏新增“AI 助教”，工作台与视频卡片新增“配套讲义”入口；两页在 1366 宽与窄屏下响应式、无 console.error。",
-            "**前端回归：** 编写/维护 `web/scripts/ui-e2e.mjs` 真实套件 26/26 与 mock 套件 28/28；`vue-tsc`、`vite build` 通过；保存 `real-*.png` 与 e2e 报告；扩展 `ui-capture.mjs` 走查新页面（讲义 4 章/4 帧/3 下载；答疑 5 角色/4 证据卡；计划 7 天/30 自测）。",
+            "**新增页面：** 实现 `/handout/:id` 配套讲义书页（封面、目录、章节、关键帧、原文、自测、下载 HTML/Word/Markdown、打印/存 PDF）与 `/assistant` AI 助教页（问候语 +「问一句」/「排个计划」、可选同学回答评议、N 天学习计划、五角色折叠评议面板）；顶栏新增“AI 助教”，工作台与视频卡片新增“配套讲义”入口；两页在 1366 宽与窄屏下响应式、无 console.error。",
+            "**前端回归：** 编写/维护 `web/scripts/ui-e2e.mjs` 真实套件 26/26 与 mock 套件 28/28；`vue-tsc`、`vite build` 通过；保存 `real-*.png` 与 e2e 报告；扩展 `ui-capture.mjs` 走查新页面（讲义 4 章/4 帧/3 下载；答疑 5 角色/3 条出处；计划 7 天/复盘日）。",
         ],
         "files": [
             "`web/src/views/{LibraryView,WatchView,HandoutView,AssistantView,ExperimentsView}.vue`、`web/src/components/{AgentPanel,AppHeader,EvidenceCard,VideoCard}.vue`、`web/src/utils/text.ts`、`web/src/api.ts`、`web/src/types.ts`、`web/src/style.css`",
@@ -365,7 +365,7 @@ PEOPLE = {
             "`node web/scripts/ui-e2e.mjs --suite real --base http://127.0.0.1:8000 ...` → 26/26：URL 自动检索、seek 误差 0 ms、关键帧加载、IME、过期响应、刷新封面回归。",
             "`node web/scripts/ui-e2e.mjs --suite mock --base http://127.0.0.1:8010 ...` → 28/28：单通道禁用、空结果、筛选/展开/查看视频、重试轮询、上传缓存。",
             "390 px 视口 CDP 实测 `innerWidth=390 / scrollWidth=390`；三页无横向溢出；截图逐页核对。",
-            "新页面浏览器走查：`/handout/demo` 4 章 / 4 关键帧 / 5 目录项 / 3 个下载；`/assistant` 答疑评议 5 角色 / 4 张证据卡，学习计划 7 天 / 5 角色 / 30 个自测；均无页面 JS 异常。",
+            "新页面浏览器走查：`/handout/demo` 4 章 / 4 关键帧 / 5 目录项 / 3 个下载 / 6 道自测；`/assistant` 五角色折叠核对 / 3 条出处，学习计划 7 天 / 5 角色 / 4 个学习日 + 3 个复盘日；均无页面 JS 异常。",
         ],
         "problems": [
             "**刷新后真实封面丢失。** 点“刷新”后真实首帧退回“李/N/从/模”占位字；排查发现 `watch(() => [id, active_rev])` 每次返回新数组、列表刷新必触发，把 ready 清成 false，而 `<video>` 并未重载（loadeddata 不再触发）。改为监听 `id@rev` 字符串，并加回归断言；刷新前后 coversReady 5/5。",

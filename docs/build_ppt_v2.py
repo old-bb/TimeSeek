@@ -517,19 +517,19 @@ def s_new():
     txt(sl, 0.94, 2.28, 5.3, 0.3, "新增 01　配套讲义 · 视频 → 一本书", size=12.8, bold=True, color=VERM, font=SANS)
     txt(sl, 0.94, 2.6, 5.35, 0.3, "严格抽取：按课件页成章；课件原文 + 老师原话 + 关键帧；不生成、不改写。", size=8.0, color=MUTED, font=SANS)
     pic(sl, SHOT / "real-handout.png", 0.95, 2.92, 4.95, 2.78, bg=None)
-    txt(sl, 0.95, 5.73, 5.3, 0.22, "真实后端 /handout/demo：4 章 · 4 张关键帧 · 8 道配套自测", size=7.2, color=MUTED, font=SANS)
-    txt(sl, 0.95, 5.98, 5.32, 0.5, "· 下载 HTML（自包含，可打印 PDF）/ Word / Markdown\n· 每章附自测；所有原文可回原片 / 讲义核对", size=8.0, color=INK2, font=SANS, line_spacing=1.28)
+    txt(sl, 0.95, 5.73, 5.3, 0.22, "真实后端 /handout/demo：4 章 · 4 张关键帧 · 6 道配套自测", size=7.2, color=MUTED, font=SANS)
+    txt(sl, 0.95, 5.98, 5.32, 0.5, "· 下载 HTML（自包含，可打印 PDF）/ Word / Markdown\n· 书末 6 道自测；所有原文可回原片核对", size=8.0, color=INK2, font=SANS, line_spacing=1.28)
 
     # right: multi-agent assistant
     card(sl, 6.66, 2.16, 5.78, 4.38, fill=SURFACE)
     txt(sl, 6.88, 2.28, 5.3, 0.3, "新增 02　AI 助教 · 多智能体评议", size=12.8, bold=True, color=VERM, font=SANS)
     txt(sl, 6.88, 2.6, 5.38, 0.3, "5 个本地角色：检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席。", size=7.8, color=MUTED, font=SANS)
     pic(sl, SHOT / "real-assistant-qa-result.png", 6.89, 2.92, 4.95, 2.78, bg=None)
-    txt(sl, 6.89, 5.73, 5.3, 0.22, "真实后端 /assistant：评议结论 + 原文摘录式回答 + 下一步建议", size=7.2, color=MUTED, font=SANS)
+    txt(sl, 6.89, 5.73, 5.3, 0.22, "真实后端 /assistant：原文回答 + 视频出处 + 下一步建议", size=7.2, color=MUTED, font=SANS)
     txt(sl, 6.89, 5.98, 5.34, 0.5, "· 答疑只摘录原文；附同学回答 → 逐条评议（覆盖/引用/缺漏）\n· 学习计划：N 天 × M 分钟 → 按章排 + 预算检查；无证据即拒答", size=8.0, color=INK2, font=SANS, line_spacing=1.28)
 
     txt(sl, 0.78, 6.66, 11.8, 0.26, "边界：本地规则智能体、不接 LLM；讲义是“原文编排”，不是教师官方教材——两条都保持证据可追溯、可回原片核对。", size=8.4, color=MUTED, font=SANS)
-    set_notes(sl, "【约 35 秒 · 汇报人一 · 产品功能 · 新增】\n查到之后，还要能学完：我们加了两个扩展功能。\n第一，配套讲义：把视频按课件页编排成一本书，每章有课件原文、老师原话、关键帧和配套自测，可下载 HTML（可打印 PDF）/ Word / Markdown；严格抽取、不生成、不改写。\n第二，AI 助教：5 个本地角色——检索员、课程助教、事实核查员、学习规划师、评议主席；答疑只摘录原文，附上同学回答会逐条评议；还能按 N 天 × 每天 M 分钟生成学习计划，检查章节覆盖和预算；无证据就拒答。\n边界：本地规则智能体、不是 LLM；讲义是原文编排、不是教师官方教材。")
+    set_notes(sl, "【约 35 秒 · 汇报人一 · 产品功能 · 新增】\n查到之后，还要能学完：我们加了两个扩展功能。\n第一，配套讲义：把视频按课件页编排成一本“书”——封面、目录、章节扉页、课件原页、原文段落，书末有 6 道配套自测；可下载 HTML（可打印 PDF）/ Word / Markdown；严格抽取、不生成、不改写。\n第二，AI 助教：页面以“今天怎么样？”开场，只留“问一句 / 排个计划”两个入口；5 个本地角色——检索员、课程助教、事实核查员、学习规划师、评议主席，收在“助教团核对过”的折叠面板里；答疑只摘录原文，附上同学回答会逐条评议；还能按 N 天 × 每天 M 分钟生成学习计划，检查章节覆盖和预算；无证据就拒答。\n边界：本地规则智能体、不是 LLM；讲义是原文编排、不是教师官方教材。")
 
 
 # ================================================================ 11 demo (now page 12)

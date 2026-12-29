@@ -2,7 +2,7 @@
   "suite": "mock",
   "base": "http://127.0.0.1:8010",
   "tag": "mock",
-  "generated_at": "2026-12-29T09:32:04.374Z",
+  "generated_at": "2026-12-29T10:45:57.632Z",
   "passed": 28,
   "failed": 0,
   "pageErrors": [],
@@ -116,7 +116,7 @@
     {
       "name": "重试后 UI 先出现排队/解析中状态（1s 轮询）",
       "ok": true,
-      "detail": "1ms:is-failed → 266ms:is-queued → 1882ms:is-processing → 2684ms:is-processing → 3786ms:is-processing → 4866ms:is-processing → 5669ms:is-processing → 6750ms:is-ready"
+      "detail": "1ms:is-failed → 265ms:is-queued → 1628ms:is-processing → 2702ms:is-processing → 3767ms:is-processing → 4862ms:is-processing → 5685ms:is-processing → 6769ms:is-ready"
     },
     {
       "name": "重试任务轮询到 ready 后卡片自动变为可打开",

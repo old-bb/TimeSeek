@@ -78,7 +78,7 @@ def test_qa_panel_is_extractive_and_has_five_local_agents(env):
     qa = r.json()
     assert qa["mode"] == "qa" and qa["final"]["verdict"] == "pass"
     assert "证据充分" in qa["final"]["verdict_label"]
-    assert "只摘录" in qa["final"]["answer"] and "早停 Early Stopping" in qa["final"]["answer"]
+    assert "《测试视频》" in qa["final"]["answer"] and "早停 Early Stopping" in qa["final"]["answer"]
     assert len(qa["evidence"]) >= 1 and qa["evidence"][0]["evidence_id"] == "E1"
     assert qa["final"]["next_step"]["chapter"] == 1
     assert [a["name"] for a in qa["agents"]] == ["检索员", "课程助教", "事实核查员", "学习规划师", "评议主席"]
@@ -110,7 +110,7 @@ def test_qa_student_review_and_abstention(env):
     assert r3.status_code == 200
     qa3 = r3.json()
     assert qa3["final"]["verdict"] == "reject"
-    assert "不编造" in qa3["final"]["answer"]
+    assert "不乱猜" in qa3["final"]["answer"]
     assert "拒答" in qa3["final"]["verdict_label"]
 
     assert c.post("/api/assistant/qa", json={"query": "  "}).status_code == 422

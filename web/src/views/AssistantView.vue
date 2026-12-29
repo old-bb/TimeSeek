@@ -2,23 +2,21 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { errorInfo, listVideos, runAssistantPlan, runAssistantQA } from '../api'
-import type { PlanResponse, QAResponse, SearchMode, StudentReview, Video } from '../types'
+import type { AssistantEvidence, PlanDay, PlanResponse, QAResponse, SearchMode, StudentReview, Video } from '../types'
 import AgentPanel from '../components/AgentPanel.vue'
 import Icon from '../components/Icon.vue'
 
 /**
- * AI 助教 · 多智能体评议：
- * 两个模式共用一组本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）。
- * - 答疑评议：只摘录/引用视频原文；可选附“同学回答”，由智能体评议其证据覆盖。
- * - 学习计划：按视频课件页与老师原话生成 N 天计划，并检查覆盖与时间预算。
- * 不调用外部大模型、不联网；页面只负责表单、结果展示与到讲义/原片的跳转。
+ * 学习助手：问问题 / 排学习计划。
+ * 页面只呈现用户关心的三件事：怎么回答、出处在哪里、下一步做什么。
+ * 多角色核对收在“他们各自怎么说”的折叠里；证据与“不编造”由后端保证。
  */
 type Tab = 'qa' | 'plan'
 
 const route = useRoute()
 const tab = ref<Tab>(route.query.tab === 'plan' ? 'plan' : 'qa')
 const videos = ref<Video[]>([])
-const videoLoadError = ref('')
+const videoError = ref('')
 const selectedVideo = ref('')
 const readyVideos = computed(() => videos.value.filter((v) => !!v.active_rev))
 
@@ -38,31 +36,24 @@ const planError = ref('')
 const planResult = ref<PlanResponse | null>(null)
 let planController: AbortController | null = null
 
-const examples = [
-  'Early Stopping 是什么？',
-  '为什么训练效果变好，换一批数据反而差了？',
-  '校园停车费是多少？',
-]
+const examples = ['Early Stopping 是什么？', '为什么训练效果变好，换一批数据反而差了？', '早停时保留哪一版模型？']
 
-const selectedLabel = computed(() => {
-  if (!selectedVideo.value) return '全部已就绪视频（按最佳证据）'
-  return readyVideos.value.find((v) => v.id === selectedVideo.value)?.name || ''
-})
+const greeting = (() => {
+  const h = new Date().getHours()
+  return h < 11 ? '早上好' : h < 18 ? '下午好' : '晚上好'
+})()
 const planVideoId = computed(() => selectedVideo.value || readyVideos.value[0]?.id || '')
 
 async function loadVideos(): Promise<void> {
-  videoLoadError.value = ''
+  videoError.value = ''
   try {
     const res = await listVideos()
     videos.value = res.items || []
     const preferred = readyVideos.value.find((v) => v.name.includes('早停')) || readyVideos.value[0]
     selectedVideo.value = preferred?.id || ''
-    if (tab.value === 'plan' && !selectedVideo.value) {
-      planError.value = '还没有已就绪的视频，请先到视频库导入并等待解析。'
-    }
+    if (readyVideos.value.length === 0) planError.value = '视频库还没有可用的视频。'
   } catch (err) {
-    const info = errorInfo(err)
-    videoLoadError.value = info.message
+    videoError.value = errorInfo(err).message
   }
 }
 
@@ -70,22 +61,18 @@ function chooseExample(q: string): void {
   query.value = q
   qaError.value = ''
 }
-
 function switchTab(next: Tab): void {
   tab.value = next
-  if (next === 'plan' && !selectedVideo.value) {
-    selectedVideo.value = readyVideos.value[0]?.id || ''
-  }
+  if (next === 'plan' && !selectedVideo.value) selectedVideo.value = readyVideos.value[0]?.id || ''
 }
-
 function errorMessage(err: unknown): string {
-  return errorInfo(err).message || '请求失败，请稍后重试。'
+  return errorInfo(err).message || '出了点小问题，再试一次吧。'
 }
 
 async function submitQA(): Promise<void> {
   const q = query.value.trim()
   if (!q) {
-    qaError.value = '先输入一个你想问的问题（1–200 字）。'
+    qaError.value = '先写一句你想问的问题吧。'
     return
   }
   qaError.value = ''
@@ -95,13 +82,7 @@ async function submitQA(): Promise<void> {
   qaResult.value = null
   try {
     qaResult.value = await runAssistantQA(
-      {
-        query: q,
-        video_id: selectedVideo.value || undefined,
-        student_answer: studentAnswer.value.trim() || undefined,
-        mode: mode.value,
-        top_k: 5,
-      },
+      { query: q, video_id: selectedVideo.value || undefined, student_answer: studentAnswer.value.trim() || undefined, mode: mode.value, top_k: 3 },
       qaController.signal,
     )
   } catch (err) {
@@ -113,17 +94,17 @@ async function submitQA(): Promise<void> {
 
 async function submitPlan(): Promise<void> {
   if (!planVideoId.value) {
-    planError.value = '请先选择一个已就绪的视频。'
+    planError.value = '先选一个视频吧。'
     return
   }
   const days = Number(dayCount.value)
   const minutes = Number(minutesPerDay.value)
   if (!Number.isFinite(days) || days < 1 || days > 30) {
-    planError.value = '天数须为 1–30 的整数。'
+    planError.value = '天数写 1–30 天之间。'
     return
   }
   if (!Number.isFinite(minutes) || minutes < 10 || minutes > 240) {
-    planError.value = '每天分钟数须为 10–240。'
+    planError.value = '每天分钟数写 10–240 之间。'
     return
   }
   planError.value = ''
@@ -133,12 +114,7 @@ async function submitPlan(): Promise<void> {
   planResult.value = null
   try {
     planResult.value = await runAssistantPlan(
-      {
-        video_id: planVideoId.value,
-        days: Math.round(days),
-        minutes_per_day: Math.round(minutes),
-        goal: goal.value.trim() || '期末速成',
-      },
+      { video_id: planVideoId.value, days: Math.round(days), minutes_per_day: Math.round(minutes), goal: goal.value.trim() || '期末速成' },
       planController.signal,
     )
   } catch (err) {
@@ -148,8 +124,54 @@ async function submitPlan(): Promise<void> {
   }
 }
 
-function watchSearchLink(videoId: string, q: string): string {
-  return `/watch/${encodeURIComponent(videoId)}?q=${encodeURIComponent(q)}&mode=fusion`
+/* ---------- QA display helpers (no extra content, only friendlier framing) ---------- */
+const answerHeading = computed(() => {
+  const r = qaResult.value
+  if (!r) return ''
+  if (r.student_review) return '助教的参考回答'
+  if (r.final.tone === 'good') return '视频里是这样说的'
+  if (r.final.tone === 'warn') return '只找到一点线索'
+  return '视频里没有提到'
+})
+const sourceCards = computed<AssistantEvidence[]>(() => qaResult.value?.evidence.slice(0, 3) || [])
+const nextChapterLink = computed(() => {
+  const r = qaResult.value
+  if (!r) return '/'
+  const vid = r.evidence[0]?.video_id || r.video_id || selectedVideo.value || ''
+  const ch = r.final.next_step.chapter
+  return `/handout/${encodeURIComponent(vid)}${ch ? `#ch${ch}` : ''}`
+})
+const nextChapterLabel = computed(() => {
+  const r = qaResult.value
+  if (!r) return ''
+  if (r.final.next_step.chapter) return `读第 ${r.final.next_step.chapter} 章「${r.final.next_step.title}」`
+  return '打开配套讲义'
+})
+const studentFeedback = computed(() => {
+  const sr = qaResult.value?.student_review
+  if (!sr) return null
+  const title =
+    sr.verdict === 'supported'
+      ? '这份回答，视频能支持'
+      : sr.verdict === 'partial'
+        ? '方向对，但还可以更完整'
+        : sr.verdict === 'unsupported'
+          ? '这份回答，和视频对不上'
+          : '这段视频里没有足够依据判断'
+  const line =
+    sr.verdict === 'supported'
+      ? '主要内容都能在视频原文里找到依据。'
+      : sr.verdict === 'partial'
+        ? '部分内容对得上，不过还有些地方可以补。'
+        : sr.verdict === 'unsupported'
+          ? '和视频原文对得上的内容不多，建议回看后再答。'
+          : '先确认问题是不是属于这段视频，再作判断。'
+  return { sr, title, line }
+})
+const studentTone = (sr: StudentReview) => `tone-${sr.tone}`
+
+function searchLink(q: string, videoId?: string): string {
+  return `/watch/${encodeURIComponent(videoId || selectedVideo.value)}?q=${encodeURIComponent(q)}&mode=fusion`
 }
 function watchLink(videoId: string): string {
   return `/watch/${encodeURIComponent(videoId)}`
@@ -157,22 +179,27 @@ function watchLink(videoId: string): string {
 function handoutLink(videoId: string, chapter?: number | null): string {
   return `/handout/${encodeURIComponent(videoId)}${chapter ? `#ch${chapter}` : ''}`
 }
-function handoutForNext(next: { chapter: number | null } | undefined | null): string {
-  const vid = qaResult.value?.evidence[0]?.video_id || selectedVideo.value || readyVideos.value[0]?.id || ''
-  return vid ? handoutLink(vid, next?.chapter ?? null) : '/'
-}
-function evidenceLink(e: { video_id: string }, q: string): string {
-  return watchSearchLink(e.video_id, q)
-}
-function studentTone(sr: StudentReview): string {
-  return `tone-${sr.tone}`
-}
-function planTaskLink(chapter: number | null): string {
-  return handoutLink(planResult.value?.video.id || planVideoId.value, chapter)
+function sourceWatchLink(e: AssistantEvidence, q: string): string {
+  return searchLink(q, e.video_id)
 }
 
-watch(tab, (t) => {
-  if (t === 'plan' && !selectedVideo.value) selectedVideo.value = readyVideos.value[0]?.id || ''
+/* ---------- plan display helpers ---------- */
+function dayHeading(day: PlanDay): string {
+  if (day.kind === 'review') return '复盘与自测'
+  const nums = day.tasks.map((t) => t.chapter).filter((x): x is number => typeof x === 'number')
+  return nums.length > 1 ? `第 ${nums[0]}–${nums[nums.length - 1]} 章` : `第 ${nums[0]} 章`
+}
+function dayTestCount(day: PlanDay): number {
+  return day.tasks.reduce((n, t) => n + t.self_test.length, 0)
+}
+const planVideo = computed(() => planResult.value?.video.id || planVideoId.value)
+const tight = computed(() => planResult.value?.final.verdict === 'tight')
+
+watch([selectedVideo], () => {
+  qaResult.value = null
+  planResult.value = null
+  qaError.value = ''
+  planError.value = ''
 })
 onMounted(loadVideos)
 </script>
@@ -180,348 +207,177 @@ onMounted(loadVideos)
 <template>
   <main class="assistant-page">
     <div class="assistant-wrap">
-      <header class="assistant-hero">
-        <p class="hero-kicker">TimeSeek 知识时光机 · AI 助教</p>
-        <h1>不是让大模型自由发挥，<br />而是让五个角色围着证据开会。</h1>
-        <p class="hero-sub">
-          答疑评议 / 学习计划　·　本地离线　·　不接外部大模型　·　每条结论都能回到原片或配套讲义
-        </p>
-        <div class="policy-bar">
-          <Icon name="shield-check" :size="15" />
-          <span>
-            本地规则多智能体：检索员、课程助教、事实核查员、学习规划师、评议主席；回答只摘录/引用视频原文，无充分证据就拒答或只给线索。
-          </span>
-        </div>
+      <header class="greet">
+        <p class="greet-kicker">TimeSeek 学习助手</p>
+        <h1>{{ greeting }}，今天怎么样？</h1>
+        <p class="greet-sub">想弄懂哪句话，或者让我帮你排个复习计划？</p>
       </header>
 
-      <div class="assistant-tabs" role="tablist" aria-label="AI 助教模式">
-        <button
-          type="button"
-          role="tab"
-          class="assistant-tab"
-          :class="{ 'is-active': tab === 'qa' }"
-          :aria-selected="tab === 'qa'"
-          @click="switchTab('qa')"
-        >
-          <span class="tab-no">01</span>
-          <span class="tab-copy"><b>答疑评议</b><small>回答同学问题 · 可附同学回答一起评</small></span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="assistant-tab"
-          :class="{ 'is-active': tab === 'plan' }"
-          :aria-selected="tab === 'plan'"
-          @click="switchTab('plan')"
-        >
-          <span class="tab-no">02</span>
-          <span class="tab-copy"><b>学习计划</b><small>N 天速成 · 按课件页与老师原话排</small></span>
-        </button>
+      <div class="mode-switch" role="tablist" aria-label="学习助手模式">
+        <button type="button" role="tab" class="mode-tab" :class="{ 'is-active': tab === 'qa' }" :aria-selected="tab === 'qa'" @click="switchTab('qa')">问一句</button>
+        <button type="button" role="tab" class="mode-tab" :class="{ 'is-active': tab === 'plan' }" :aria-selected="tab === 'plan'" @click="switchTab('plan')">排个计划</button>
       </div>
 
-      <p v-if="videoLoadError" class="banner-error">
-        <Icon name="alert-circle" :size="15" /> 视频库载入失败：{{ videoLoadError }}
-        <button type="button" class="text-btn" @click="loadVideos">重试</button>
-      </p>
+      <p v-if="videoError" class="inline-error">视频库没加载出来：{{ videoError }} <button type="button" class="text-btn" @click="loadVideos">再试一次</button></p>
 
-      <div class="context-bar">
-        <label for="assistant-video" class="context-label">学习视频</label>
-        <select id="assistant-video" v-model="selectedVideo" class="select">
-          <option v-if="tab === 'qa'" value="">全部已就绪视频（按最佳证据回答）</option>
+      <div v-if="readyVideos.length" class="video-line">
+        <span>在</span>
+        <select id="assistant-video" v-model="selectedVideo" class="video-select" aria-label="选择视频">
           <option v-for="v in readyVideos" :key="v.id" :value="v.id">{{ v.name }}</option>
         </select>
-        <span class="context-note">
-          {{ tab === 'qa' ? `当前检索范围：${selectedLabel}` : '学习计划按单个视频的课件页 / 老师原话编排' }}
-        </span>
+        <span>里</span>
       </div>
+      <p v-else-if="!videoError" class="inline-error">视频库还没有可用的视频，先去<a href="/">视频库</a>导入一段吧。</p>
 
-      <!-- ================= 答疑评议 ================= -->
+      <!-- ================= 问一句 ================= -->
       <template v-if="tab === 'qa'">
-        <section class="panel form-panel" aria-label="答疑评议输入">
-          <div class="panel-head">
-            <span class="panel-step">Q</span>
-            <div>
-              <h2>问一个同学会问的问题</h2>
-              <p>可附上“同学的回答”，让智能体顺便评议这份回答有没有依据。</p>
+        <section class="ask-card" aria-label="提问">
+          <textarea
+            v-model="query"
+            class="ask-input"
+            rows="2"
+            maxlength="200"
+            placeholder="比如：Early Stopping 是什么？"
+            aria-label="你的问题"
+            @keydown.ctrl.enter="submitQA"
+          ></textarea>
+          <div class="ask-bar">
+            <div class="examples">
+              <button v-for="ex in examples" :key="ex" type="button" class="example-chip" @click="chooseExample(ex)">{{ ex }}</button>
+            </div>
+            <div class="ask-actions">
+              <select v-model="mode" class="tiny-select" aria-label="找法">
+                <option value="fusion">声音 + 画面</option>
+                <option value="asr">只听声音</option>
+                <option value="ocr">只看画面</option>
+                <option value="keyword">只按字面</option>
+              </select>
+              <button type="button" class="ask-btn" :disabled="qaLoading" @click="submitQA">
+                {{ qaLoading ? '正在翻视频…' : '问助教' }}
+                <Icon v-if="!qaLoading" name="arrow-right" :size="15" />
+              </button>
             </div>
           </div>
-          <div class="example-row">
-            <span class="example-label">试试：</span>
-            <button
-              v-for="ex in examples"
-              :key="ex"
-              type="button"
-              class="example-chip"
-              @click="chooseExample(ex)"
-            >
-              {{ ex }}
-            </button>
-          </div>
-          <label class="field">
-            <span class="field-label">问题 <em>{{ query.length }}/200</em></span>
-            <textarea
-              v-model="query"
-              class="textarea"
-              rows="3"
-              maxlength="200"
-              placeholder="例如：Early Stopping 是什么？ / 为什么训练效果变好，换一批数据反而差了？"
-              @keydown.ctrl.enter="submitQA"
-            ></textarea>
-          </label>
-          <div class="qa-form-grid">
-            <label class="field">
-              <span class="field-label">同学的回答（可选，≤2000 字）<em>填了就会出现“对同学回答的评议”</em></span>
-              <textarea
-                v-model="studentAnswer"
-                class="textarea"
-                rows="4"
-                maxlength="2000"
-                placeholder="把同学的回答贴进来，例如：早停就是 Early Stopping，耐心值是 5，连续 5 轮没有改善就停下来……"
-              ></textarea>
-            </label>
-            <div class="qa-side">
-              <label class="field">
-                <span class="field-label">检索模式</span>
-                <select v-model="mode" class="select">
-                  <option value="fusion">语音 + 画面 fusion（默认）</option>
-                  <option value="asr">仅语音 asr</option>
-                  <option value="ocr">仅画面 ocr</option>
-                  <option value="keyword">关键词 keyword</option>
-                </select>
-              </label>
-              <div class="side-note">
-                <b>无答案会怎样？</b>
-                <p>检索不到充分证据时，助教不编答案；只展示最接近的线索（如果有），并说明为什么不能确定。</p>
-              </div>
-            </div>
-          </div>
-          <div class="form-foot">
-            <button type="button" class="btn btn-primary" :disabled="qaLoading" @click="submitQA">
-              <span v-if="qaLoading" class="spinner" aria-hidden="true"></span>
-              <Icon v-else name="sparkles" :size="16" />
-              {{ qaLoading ? '正在评议…' : '让 5 个智能体评议' }}
-            </button>
-            <span class="form-hint">Ctrl + Enter 也可提交　·　本页不调用任何外部服务</span>
-          </div>
-          <p v-if="qaError" class="form-error"><Icon name="alert-circle" :size="14" />{{ qaError }}</p>
         </section>
 
+        <details class="extra" :open="!!studentAnswer">
+          <summary>或者，也想让我看看同学的回答？</summary>
+          <textarea v-model="studentAnswer" class="extra-input" rows="3" maxlength="2000" placeholder="把同学的回答贴在这里，我会顺带说说哪里对得上、哪里还可以补。"></textarea>
+        </details>
+
+        <p v-if="qaError" class="inline-error">{{ qaError }}</p>
+
         <section v-if="qaResult" class="result-area" aria-live="polite">
-          <div class="verdict-banner" :class="`tone-${qaResult.final.tone}`">
-            <div>
-              <p class="verdict-kicker">评议结论 · {{ qaResult.generated_label }}</p>
-              <h2>{{ qaResult.final.verdict_label }}</h2>
+          <article class="answer-card" :class="`tone-${qaResult.final.tone}`">
+            <p class="answer-kicker">{{ answerHeading }}</p>
+            <div class="answer-body">{{ qaResult.final.answer }}</div>
+            <div class="answer-links">
+              <router-link v-if="nextChapterLink" :to="nextChapterLink" class="text-link">{{ nextChapterLabel }} <span aria-hidden="true">→</span></router-link>
+              <router-link v-if="qaResult.evidence.length" :to="sourceWatchLink(qaResult.evidence[0], qaResult.query)" class="text-link is-muted">回看这段原片 <span aria-hidden="true">→</span></router-link>
             </div>
-            <span class="verdict-seal">5 AGENTS</span>
-          </div>
+          </article>
 
-          <section class="answer-block">
-            <div class="block-head">
-              <h3>多智能体参考回答 <small>只摘录原文 · 不含生成式补写</small></h3>
-              <span class="generated-note">本地规则 · 可复现</span>
+          <section v-if="studentFeedback" class="feedback-card" :class="studentTone(studentFeedback.sr)">
+            <div class="feedback-head">
+              <span class="feedback-mark" aria-hidden="true">{{ studentFeedback.sr.verdict === 'supported' ? '✓' : studentFeedback.sr.verdict === 'partial' ? '~' : '!' }}</span>
+              <h3>{{ studentFeedback.title }}</h3>
             </div>
-            <pre class="answer-text">{{ qaResult.final.answer }}</pre>
-            <p class="answer-disclaimer">
-              相似度只用于排序，不是正确概率；请点击下方证据卡或到原片核对。{{ qaResult.caveats.join(' ') }}
-            </p>
+            <p class="feedback-line">{{ studentFeedback.line }}</p>
+            <ul v-if="studentFeedback.sr.missing_clauses.length || studentFeedback.sr.unsupported_terms.length" class="feedback-list">
+              <li v-for="(m, i) in studentFeedback.sr.missing_clauses.slice(0, 2)" :key="i">还可以提到：{{ m }}</li>
+              <li v-if="studentFeedback.sr.unsupported_terms.length">视频里没出现这些词：{{ studentFeedback.sr.unsupported_terms.join('、') }}</li>
+            </ul>
+            <p class="feedback-meta">和原文重合约 {{ studentFeedback.sr.coverage }}% · {{ studentFeedback.sr.has_citation ? '引用了时间/页码' : '没有引用时间/页码' }}</p>
           </section>
 
-          <section
-            v-if="qaResult.student_review"
-            class="review-block"
-            :class="studentTone(qaResult.student_review)"
-          >
-            <div class="review-head">
-              <div>
-                <p class="verdict-kicker">对“同学回答”的评议</p>
-                <h3>{{ qaResult.student_review.verdict_label }}</h3>
-              </div>
-              <div class="review-metrics">
-                <span>原文覆盖 <b>{{ qaResult.student_review.coverage }}%</b></span>
-                <span>问题相关 <b>{{ qaResult.student_review.question_recall }}%</b></span>
-                <span>引用时间/页码 <b>{{ qaResult.student_review.has_citation ? '有' : '无' }}</b></span>
-              </div>
-            </div>
-            <p class="review-summary">{{ qaResult.student_review.summary }}</p>
-            <div class="review-lists">
-              <div v-if="qaResult.student_review.missing_clauses.length">
-                <b>还没覆盖的证据要点：</b>
-                <ul>
-                  <li v-for="(m, i) in qaResult.student_review.missing_clauses" :key="i">{{ m }}</li>
-                </ul>
-              </div>
-              <div v-if="qaResult.student_review.unsupported_terms.length">
-                <b>证据里没出现的术语：</b>
-                <span class="unsupported-term" v-for="t in qaResult.student_review.unsupported_terms" :key="t">{{ t }}</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="next-step">
-            <div>
-              <p class="verdict-kicker">下一步学习建议 · 学习规划师</p>
-              <p class="next-text">{{ qaResult.final.next_step.text }}</p>
-            </div>
-            <div class="next-actions">
-              <router-link
-                v-if="qaResult.final.next_step.chapter"
-                :to="handoutForNext(qaResult.final.next_step)"
-                class="btn btn-primary btn-sm"
-              >
-                <Icon name="list" :size="14" /> 打开配套讲义第 {{ qaResult.final.next_step.chapter }} 章
-              </router-link>
-              <router-link
-                v-if="qaResult.evidence.length"
-                :to="watchSearchLink(qaResult.evidence[0].video_id, qaResult.query)"
-                class="btn btn-secondary btn-sm"
-              >
-                <Icon name="search" :size="14" /> 回工作台看原片
-              </router-link>
-            </div>
-          </section>
-
-          <section v-if="qaResult.evidence.length" class="evidence-area">
-            <div class="block-head">
-              <h3>证据卡 <small>{{ qaResult.evidence.length }} 条候选 · 点时间可回原片</small></h3>
-              <span class="generated-note">{{ qaResult.mode_used }} 模式</span>
-            </div>
-            <div class="evidence-grid">
-              <article v-for="(e, ei) in qaResult.evidence" :key="e.evidence_id" class="evidence-item" :class="ei === 0 ? `status-${e.status}` : 'status-candidate'">
-                <div class="evidence-top">
-                  <span class="evidence-id">{{ e.evidence_id }}</span>
-                  <span class="evidence-time">{{ e.time }}</span>
-                  <span class="evidence-src">{{ e.source === 'ocr' ? '画面 OCR' : '语音 ASR' }}</span>
-                  <span class="evidence-status">{{ ei === 0 ? (e.status === 'ok' ? '证据充分' : e.status === 'weak' ? '弱证据' : '空') : '候选' }}</span>
-                  <span class="evidence-score">{{ e.score.toFixed(3) }}</span>
+          <section v-if="sourceCards.length" class="sources">
+            <h3>视频出处</h3>
+            <div class="source-list">
+              <article v-for="e in sourceCards" :key="e.evidence_id" class="source-row">
+                <router-link :to="sourceWatchLink(e, qaResult.query)" class="source-time">{{ e.time }}</router-link>
+                <div class="source-copy">
+                  <p class="source-quote">{{ e.text }}</p>
                 </div>
-                <p class="evidence-video">{{ e.video_name }} · {{ e.time_range }}</p>
-                <p class="evidence-text">{{ e.text }}</p>
-                <p v-if="e.companion" class="evidence-companion"><b>同窗{{ e.companion_label }}：</b>{{ e.companion }}</p>
-                <div class="evidence-links">
-                  <router-link :to="evidenceLink(e, qaResult.query)" class="evidence-link">回工作台看原片 →</router-link>
-                  <router-link :to="handoutLink(e.video_id)" class="evidence-link">打开该视频的配套讲义 →</router-link>
-                </div>
+                <router-link :to="sourceWatchLink(e, qaResult.query)" class="source-go" :aria-label="`回看 ${e.time} 的原片`">回看 <span aria-hidden="true">→</span></router-link>
               </article>
             </div>
-            <p v-if="qaResult.per_video.length > 1" class="per-video-note">
-              检索范围：{{ qaResult.per_video.map((p) => `${p.name}（${p.status}，${p.hits} 条）`).join('；') }}
-            </p>
           </section>
 
           <AgentPanel :agents="qaResult.agents" :consensus="qaResult.consensus" :dissent="qaResult.dissent" />
-          <p class="policy-foot">{{ qaResult.policy }}</p>
         </section>
       </template>
 
-      <!-- ================= 学习计划 ================= -->
+      <!-- ================= 排个计划 ================= -->
       <template v-else>
-        <section class="panel form-panel" aria-label="学习计划输入">
-          <div class="panel-head">
-            <span class="panel-step">P</span>
-            <div>
-              <h2>把一门课，拆成每天能完成的小任务</h2>
-              <p>按视频的课件页与老师原话排计划；每个任务都能回到讲义章节或原片时间段。</p>
-            </div>
-          </div>
-          <div class="plan-form-grid">
-            <label class="field">
-              <span class="field-label">距离考试还有几天</span>
-              <input v-model.number="dayCount" class="input" type="number" min="1" max="30" step="1" />
+        <section class="ask-card plan-card" aria-label="学习计划设置">
+          <div class="plan-fields">
+            <label class="plan-field">
+              <span>还有几天</span>
+              <div class="number-box"><input v-model.number="dayCount" type="number" min="1" max="30" step="1" :disabled="planLoading" aria-label="还有几天" /><em>天</em></div>
             </label>
-            <label class="field">
-              <span class="field-label">每天可学多少分钟</span>
-              <input v-model.number="minutesPerDay" class="input" type="number" min="10" max="240" step="5" />
+            <label class="plan-field">
+              <span>每天能学</span>
+              <div class="number-box"><input v-model.number="minutesPerDay" type="number" min="10" max="240" step="5" :disabled="planLoading" aria-label="每天多少分钟" /><em>分钟</em></div>
             </label>
-            <label class="field">
-              <span class="field-label">学习目标（可选）</span>
-              <input v-model="goal" class="input" type="text" maxlength="80" placeholder="期末速成" />
+            <label class="plan-field is-wide">
+              <span>这次想达到</span>
+              <input v-model="goal" type="text" maxlength="80" class="goal-input" placeholder="期末速成" :disabled="planLoading" aria-label="学习目标" />
             </label>
           </div>
-          <div class="plan-note">
-            <Icon name="info" :size="14" />
-            <span>计划按视频页数、原片时长与内容量自动估算，<b>不是教师官方安排</b>，也不猜测考试范围；可按自己的考试范围与作息调整数字后重新生成。</span>
-          </div>
-          <div class="form-foot">
-            <button type="button" class="btn btn-primary" :disabled="planLoading" @click="submitPlan">
-              <span v-if="planLoading" class="spinner" aria-hidden="true"></span>
-              <Icon v-else name="target" :size="16" />
-              {{ planLoading ? '正在安排计划…' : `生成 ${Math.max(1, Number(dayCount) || 0)} 天学习计划` }}
+          <div class="ask-bar plan-bar">
+            <p class="plan-hint">按视频的章节来排；多出来的天数会变成复盘日。</p>
+            <button type="button" class="ask-btn" :disabled="planLoading" @click="submitPlan">
+              {{ planLoading ? '正在排…' : '排学习计划' }}
+              <Icon v-if="!planLoading" name="arrow-right" :size="15" />
             </button>
-            <span class="form-hint">覆盖检查 · 预算检查 · 每章配原片时间段与自测</span>
           </div>
-          <p v-if="planError" class="form-error"><Icon name="alert-circle" :size="14" />{{ planError }}</p>
         </section>
 
-        <section v-if="planResult" class="result-area" aria-live="polite">
-          <div class="verdict-banner" :class="`tone-${planResult.final.tone}`">
+        <p v-if="planError" class="inline-error">{{ planError }}</p>
+
+        <section v-if="planResult" class="result-area plan-result" aria-live="polite">
+          <header class="plan-head">
             <div>
-              <p class="verdict-kicker">评议结论 · {{ planResult.generated_label }}</p>
-              <h2>{{ planResult.final.verdict_label }}</h2>
-              <p class="verdict-sub">{{ planResult.final.summary }}</p>
+              <p class="answer-kicker">你的学习计划</p>
+              <h2>{{ planResult.goal }} <span>· {{ planResult.params.days }} 天</span></h2>
+              <p class="plan-sub">每天 {{ planResult.params.minutes_per_day }} 分钟 · 覆盖 {{ planResult.final.chapters }} 章 · 内容约 {{ planResult.final.total_estimated_minutes }} 分钟</p>
             </div>
-            <span class="verdict-seal">5 AGENTS</span>
-          </div>
+            <span class="plan-badge" :class="{ 'is-tight': tight }">{{ tight ? '时间偏紧' : '时间刚好' }}</span>
+          </header>
+          <p v-if="tight" class="tight-note">照现在的时间有点赶：预计要 {{ planResult.final.total_estimated_minutes }} 分钟。可以把每天时间加一点，或把天数拉长。</p>
 
-          <div class="plan-stats">
-            <div><b>{{ planResult.final.budget_minutes }}</b><span>分钟预算</span></div>
-            <div><b>{{ planResult.final.total_estimated_minutes }}</b><span>分钟预计</span></div>
-            <div><b>{{ planResult.final.chapters }}</b><span>章 · 全部覆盖</span></div>
-            <div><b>{{ planResult.final.self_test_total }}</b><span>道配套自测</span></div>
-            <div><b>{{ planResult.goal }}</b><span>学习目标</span></div>
-          </div>
-
-          <div class="schedule">
+          <div class="day-list">
             <article v-for="day in planResult.schedule" :key="day.day" class="day-card" :class="{ 'is-review': day.kind === 'review' }">
-              <div class="day-head">
-                <span class="day-no">DAY {{ String(day.day).padStart(2, '0') }}</span>
-                <h3>{{ day.title }}</h3>
-                <span class="day-min">{{ day.minutes }} 分钟</span>
-              </div>
-              <div class="task-list">
-                <div v-for="(task, ti) in day.tasks" :key="ti" class="plan-task">
-                  <div class="task-head">
-                    <span v-if="task.chapter" class="task-chapter">第 {{ task.chapter }} 章</span>
-                    <span v-else class="task-chapter is-review">复盘</span>
-                    <h4>{{ task.title }}</h4>
-                    <span class="task-time"><Icon name="clock" :size="12" /> {{ task.time_range }} · 约 {{ task.est_minutes }} 分钟</span>
-                  </div>
-                  <ul class="task-actions">
-                    <li v-for="(act, ai) in task.actions" :key="ai">{{ act }}</li>
-                  </ul>
-                  <div v-if="task.self_test.length" class="task-tests">
-                    <span class="tests-label">配套自测</span>
-                    <router-link
-                      v-for="q in task.self_test"
-                      :key="q.id"
-                      :to="watchSearchLink(planResult.video.id, q.query)"
-                      class="test-chip"
-                      :title="`去工作台搜索并回看：${q.query}`"
-                    >
-                      {{ q.id }} · {{ q.query }}
-                    </router-link>
-                  </div>
-                  <div class="task-links">
-                    <router-link :to="planTaskLink(task.chapter)" class="task-link">
-                      <Icon name="list" :size="12" /> {{ task.chapter ? `读讲义第 ${task.chapter} 章` : '打开配套讲义' }}
-                    </router-link>
-                    <router-link :to="watchLink(planResult.video.id)" class="task-link">
-                      <Icon name="play" :size="12" /> 回工作台看原片
-                    </router-link>
+              <span class="day-no">{{ day.day }}</span>
+              <div class="day-body">
+                <header class="day-head">
+                  <h3>{{ dayHeading(day) }}</h3>
+                  <p class="day-min">{{ day.minutes }} 分钟</p>
+                  <span v-if="day.kind === 'study' && dayTestCount(day)" class="day-test">{{ dayTestCount(day) }} 道自测</span>
+                </header>
+                <div v-if="day.kind === 'review'" class="review-line">
+                  翻一翻讲义目录，把自测再做一遍；想不起来的地方回原片看。
+                </div>
+                <div v-else class="day-tasks">
+                  <div v-for="task in day.tasks" :key="task.chapter ?? task.title" class="day-task">
+                    <div class="task-top">
+                      <router-link :to="handoutLink(planVideo, task.chapter)" class="task-title">{{ task.title }} <span aria-hidden="true">→</span></router-link>
+                      <span class="task-time">{{ task.time_range }}</span>
+                    </div>
+                    <p class="task-flow">读讲义 · 回看原片 · 合上复述</p>
                   </div>
                 </div>
               </div>
-              <p class="checkpoint"><b>当日检查点</b>　{{ day.checkpoint }}</p>
             </article>
           </div>
 
-          <AgentPanel :agents="planResult.agents" :consensus="planResult.consensus" :dissent="planResult.dissent" />
-          <div class="plan-caveats">
-            <b>使用说明</b>
-            <ul>
-              <li v-for="(c, i) in planResult.caveats" :key="i">{{ c }}</li>
-            </ul>
+          <div class="plan-foot">
+            <router-link :to="handoutLink(planVideo)" class="btn btn-primary btn-sm">打开配套讲义</router-link>
+            <router-link :to="watchLink(planVideo)" class="btn btn-ghost btn-sm">回看原片</router-link>
+            <span class="plan-foot-hint">按视频章节估算，不是老师官方安排；可以回来改天数重排。</span>
           </div>
-          <p class="policy-foot">{{ planResult.policy }}</p>
+
+          <AgentPanel :agents="planResult.agents" :consensus="planResult.consensus" :dissent="planResult.dissent" />
         </section>
       </template>
     </div>
@@ -529,168 +385,148 @@ onMounted(loadVideos)
 </template>
 
 <style scoped>
-.assistant-page { padding: 26px 24px 60px; }
-.assistant-wrap { max-width: 1240px; margin: 0 auto; }
-.assistant-hero { padding: 6px 4px 18px; }
-.hero-kicker { color: var(--primary); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
-.assistant-hero h1 { font-family: var(--font-display); font-size: clamp(27px, 3.4vw, 43px); line-height: 1.24; margin: 10px 0 10px; letter-spacing: -0.02em; }
-.hero-sub { color: var(--muted); font-size: 13px; line-height: 1.7; }
-.policy-bar { display: flex; align-items: flex-start; gap: 7px; margin-top: 13px; padding: 8px 12px; background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--primary); color: var(--ink-2); font-size: 11.8px; line-height: 1.65; max-width: 960px; }
-.policy-bar .app-icon { color: var(--primary); flex: none; margin-top: 2px; }
+.assistant-page { padding: 48px 24px 74px; background: radial-gradient(1100px 480px at 50% -210px, rgba(255, 253, 248, 0.9), transparent 72%), var(--bg); }
+.assistant-wrap { max-width: 980px; margin: 0 auto; }
 
-.assistant-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 0 12px; }
-.assistant-tab { display: flex; align-items: center; gap: 11px; text-align: left; padding: 11px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); cursor: pointer; color: var(--ink-2); transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
-.assistant-tab:hover { border-color: var(--primary-border); }
-.assistant-tab.is-active { border-color: var(--primary); background: var(--primary-soft); box-shadow: var(--shadow-xs); }
-.tab-no { font-family: var(--font-serif-num); color: var(--primary); font-size: 22px; line-height: 1; }
-.tab-copy { display: flex; flex-direction: column; gap: 1px; }
-.tab-copy b { font-size: 14px; color: var(--ink); }
-.tab-copy small { font-size: 11px; color: var(--muted); }
+.greet { padding: 8px 2px 26px; }
+.greet-kicker { font-size: 12px; letter-spacing: 0.12em; color: var(--primary); font-weight: 700; }
+.greet h1 { font-family: var(--font-display); font-size: clamp(34px, 4.8vw, 52px); line-height: 1.3; margin: 10px 0 8px; letter-spacing: -0.02em; }
+.greet-sub { color: var(--muted); font-size: 15.5px; }
 
-.context-bar { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; padding: 9px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 12px; font-size: 12px; }
-.context-label { font-weight: 700; color: var(--ink-2); }
-.context-note { color: var(--muted); font-size: 11.5px; }
-.select, .input, .textarea { font-family: inherit; font-size: 13px; color: var(--ink); background: #fff; border: 1px solid var(--border-strong); border-radius: 7px; padding: 7px 9px; outline: none; }
-.select:focus, .input:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(181, 69, 44, 0.1); }
-.context-bar .select { max-width: 460px; min-width: 220px; }
-.textarea { width: 100%; resize: vertical; line-height: 1.65; }
-.input { width: 100%; }
+.mode-switch { display: flex; gap: 26px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.mode-tab { position: relative; background: none; border: none; padding: 8px 2px 12px; font-family: inherit; font-size: 16px; color: var(--muted); cursor: pointer; }
+.mode-tab:hover { color: var(--ink); }
+.mode-tab.is-active { color: var(--ink); font-weight: 700; }
+.mode-tab.is-active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--primary); border-radius: 2px; }
 
-.panel { background: var(--surface); border: 1px solid var(--border); padding: 20px 22px 18px; box-shadow: var(--shadow-xs); }
-.form-panel { margin-bottom: 18px; }
-.panel-head { display: flex; gap: 11px; align-items: flex-start; margin-bottom: 12px; }
-.panel-step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-family: var(--font-serif-num); font-size: 14px; margin-top: 1px; }
-.panel-head h2 { font-family: var(--font-display); font-size: 22px; line-height: 1.3; }
-.panel-head p { font-size: 11.8px; color: var(--muted); margin-top: 3px; }
-.example-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 11px; }
-.example-label { font-size: 11px; color: var(--muted); }
-.example-chip { border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; }
-.example-chip:hover { border-color: var(--primary-border); color: var(--primary-strong); background: var(--primary-soft); }
-.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
-.field-label { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 700; color: var(--ink-2); }
-.field-label em { font-weight: 400; font-style: normal; color: var(--muted-2); font-size: 10.5px; }
-.field-label > em:first-child { margin-left: auto; font-family: var(--font-mono); }
-.qa-form-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(230px, 0.65fr); gap: 16px; align-items: start; }
-.qa-side { padding-top: 22px; }
-.side-note { background: var(--surface-2); border-left: 2px solid var(--border-strong); padding: 8px 10px; margin-top: 10px; }
-.side-note b { font-size: 11.5px; color: var(--ink-2); }
-.side-note p { font-size: 10.8px; line-height: 1.65; color: var(--muted); margin-top: 2px; }
-.plan-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
-.plan-note { display: flex; align-items: flex-start; gap: 6px; background: var(--surface-2); padding: 8px 10px; color: var(--muted); font-size: 11.3px; line-height: 1.6; margin-top: 2px; }
-.plan-note .app-icon { color: var(--muted); flex: none; margin-top: 2px; }
-.form-foot { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; margin-top: 13px; }
-.form-hint { font-size: 11px; color: var(--muted-2); }
-.form-error { display: flex; align-items: center; gap: 5px; color: var(--danger); font-size: 12px; margin-top: 8px; }
-.banner-error { display: flex; gap: 6px; align-items: center; padding: 9px 12px; background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); font-size: 12.5px; margin-bottom: 10px; }
-.text-btn { border: none; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; font-size: inherit; padding: 0 3px; }
+.video-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 13.5px; margin-bottom: 12px; }
+.video-select { max-width: min(100%, 450px); padding: 5px 26px 5px 2px; border: none; border-bottom: 1px solid var(--border-strong); background: transparent; color: var(--ink); font-family: var(--font-display); font-size: 15px; font-weight: 700; outline: none; cursor: pointer; }
+.video-select:focus { border-color: var(--primary); }
 
-.result-area { margin-top: 16px; }
-.verdict-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px 20px; border: 1px solid var(--border); border-left: 5px solid var(--muted-2); background: var(--surface); }
-.verdict-banner.tone-good { border-left-color: var(--ok); background: linear-gradient(90deg, var(--ok-soft), var(--surface) 62%); }
-.verdict-banner.tone-warn { border-left-color: var(--warn); background: linear-gradient(90deg, var(--warn-soft), var(--surface) 62%); }
-.verdict-banner.tone-bad { border-left-color: var(--danger); background: linear-gradient(90deg, var(--danger-soft), var(--surface) 62%); }
-.verdict-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
-.verdict-banner h2 { font-family: var(--font-display); font-size: clamp(24px, 2.6vw, 32px); margin-top: 3px; }
-.verdict-sub { color: var(--ink-2); font-size: 12px; margin-top: 4px; line-height: 1.6; }
-.verdict-seal { flex: none; border: 1px solid var(--border-strong); color: var(--muted); padding: 5px 9px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; transform: rotate(-2deg); background: #fffdf8; }
+.ask-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px 15px; box-shadow: 0 1px 2px rgba(31, 28, 23, 0.03), 0 18px 38px -34px rgba(64, 42, 21, 0.35); }
+.ask-input { width: 100%; border: none; background: transparent; resize: vertical; outline: none; color: var(--ink); font-family: var(--font-display); font-size: clamp(19px, 2.3vw, 25px); line-height: 1.55; padding: 2px 0 10px; min-height: 66px; }
+.ask-input::placeholder { color: var(--muted-2); font-weight: 400; }
+.ask-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 11px; border-top: 1px solid var(--border); }
+.examples { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+.example-chip { background: none; border: none; padding: 2px 0; font-family: inherit; font-size: 12.5px; color: var(--muted); cursor: pointer; border-bottom: 1px dashed transparent; }
+.example-chip:hover { color: var(--primary); border-color: var(--primary-border); }
+.ask-actions { display: flex; align-items: center; gap: 9px; margin-left: auto; }
+.tiny-select { border: none; background: transparent; color: var(--muted); font-family: inherit; font-size: 12.5px; padding: 4px 2px; cursor: pointer; outline: none; }
+.tiny-select:focus { color: var(--ink); }
+.ask-btn { display: inline-flex; align-items: center; gap: 6px; border: none; border-radius: 999px; background: var(--ink); color: #fbf8f1; padding: 9px 18px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.16s ease, transform 0.16s ease; }
+.ask-btn:hover:not(:disabled) { background: var(--primary); }
+.ask-btn:disabled { opacity: 0.62; cursor: default; }
 
-.answer-block { background: var(--surface); border: 1px solid var(--border); padding: 18px 20px 14px; margin-top: 12px; }
-.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.block-head h3 { font-size: 13.5px; color: var(--primary); }
-.block-head h3 small { font-weight: 400; color: var(--muted); font-size: 10.5px; margin-left: 7px; }
-.generated-note { font-size: 10px; color: var(--muted-2); font-family: var(--font-mono); }
-.answer-text { font-family: inherit; font-size: 14px; line-height: 1.85; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); margin: 0; padding: 12px 14px; background: var(--surface-2); border-left: 3px solid var(--primary); }
-.answer-disclaimer { font-size: 10.8px; line-height: 1.65; color: var(--muted); margin-top: 8px; }
+.extra { margin: 12px 2px 0; }
+.extra summary { width: fit-content; list-style: none; cursor: pointer; color: var(--muted); font-size: 13px; }
+.extra summary::-webkit-details-marker { display: none; }
+.extra summary::before { content: '＋ '; color: var(--primary); }
+.extra[open] summary::before { content: '－ '; }
+.extra summary:hover { color: var(--primary); }
+.extra-input { width: 100%; margin-top: 9px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 12px 14px; font-family: inherit; font-size: 14px; line-height: 1.7; color: var(--ink); resize: vertical; outline: none; }
+.extra-input:focus { border-color: var(--primary-border); }
+.inline-error { color: var(--danger); font-size: 13.5px; margin: 12px 2px; }
+.text-btn { border: none; background: none; color: var(--primary); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: inherit; padding: 0; }
 
-.review-block { margin-top: 12px; border: 1px solid var(--border); border-left: 4px solid var(--border-strong); background: var(--surface); padding: 15px 18px; }
-.review-block.tone-good { border-left-color: var(--ok); }
-.review-block.tone-warn { border-left-color: var(--warn); }
-.review-block.tone-bad { border-left-color: var(--danger); }
-.review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.review-head h3 { font-family: var(--font-display); font-size: 22px; margin-top: 2px; }
-.review-metrics { display: flex; flex-wrap: wrap; gap: 6px; }
-.review-metrics span { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; font-size: 10.8px; color: var(--muted); }
-.review-metrics b { color: var(--ink); }
-.review-summary { font-size: 12.5px; line-height: 1.7; color: var(--ink-2); margin-top: 8px; }
-.review-lists { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; font-size: 11.5px; color: var(--muted); }
-.review-lists b { color: var(--ink-2); }
-.review-lists ul { margin-top: 2px; display: flex; flex-direction: column; gap: 2px; }
-.review-lists li { padding-left: 11px; position: relative; line-height: 1.55; }
-.review-lists li::before { content: '·'; position: absolute; left: 0; color: var(--primary); }
-.unsupported-term { display: inline-block; margin: 3px 5px 0 0; padding: 1px 6px; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); font-size: 10.8px; border-radius: 4px; }
+.result-area { margin-top: 22px; }
+.answer-card { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--muted-2); border-radius: 6px 16px 16px 6px; padding: 24px 26px 18px; }
+.answer-card.tone-good { border-left-color: var(--ok); }
+.answer-card.tone-warn { border-left-color: #c58b34; }
+.answer-card.tone-bad { border-left-color: var(--danger); }
+.answer-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--primary); }
+.answer-body { margin-top: 10px; font-size: 17px; line-height: 1.95; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif; }
+.answer-links { display: flex; flex-wrap: wrap; gap: 5px 20px; margin-top: 13px; }
+.text-link { color: var(--primary); font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.text-link:hover { color: var(--primary-strong); }
+.text-link.is-muted { color: var(--muted); font-weight: 400; }
 
-.next-step { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--surface-2); border: 1px dashed var(--border-strong); }
-.next-text { font-size: 12.5px; line-height: 1.65; color: var(--ink-2); margin-top: 3px; }
-.next-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+.feedback-card { margin-top: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px 13px; }
+.feedback-head { display: flex; align-items: center; gap: 9px; }
+.feedback-mark { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.feedback-card.tone-good .feedback-mark { background: var(--ok-soft); color: var(--ok); }
+.feedback-card.tone-warn .feedback-mark { background: var(--warn-soft); color: var(--warn); }
+.feedback-card.tone-bad .feedback-mark { background: var(--danger-soft); color: var(--danger); }
+.feedback-head h3 { font-family: var(--font-display); font-size: 18px; }
+.feedback-line { margin-top: 5px; font-size: 13.5px; color: var(--ink-2); line-height: 1.7; }
+.feedback-list { margin-top: 7px; display: flex; flex-direction: column; gap: 2px; }
+.feedback-list li { position: relative; padding-left: 12px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.feedback-list li::before { content: '·'; position: absolute; left: 0; color: var(--primary); }
+.feedback-meta { margin-top: 8px; font-size: 11.5px; color: var(--muted-2); }
 
-.evidence-area { margin-top: 14px; }
-.evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.evidence-item { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--border-strong); padding: 11px 13px; min-width: 0; }
-.evidence-item.status-ok { border-top-color: var(--ok); }
-.evidence-item.status-weak { border-top-color: var(--warn); }
-.evidence-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10.5px; }
-.evidence-id { font-family: var(--font-mono); color: var(--primary); font-weight: 700; }
-.evidence-time { font-family: var(--font-mono); color: var(--ink); font-weight: 700; }
-.evidence-src { background: var(--evidence-soft); color: var(--evidence-strong); border-radius: 4px; padding: 1px 5px; }
-.evidence-status { color: var(--muted); }
-.evidence-score { margin-left: auto; font-family: var(--font-mono); color: var(--muted); }
-.evidence-video { font-size: 10.5px; color: var(--muted); margin-top: 4px; }
-.evidence-text { font-size: 12.2px; line-height: 1.68; color: var(--ink); margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.evidence-companion { font-size: 11px; line-height: 1.6; color: var(--muted); margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--border); }
-.evidence-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 6px; }
-.evidence-link { font-size: 11px; color: var(--primary); font-weight: 600; }
-.per-video-note { font-size: 10.5px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
-.policy-foot { font-size: 10.5px; line-height: 1.65; color: var(--muted-2); margin-top: 12px; }
+.sources { margin-top: 26px; }
+.sources > h3 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+.source-list { border-top: 1px solid var(--border); }
+.source-row { display: flex; align-items: flex-start; gap: 14px; padding: 13px 2px; border-bottom: 1px solid var(--border); }
+.source-time { flex: none; font-family: var(--font-serif-num); font-size: 15px; color: var(--primary); text-decoration: none; padding-top: 1px; min-width: 44px; }
+.source-time:hover { text-decoration: underline; }
+.source-copy { flex: 1; min-width: 0; }
+.source-quote { font-size: 14px; line-height: 1.8; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.source-go { flex: none; align-self: center; font-size: 12.5px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.source-go:hover { color: var(--primary); }
 
-.plan-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.plan-stats div { flex: 1; min-width: 120px; background: var(--surface); border: 1px solid var(--border); padding: 9px 11px; }
-.plan-stats b { display: block; font-family: var(--font-serif-num); font-size: 23px; color: var(--ink); font-weight: 400; line-height: 1.2; overflow-wrap: anywhere; }
-.plan-stats span { font-size: 10.8px; color: var(--muted); }
-.schedule { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.day-card { background: var(--surface); border: 1px solid var(--border); padding: 13px 16px; }
-.day-card.is-review { background: var(--surface-2); border-style: dashed; }
-.day-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
-.day-no { font-family: var(--font-mono); font-size: 10.5px; color: var(--primary); font-weight: 700; letter-spacing: 0.06em; }
-.day-head h3 { font-size: 15px; color: var(--ink); }
-.day-min { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
-.task-list { display: flex; flex-direction: column; gap: 9px; margin-top: 8px; }
-.plan-task { border-left: 2px solid var(--border); padding-left: 11px; }
-.task-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.task-chapter { font-size: 10.5px; color: var(--primary); font-weight: 700; }
-.task-chapter.is-review { color: var(--muted); }
-.task-head h4 { font-size: 12.8px; color: var(--ink); }
-.task-time { margin-left: auto; font-family: var(--font-mono); font-size: 10.2px; color: var(--muted); white-space: nowrap; }
-.task-actions { margin-top: 3px; display: flex; flex-direction: column; gap: 1px; }
-.task-actions li { font-size: 11.4px; line-height: 1.6; color: var(--ink-2); padding-left: 10px; position: relative; }
-.task-actions li::before { content: '·'; position: absolute; left: 0; color: var(--primary); }
-.task-tests { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 5px; }
-.tests-label { font-size: 10px; color: var(--muted); margin-right: 2px; }
-.test-chip { font-size: 10.5px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 4px; padding: 2px 6px; }
-.test-chip:hover { border-color: var(--primary-border); color: var(--primary-strong); }
-.task-links { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; }
-.task-link { display: inline-flex; align-items: center; gap: 3px; font-size: 10.8px; color: var(--primary); font-weight: 600; }
-.checkpoint { font-size: 11px; line-height: 1.6; color: var(--muted); margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
-.checkpoint b { color: var(--ink-2); }
-.plan-caveats { margin-top: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 10px 13px; font-size: 11px; line-height: 1.65; color: var(--muted); }
-.plan-caveats b { color: var(--ink-2); font-size: 11.5px; }
-.plan-caveats ul { margin-top: 3px; display: flex; flex-direction: column; gap: 2px; }
-.plan-caveats li { padding-left: 10px; position: relative; }
-.plan-caveats li::before { content: '·'; position: absolute; left: 0; color: var(--primary); }
+/* plan */
+.plan-card { padding: 20px 22px 16px; }
+.plan-fields { display: grid; grid-template-columns: 150px 170px minmax(0, 1fr); gap: 18px; align-items: end; }
+.plan-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
+.plan-field.is-wide { min-width: 0; }
+.number-box { display: flex; align-items: baseline; gap: 5px; border-bottom: 1px solid var(--border-strong); padding-bottom: 3px; }
+.number-box input { width: 58px; border: none; background: transparent; outline: none; padding: 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; color: var(--ink); }
+.number-box em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.goal-input { border: none; border-bottom: 1px solid var(--border-strong); background: transparent; outline: none; padding: 2px 0 7px; font-family: var(--font-display); font-size: 21px; color: var(--ink); width: 100%; }
+.goal-input:focus, .number-box:focus-within { border-color: var(--primary); }
+.plan-hint { font-size: 12.5px; color: var(--muted-2); margin: 0; }
+.plan-bar { align-items: center; }
 
-@media (max-width: 900px) {
-  .assistant-page { padding: 16px 13px 40px; }
-  .qa-form-grid { grid-template-columns: minmax(0, 1fr); }
-  .qa-side { padding-top: 0; }
-  .plan-form-grid { grid-template-columns: minmax(0, 1fr); }
-  .evidence-grid { grid-template-columns: minmax(0, 1fr); }
-  .assistant-tabs { grid-template-columns: minmax(0, 1fr); }
-  .context-bar .select { max-width: 100%; flex: 1; }
-  .verdict-seal { display: none; }
-  .task-time { margin-left: 0; }
+.plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.plan-head h2 { font-family: var(--font-display); font-size: clamp(28px, 3.5vw, 39px); margin: 5px 0 4px; line-height: 1.3; }
+.plan-head h2 span { color: var(--muted); font-weight: 400; font-size: 0.72em; }
+.plan-sub { font-size: 14px; color: var(--muted); }
+.plan-badge { flex: none; font-size: 12.5px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-border); border-radius: 999px; padding: 4px 11px; margin-top: 9px; }
+.plan-badge.is-tight { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-border); }
+.tight-note { margin: 8px 0 2px; padding: 9px 12px; background: var(--warn-soft); border-left: 3px solid var(--warn); color: var(--ink-2); font-size: 13px; line-height: 1.7; border-radius: 0 8px 8px 0; }
+
+.day-list { margin-top: 14px; border-top: 1px solid var(--border); }
+.day-card { display: flex; align-items: flex-start; gap: 15px; padding: 17px 2px; border-bottom: 1px solid var(--border); }
+.day-no { flex: none; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: #fbf8f1; font-family: var(--font-serif-num); font-size: 14px; }
+.day-card.is-review .day-no { background: var(--surface-3); color: var(--ink-2); }
+.day-body { flex: 1; min-width: 0; }
+.day-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; }
+.day-head h3 { font-family: var(--font-display); font-size: 20px; line-height: 1.4; }
+.day-min { font-size: 12px; color: var(--muted-2); }
+.day-test { margin-left: auto; font-size: 12px; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 3px 9px; }
+.day-tasks { display: flex; flex-direction: column; gap: 10px; margin-top: 7px; }
+.day-task + .day-task { padding-top: 11px; border-top: 1px dashed var(--border); }
+.task-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; }
+.task-title { font-family: var(--font-display); font-size: 18px; color: var(--ink); text-decoration: none; line-height: 1.45; }
+.task-title:hover { color: var(--primary); }
+.task-time { font-family: var(--font-serif-num); font-size: 12px; color: var(--muted); }
+.task-flow { font-size: 12.5px; color: var(--muted); margin-top: 2px; letter-spacing: 0.01em; }
+.review-line { color: var(--muted); font-size: 14px; line-height: 1.8; margin-top: 5px; }
+.plan-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 12px; margin-top: 16px; }
+.plan-foot-hint { font-size: 12px; color: var(--muted-2); margin-left: 3px; }
+
+@media (max-width: 760px) {
+  .assistant-page { padding: 26px 13px 44px; }
+  .greet { padding-bottom: 18px; }
+  .greet h1 { font-size: 36px; }
+  .greet-sub { font-size: 14px; }
+  .ask-card { padding: 14px 14px 12px; border-radius: 15px; }
+  .ask-input { font-size: 20px; }
+  .ask-bar { align-items: flex-start; flex-direction: column; }
+  .ask-actions { width: 100%; justify-content: space-between; margin-left: 0; }
+  .plan-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; }
+  .plan-field.is-wide { grid-column: 1 / -1; }
+  .plan-bar { align-items: flex-start; }
+  .answer-card { padding: 18px 16px 14px; }
+  .answer-body { font-size: 16px; }
+  .source-row { gap: 9px; flex-wrap: wrap; }
+  .source-go { display: none; }
+  .day-card { gap: 11px; }
+  .day-head h3 { font-size: 18px; }
+  .day-test { display: none; }
+  .task-title { font-size: 16px; }
 }
-@media (max-width: 560px) {
-  .plan-stats div { min-width: 44%; }
-  .panel { padding: 15px 13px; }
-  .answer-text { font-size: 13px; padding: 10px; }
+@media print {
+  :global(.topbar), :global(.app-footer) { display: none !important; }
 }
 </style>

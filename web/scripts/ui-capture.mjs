@@ -378,16 +378,16 @@ async function main() {
   await waitFor(`document.querySelectorAll('#assistant-video option').length > 1`, '助教视频载入', 20000)
   await evaluate(`document.querySelector('.example-chip')?.click()`)
   await sleep(200)
-  await evaluate(`document.querySelector('.form-foot .btn-primary')?.click()`)
-  await waitFor(`!!document.querySelector('.result-area .verdict-banner')`, '答疑评议完成', 60000)
+  await evaluate(`document.querySelector('.ask-btn')?.click()`)
+  await waitFor(`!!document.querySelector('.result-area .answer-card')`, '答疑评议完成', 60000)
   await sleep(900)
   await screenshot(`${PREFIX}-assistant-qa.png`)
   if (full) await screenshot(`${PREFIX}-assistant-qa-full.png`, true)
   const qaState = await evaluate(`(() => ({
-    verdict: document.querySelector('.verdict-banner h2')?.textContent?.trim() || '',
-    agents: document.querySelectorAll('.agent-card').length,
-    evidence: document.querySelectorAll('.evidence-item').length,
-    answer: (document.querySelector('.answer-text')?.textContent || '').slice(0, 60),
+    verdict: document.querySelector('.answer-kicker')?.textContent?.trim() || '',
+    agents: document.querySelectorAll('.crew-card').length,
+    evidence: document.querySelectorAll('.source-row').length,
+    answer: (document.querySelector('.answer-body')?.textContent || '').slice(0, 60),
   }))()`)
   console.log('  · 答疑评议状态：', JSON.stringify(qaState))
   await evaluate(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const el = document.querySelector('.result-area'); if (el) { window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); } return window.scrollY; })()`)
@@ -396,19 +396,19 @@ async function main() {
   reportPageErrors('AI 助教 · 答疑评议')
 
   await evaluate(`window.scrollTo(0, 0)`)
-  await evaluate(`document.querySelectorAll('.assistant-tab')[1]?.click()`)
-  await waitFor(`!!document.querySelector('.plan-form-grid')`, '学习计划表单', 10000)
+  await evaluate(`document.querySelectorAll('.mode-tab')[1]?.click()`)
+  await waitFor(`!!document.querySelector('.plan-fields')`, '学习计划表单', 10000)
   await sleep(300)
-  await evaluate(`document.querySelector('.form-foot .btn-primary')?.click()`)
-  await waitFor(`!!document.querySelector('.schedule .day-card')`, '学习计划完成', 30000)
+  await evaluate(`document.querySelector('.ask-btn')?.click()`)
+  await waitFor(`!!document.querySelector('.plan-result .day-card')`, '学习计划完成', 30000)
   await sleep(700)
   await screenshot(`${PREFIX}-assistant-plan.png`)
   if (full) await screenshot(`${PREFIX}-assistant-plan-full.png`, true)
   const planState = await evaluate(`(() => ({
-    verdict: document.querySelector('.verdict-banner h2')?.textContent?.trim() || '',
+    verdict: [document.querySelector('.plan-head h2')?.textContent?.trim() || '', document.querySelector('.plan-badge')?.textContent?.trim() || ''].filter(Boolean).join(' · '),
     days: document.querySelectorAll('.day-card').length,
-    agents: document.querySelectorAll('.agent-card').length,
-    selfTests: document.querySelectorAll('.test-chip').length,
+    agents: document.querySelectorAll('.crew-card').length,
+    selfTests: document.querySelectorAll('.day-test').length,
   }))()`)
   console.log('  · 学习计划状态：', JSON.stringify(planState))
   await evaluate(`(() => { document.documentElement.style.scrollBehavior = 'auto'; const el = document.querySelector('.result-area'); if (el) { window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 72); } return window.scrollY; })()`)
