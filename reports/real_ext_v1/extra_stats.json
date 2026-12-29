@@ -6,7 +6,7 @@
     "keyword": {
       "hit_at_1": 0.333333,
       "hit_at_3": 0.444444,
-      "mrr_at_3": 0.5,
+      "mrr_at_3": 0.388889,
       "ok_count": 18,
       "ok_top1_correct": 6,
       "ok_precision": 0.333333,
@@ -135,6 +135,30 @@
           ],
           "distance_ms": 5940,
           "score": 0.3714
+        },
+        {
+          "question_id": "rx14",
+          "type": "screen",
+          "status": "ok",
+          "anchor_ms": 576000,
+          "interval_ms": [
+            490000,
+            576000
+          ],
+          "distance_ms": 0,
+          "score": 0.2885
+        },
+        {
+          "question_id": "rx18",
+          "type": "mixed",
+          "status": "ok",
+          "anchor_ms": 576000,
+          "interval_ms": [
+            510000,
+            576000
+          ],
+          "distance_ms": 0,
+          "score": 0.2727
         }
       ]
     },
@@ -240,7 +264,7 @@
     "ocr": {
       "hit_at_1": 0.555556,
       "hit_at_3": 0.777778,
-      "mrr_at_3": 0.666667,
+      "mrr_at_3": 0.648148,
       "ok_count": 16,
       "ok_top1_correct": 9,
       "ok_precision": 0.5625,
