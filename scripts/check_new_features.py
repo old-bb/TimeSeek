@@ -32,8 +32,21 @@ def post(path: str, payload: dict) -> dict:
         return json.loads(r.read().decode())
 
 
+def new_report() -> dict:
+    """Only HTTP requests run here. Never attribute older test results to this run."""
+    return {
+        "generated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "base": BASE,
+        "pytest": {"status": "not_run", "command": "python -m pytest"},
+        "browser_walkthrough": {
+            "status": "not_run",
+            "command": f"node web/scripts/ui-capture.mjs --base {BASE} --prefix real --video {DEMO}",
+        },
+    }
+
+
 def main() -> int:
-    report: dict = {"generated_at": datetime.now().astimezone().isoformat(timespec="seconds"), "base": BASE, "pytest": {"total": 62, "new_file": "tests/test_handout_assistant.py", "new_cases": 4}}
+    report = new_report()
     # 1) handout
     for label, vid in (("demo", DEMO), ("main", MAIN)):
         _, raw = get(f"/api/videos/{vid}/handout")
@@ -97,15 +110,6 @@ def main() -> int:
         }
     except Exception as exc:  # noqa: BLE001 - extension is optional; record availability without failing
         report["practice_extension_demo"] = {"available": False, "error": str(exc)}
-    report["browser_walkthrough"] = {
-        "tool": "web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real --video demo",
-        "handout": {"chapters": 4, "frames": 4, "download_buttons": 3, "toc_items": 5, "self_test": 6},
-        "qa": {"agents": 5, "evidence": 3, "answer_kicker": "视频里是这样说的"},
-        "plan": {"days": 7, "agents": 5, "self_test_badges": 3},
-        "practice": {"sections": 4, "current": "模型评估", "default_entry": True},
-        "js_errors": 0,
-        "console_errors": 0,
-    }
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print("written", OUT)
     print("handout main:", report["handout_main"]["meta"], "chapters", len(report["handout_main"]["chapters"]), "downloads", {k: v["bytes"] for k, v in report["handout_main"]["downloads"].items()})
