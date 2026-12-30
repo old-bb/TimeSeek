@@ -842,10 +842,10 @@ def build_runbook():
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     r = p.add_run("操作系统及环境要求 · 依赖安装 · 模型准备 · 启动命令 · 配置方法 · 核心功能使用步骤 · 故障恢复")
     set_font(r, size=10.5, color=GRAY)
-    para(doc, "文档版本：2026-12-22　|　组号 / 成员：【待填】", align="center", size=9.5, color=GRAY)
+    para(doc, "文档版本：2026-12-30　|　组号 / 成员：【待填】", align="center", size=9.5, color=GRAY)
     para(
         doc,
-        "本说明对应已实际跑通的工程（Windows 11 单机，核心链路离线可演示；AI 助教选做进阶题可接外接 API）。所有命令均在本机验证过；耗时与结果见 README、PROGRESS 与 reports/。",
+        "本说明对应已实际跑通的工程（Windows 11 单机，核心链路离线可演示；配套讲义与 AI 助教基础闯关、学习计划均在本地运行，只有过关后的进阶题可选接外接 API）。所有命令均在本机验证过；耗时与结果见 README、PROGRESS 与 reports/。",
         size=9.8, color=GRAY,
     )
 
@@ -855,7 +855,7 @@ def build_runbook():
         ["硬件", "i7-14650HX、16GB 内存、RTX 4060 Laptop 8GB（默认流水线用 CPU，CUDA 非必需）；建议 ≥10GB 空闲磁盘（模型 ~0.6GB + 样片 ~0.08GB + 索引/缓存）"],
         ["Python", "3.12（本机 3.12.9 / 3.12.14 可用）；独立虚拟环境建议放**纯英文路径**（本机为 D:\\TimeSeek_venv）"],
         ["Node", "≥20.19（本机 24.21）；仅前端构建/开发需要；仓库已附构建好的 web/dist，可直接运行"],
-        ["网络", "首次安装依赖与下载模型需要联网（可用 PyPI 阿里云镜像与 https://hf-mirror.com）；核心运行期离线；选做进阶题需联网调用外接 API"],
+        ["网络", "首次安装依赖与下载模型需要联网（可用 PyPI 阿里云镜像与 https://hf-mirror.com）；核心运行期离线；AI 助教过关后的进阶题需联网调用外接 API"],
         ["浏览器", "Chrome/Edge 等现代浏览器；已用 Edge headless 真实截图与交互测试"],
     ], widths=[2.4, 13.4], font_size=9, first_col_bold=True)
 
@@ -863,12 +863,11 @@ def build_runbook():
     h2(doc, "2.1　虚拟环境与 Python 依赖")
     for line in [
         "# 工程路径含中文时，venv 建在纯英文路径可避免 ensurepip 卡住（本项目实测 D:\\TimeSeek_venv）",
-        "E:\\python\\python.exe -m venv --system-site-packages D:\\TimeSeek_venv",
+        "py -3.12 -m venv D:\\TimeSeek_venv",
         "$vpy = \"D:\\TimeSeek_venv\\Scripts\\python.exe\"",
-        "& $vpy -m pip install -i https://mirrors.aliyun.com/pypi/simple/ fastapi uvicorn python-multipart av faster-whisper pytest httpx imageio-ffmpeg edge-tts",
-        "& $vpy -m pip install -i https://mirrors.aliyun.com/pypi/simple/ sentence-transformers rapidocr-onnxruntime==1.4.4 onnxruntime opencv-python",
-        "# torch / torchvision 需按机器提前安装（本机 torch 2.11.0+cu130；CPU 推理即可）",
-        "# 也可在纯英文工程路径内建 .venv 并用 requirements.txt；完整快照见 requirements-lock.txt",
+        "# 先按平台安装 torch / torchvision（CPU 版即可；本机 torch 2.11.0+cu130，装法见 README §2.1）",
+        "& $vpy -m pip install -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.txt",
+        "# 完整包快照见 requirements-lock.txt（本机 105 个包）",
     ]:
         p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1); p.paragraph_format.left_indent = Cm(0.4)
         r = p.add_run(line); set_font(r, name="Consolas", size=8.4, color=RGBColor(0x0F, 0x17, 0x2A))
@@ -876,12 +875,15 @@ def build_runbook():
 
     h2(doc, "2.2　前端（可选，若直接用已构建 web/dist 可跳过）")
     for line in [
-        "& 'C:\\db\\node.exe' 'C:\\db\\node_modules\\npm\\bin\\npm-cli.js' --prefix web config set registry https://registry.npmmirror.com",
-        "& 'C:\\db\\node.exe' 'C:\\db\\node_modules\\npm\\bin\\npm-cli.js' --prefix web ci",
-        "& 'C:\\db\\node.exe' 'C:\\db\\node_modules\\npm\\bin\\npm-cli.js' --prefix web run build",
+        "cd web",
+        "npm config set registry https://registry.npmmirror.com",
+        "npm ci",
+        "npm run build",
+        "cd ..",
     ]:
         p = doc.add_paragraph(); p.paragraph_format.space_after = Pt(1); p.paragraph_format.left_indent = Cm(0.4)
         r = p.add_run(line); set_font(r, name="Consolas", size=8.4, color=RGBColor(0x0F, 0x17, 0x2A))
+    para(doc, "本机使用便携 Node 24.21（C:\\db\\node.exe）验证；系统已安装 Node ≥20.19 时用上面的通用 npm 命令即可。仓库已带构建好的 web/dist，正常演示无需重新构建。", size=9.5, color=GRAY)
 
     h1(doc, "3　模型准备（首次联网一次）")
     para(doc, "本机 HuggingFace 直连会超时；使用镜像 https://hf-mirror.com。脚本会下载模型、记录实际修订号到 models/models.json，并校验必需文件。")
@@ -907,14 +909,16 @@ def build_runbook():
         ["asr", "repo、device、compute_type、language、beam_size、vad_filter", "whisper-small；cpu；int8；zh；beam=3；VAD=true"],
         ["ocr", "sample_ms=2000、force_ms=10000、mean_abs_diff=0.04、min_confidence=0.55、max_long_edge_px=1600", "如左（初始参数未针对性调优）"],
         ["embedding", "repo、device、query_prefix、max_chunk_tokens=384、overlap_tokens=32、normalize_embeddings", "bge-small-zh-v1.5；cpu；BGE 中文检索前缀；如左"],
-        ["extension", "仅 AI 助教选做进阶题：provider、base_url、model、api_key_env、max_tokens、timeout_s；Key 不在此文件", "openai_compatible；https://api.deepseek.com；deepseek-chat；TIMESEEK_LLM_API_KEY；1800；120"],
+        ["extension", "仅 AI 助教过关后的进阶题（可选）：provider、base_url、model、api_key_env、max_tokens、timeout_s；Key 不在此文件", "openai_compatible；https://api.deepseek.com；deepseek-chat；TIMESEEK_LLM_API_KEY；1800；120"],
         ["rank", "window_ms=12000、step_ms=6000、dedup_ms=8000、preroll_ms=1000、strong_weight=0.8、top_k=3、thresholds", "如左；阈值由 dev 校准覆盖（reports/calibration.json）"],
         ["models_dir / data_dir / reports_dir / web_dist", "相对工程根目录的路径", "models / data / reports / web/dist"],
     ], widths=[3.4, 7.2, 5.2], font_size=8.3, first_col_bold=False)
     para(doc, "改配置提示：config_hash 由流水线相关参数（模型修订号、ASR/OCR/向量参数、窗口/去重/预播/融合权重、pipeline_version）计算；改后旧索引升级为新 rev 重跑，旧 calibration 自动失效（需重新 --calibrate）。只改 host/port/路径不影响 config_hash。", size=9.4)
-    para(doc, "外接 API 的密钥不写进 config.json：复制 `.env.example` 为项目根目录的 `.env`，填 `TIMESEEK_LLM_API_KEY`（`.env` 已被 `.gitignore` 忽略，源码包也不收录）。启动时读取 `.env`，已存在的系统环境变量优先；`TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` / `TIMESEEK_LLM_TIMEOUT_S` / `TIMESEEK_LLM_ENABLED` 可覆盖默认值。未配置 Key 或断网只影响选做进阶题；基础闯关、讲义、问一句、排计划不受影响。", size=9.4)
+    para(doc, "外接 API 的密钥不写进 config.json：复制 `.env.example` 为项目根目录的 `.env`，填 `TIMESEEK_LLM_API_KEY`（`.env` 已被 `.gitignore` 忽略，源码包也不收录）。启动时读取 `.env`，已存在的系统环境变量优先；`TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` / `TIMESEEK_LLM_TIMEOUT_S` / `TIMESEEK_LLM_ENABLED` 可覆盖默认值。未配置 Key 或断网只影响进阶题；AI 助教基础闯关、配套讲义、问一句与排计划不受影响。", size=9.4)
 
     h1(doc, "5　启动命令")
+    bullet(doc, "推荐演示：双击项目根目录的“启动演示.bat”。脚本会检查依赖与模型，启动 8000 端口并等 `/api/health` 通过后自动打开浏览器；首次约需 20–30 秒（冷启动或首次加载更久），请等窗口出现“后端已就绪”（有数据时还会显示“视频库：已就绪 N 条视频”）后再操作。就绪前手动打开页面会暂时空白或无法连接。")
+    para(doc, "手动启动（PowerShell）：", size=9.6, color=GRAY)
     for line in [
         "Set-Location <工程目录>",
         "$vpy = \"D:\\TimeSeek_venv\\Scripts\\python.exe\"",
@@ -927,7 +931,7 @@ def build_runbook():
 
     h1(doc, "6　核心功能使用步骤")
     h2(doc, "6.1　视频库（/）与导入")
-    numbered(doc, "打开 http://127.0.0.1:8000/ → 视频库。库中已预置 demo、lecture_main、blind_test、new_demo 四条就绪记录（若从源码包重建，可先用命令行导入或直接上传）。")
+    numbered(doc, "打开 http://127.0.0.1:8000/ → 视频库。使用组内演示数据时，库中有 5 条就绪记录：4 段自制样片（demo、lecture_main、blind_test、new_demo）与 1 段公开课节选；若从提交的源码 ZIP 解压，ZIP 不含运行期数据库与索引，首次启动库为空，请直接上传 `samples/local` 下的 4 段样片，或按 6.4 用命令行导入（CPU 约 15–20 分钟），完成后即可见就绪卡片。")
     numbered(doc, "点击“导入视频”或把 MP4 拖入虚线区；只支持 H.264 视频 + AAC 音轨（或无音轨）的 MP4。上传有真实进度条；完成后卡片显示阶段（probe/asr/ocr/index）与已用时间，每秒刷新；不伪造百分比。")
     numbered(doc, "成功：卡片显示“已就绪”、时长与可用通道（语音 asr / 画面 ocr）、索引版本；点击“打开工作台”。失败：显示 error_code、中文 error_message 与 warnings，可点击重试；重试复用已验证阶段。重复上传同一文件会提示缓存命中（已有可复用索引）。")
     h2(doc, "6.2　证据工作台（/watch/{id}）")
@@ -944,6 +948,7 @@ def build_runbook():
     for line in [
         "& $vpy -m scripts.doctor --offline",
         "& $vpy -m scripts.index_video --file samples/local/demo.mp4 --alias demo",
+        "# 其余样片同理（lecture_main / blind_test / new_demo）",
         "& $vpy -m scripts.question_audit",
         "& $vpy -m scripts.evaluate --split dev --calibrate",
         "& $vpy -m scripts.evaluate --split test --frozen --run-id test_frozen_v1",
@@ -955,18 +960,19 @@ def build_runbook():
     h1(doc, "7　演示与重启复用（核心离线；进阶题可选联网）")
     bullet(doc, "一键启动：双击项目根目录 `启动演示.bat`（调用 `scripts/start_demo.ps1`）：检查模型与数据 → 若 8000 未运行则后台启动 uvicorn → 等 `/api/health` → 打开浏览器；现场演示前推荐先运行它。")
     bullet(doc, "核心模型、前端资源、字体都在本地；连接器只监听 127.0.0.1；`offline=true` 会设置 HF_HUB_OFFLINE=1；代码中没有遥测。只有AI助教过关后的进阶题按需请求外接DeepSeek API（OpenAI兼容），无Key或断网时只影响进阶题。")
-    bullet(doc, "断网演练：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。断网时基础闯关仍可完成；点进阶题会得到连接失败提示。")
+    bullet(doc, "断网演练（使用组内演示数据时）：关闭服务 → 重新启动 → `/` 仍能看到 5 条视频（4 段自制样片 + 李宏毅公开课节选；实为 SQLite/磁盘数据）→ 打开工作台检索仍命中；`scripts.e2e_check.py` 停服/重启后验证了复用（e2e 报告）。断网时基础闯关仍可完成；点进阶题会得到连接失败提示。")
     bullet(doc, "演示新上传：选 `samples/local/new_demo.mp4`（40 秒，知识蒸馏/剪枝/量化），等待 1–2 分钟解析；搜索“知识蒸馏”/“剪枝与量化”，或切换模式比较。")
     h2(doc, "7.1　配套讲义与 AI 助教")
     bullet(doc, "配套讲义（视频 → 一本书）：工作台右上角「配套讲义」或视频卡片入口 → `/handout/{id}`。按课件关键帧（OCR 页）成章，每章给出课件原文、老师原话（按时间）、关键帧、时间范围；不重叠的口播入“衔接与补充口播”；附录 A 为本题库配套自测。严格抽取、不含生成式改写。可下载 HTML（自包含关键帧、内置打印样式，浏览器“打印 → 另存为 PDF”）/ Word / Markdown。接口：`GET /api/videos/{id}/handout`、`GET /api/videos/{id}/handout/download?format=html|md|docx`。")
     bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章2–4个知识点，再做最多2道基础题（demo每章2道）；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
-    bullet(doc, "进阶题（选做，外接 API）：每章过关后可点「来一道进阶题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响进阶题，基础闯关不受影响。进阶题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
+    bullet(doc, "进阶题（可选，外接 API）：每章过关后可点「来一道进阶题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响进阶题，基础闯关不受影响。进阶题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
     bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们由本地规则驱动、可离线运行；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
     bullet(doc, "验收：`python -m pytest -q` → 81 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项、`tests/test_practice_extension.py` 11 项与 `tests/test_check_new_features.py` 1 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与进阶题实测。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖、模型与数据已就绪，再断网启动；核心检索、讲义、基础闯关、问一句、计划仍可用，进阶题跳过即可。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
     h1(doc, "8　常见故障与恢复")
     table(doc, ["现象", "先检查", "恢复办法"], [
+        ["启动后浏览器空白 / 暂时打不开", "黑窗口是否已显示“后端已就绪”；首次启动的依赖检查与模型加载约需 20–30 秒", "等脚本打印就绪后再刷新；超过 90 秒脚本会报超时，查看最小化的 uvicorn 窗口或 data/logs/server.err.log，并先运行 scripts.doctor --offline"],
         ["页面提示无法连接后端 / 网络错误", "服务是否在 8000 启动；端口是否被占用", "重新启动 uvicorn；检查 data/logs/server.err.log；端口占用时换端口并同步 web 的 VITE_API_BASE/代理"],
         ["/api/health 有 ready=false", "models/ 下模型文件与 models/models.json；run scripts.doctor --offline", "联网后运行 prepare_models --root models --endpoint https://hf-mirror.com；勿把模型目录改名"],
         ["上传返回 415 不支持媒体", "是否 H.264 + AAC 的 MP4；文件是否损坏", "用 ffmpeg 转码为 H.264 yuv420p + AAC；或换可正常播放的 MP4"],
@@ -995,7 +1001,7 @@ def build_runbook():
         ["web/dist/", "已构建前端；FastAPI 直接托管"],
         ["_work/media/", "样片生成脚本/讲稿/幻灯片/音频缓存（可重建）"],
     ], widths=[4.2, 11.6], font_size=8.5, first_col_bold=False)
-    para(doc, "安全与隐私：默认只监听 127.0.0.1；核心链路不上传云端；只有选做进阶题会把本章知识点文本发给所配置的外接 API（不发视频/音频）；不记录完整请求正文；原片/提取帧/字幕可能含课程内容，分享交付包时请勿包含未授权私人素材与真实密钥。清理数据请按明确 video_id 操作并保留用户原始文件。", size=9.2, color=GRAY)
+    para(doc, "安全与隐私：默认只监听 127.0.0.1；核心链路不上传云端；只有过关后的进阶题会把本章知识点文本发给所配置的外接 API（不发视频/音频）；不记录完整请求正文；原片/提取帧/字幕可能含课程内容，分享交付包时请勿包含未授权私人素材与真实密钥。清理数据请按明确 video_id 操作并保留用户原始文件。", size=9.2, color=GRAY)
 
     out = OUT / "XX组_TimeSeek知识时光机_系统运行说明.docx"
     doc.save(str(out))

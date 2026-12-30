@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Remove Han–Latin/digit spaces and automatic East-Asian/Latin spacing in deliverable DOCX files.
+"""Remove Han–Latin/digit spaces, stray Markdown markers and automatic East-Asian/Latin spacing in deliverable DOCX files.
 
 Run after any document builder. This applies to runbook, team and personal documents as well
 as the main report (the main report is already normalized by its builder).
+Inline Markdown markers (backticks and **) left in Word prose are stripped so that no raw
+Markdown syntax survives into the printed documents.
 """
 from __future__ import annotations
 
@@ -29,7 +31,7 @@ def normalize_paragraph(p_el) -> None:
     nodes = list(p_el.iter(qn("w:t")))
     if not nodes:
         return
-    texts = [n.text or "" for n in nodes]
+    texts = [(n.text or "").replace("`", "").replace("**", "") for n in nodes]
     chars: list[tuple[str, int]] = []
     for idx, text in enumerate(texts):
         for ch in text:
