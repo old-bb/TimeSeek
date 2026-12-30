@@ -216,11 +216,11 @@ DIV_HEADERS = ["成员", "具体负责任务", "预期交付物", "任务难度�
 DIV_ROWS = [
     [
         "成员 A\n（组长 / 项目负责人）\n姓名：【待填】\n学号：【待填】",
-        "选题与总体方案；统一时间轴、窗口、四模式检索与融合设计；dev 校准与冻结评测协议；补充统计、真实素材外测设计与分析；核心检索/评测代码集成；**配套讲义（视频→一本书）与 AI 助教（知识点闯关、基础题本地规则、外接 DeepSeek API 进阶题）**的方案与实现；AI 辅助开发的组织与复核；项目文档统稿、PPT 与答辩。",
-        "app/services/{align,rank,search,embed,evaluation}.py；app/services/{handout,assistant,practice}.py；scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py；reports/{calibration.json,test_frozen_v1/,real_ext_v1/,asr_prompt_ablation/}；data/real_ext_v1/；tests/test_practice_extension.py；.env.example；docs/build_report_v2.py；项目文档、PPT、答辩材料",
+        "选题与总体方案；统一时间轴、窗口、四模式检索与融合设计；dev 校准与冻结评测协议；补充统计、真实素材外测设计与分析；核心检索/评测代码集成；**配套讲义功能（视频→一本书）与 AI 助教（知识点闯关、基础题本地规则、外接 DeepSeek API 进阶题、二级入口“排个计划”）**的方案与实现；AI 辅助开发的组织与复核；项目文档统稿、PPT 与答辩。",
+        "app/services/{align,rank,search,embed,evaluation}.py；app/services/{handout,assistant,practice}.py；scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py；reports/{calibration.json,test_frozen_v1/,real_ext_v1/,asr_prompt_ablation/}；data/real_ext_v1/；tests/test_practice_extension.py；.env.example；docs/build_report_v3.py；项目文档、PPT、答辩材料",
         "高：横跨方案、检索/评测、统计与文档，需要守住冻结协议并集成多个模块。",
-        "贯穿需求、方案、后端检索与评测、真实素材外测、文档统稿和答辩准备；负责上述交付物的设计、实现与复核，工作覆盖项目的多个阶段。",
-        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义（HTML/Word/Markdown）与 5 角色多智能体评议（答疑/同学回答评议/学习计划）**；**AI助教以知识点闯关为主，过关后可做进阶题，由外接DeepSeek API生成（密钥存本地.env）**；外接 API 进阶题 11 项测试；复核并合入 Kcc44 的回归与修复测试（补充统计、学习计划、进阶题多轮校验与迟到回复等），pytest 合计 81 项；项目文档重写为34页、34表、12图（检索、讲义、闯关、计划与评测构成主线）与答辩PPT（19页=17页主讲+2页备查）。",
+        "贯穿需求、方案、后端检索与评测、配套讲义与“排个计划”实现、真实素材外测、文档统稿和答辩准备；负责上述交付物的设计、实现与复核，工作覆盖项目的多个阶段。",
+        "已完成：统一时间轴与四模式检索；dev 校准与 test_frozen_v1 冻结测试；补充统计（MRR@3、oracle、McNemar）；真实素材外测 24 题（real_ext_v1）；Whisper 领域提示 dev 消融；**配套讲义功能（HTML/Word/Markdown 三种导出）与 AI 助教“排个计划”功能（按天分配、预算检查、复盘计入总时长）、5 角色多智能体评议（答疑/同学回答评议）**；**AI助教以知识点闯关为主，过关后可做进阶题，由外接DeepSeek API生成（密钥存本地.env）**；外接 API 进阶题 11 项测试；复核并合入 Kcc44 的回归与修复测试（补充统计、学习计划、进阶题多轮校验与迟到回复等），pytest 合计 81 项；项目文档重写为34页、34表、12图（检索、讲义、闯关、计划与评测构成主线）与答辩PPT（19页=17页主讲+2页备查）。",
     ],
     [
         "成员 B\n（语音与画面证据管线）\n姓名：【待填】\n学号：【待填】",
@@ -256,7 +256,7 @@ def build_division():
     r = para.add_run("小组任务分工表"); font(r, size=20, bold=True, east=HEAD, ascii_font=HEAD)
     p(d, "课程：《深度学习实践》　|　项目题目：" + PROJECT, size=9.2, color=GRAY, align="center", indent=False, after=2)
     p(d, "组号：XX组（待填）　|　组长：成员 A（姓名：【待填】）　|　日期：2026 年 12 月 29 日", size=9.2, color=GRAY, align="center", indent=False, after=8)
-    p(d, "本表按四个工作包列明各成员的具体负责任务、预期交付物、任务难度建议、工作量说明与实际完成情况。成员 A 为组长/项目负责人；成员 B、C、D 分别负责管线、前端与测试运行。成员姓名、学号待补；提交前请与《个人贡献说明》及项目文档 §6.2 核对一致。", size=9.0, color=GRAY, indent=False, after=6)
+    p(d, "本表按四个工作包列明各成员的具体负责任务、预期交付物、任务难度建议、工作量说明与实际完成情况。成员 A 为组长/项目负责人；成员 B、C、D 分别负责管线、前端与测试运行。成员姓名、学号待补；提交前请与《个人贡献说明》及项目文档 §5.5 核对一致。", size=9.0, color=GRAY, indent=False, after=6)
     make_table(d, DIV_HEADERS, DIV_ROWS, [3.0, 6.7, 5.5, 2.6, 3.4, 5.0], font_size=8.0, header_size=8.2)
     p(d, "注：任务难度建议为定性判断；工作量说明按负责范围与交付物描述。以上内容为项目组分工稿，成员姓名与学号待补，请各成员按实际情况确认后再打印提交。", size=8.5, color=GRAY, indent=False, before=5, after=2)
     out = OUT / "XX组_TimeSeek知识时光机_小组任务分工表.docx"
@@ -268,14 +268,14 @@ def build_division():
 PEOPLE = {
     "A": {
         "role": "组长 / 项目负责人",
-        "scope": "负责项目总体方案、检索与评测主线、真实素材外测与文档统稿，并组织 AI 辅助开发与最终复核。",
+        "scope": "负责项目总体方案、检索与评测主线、配套讲义与“排个计划”功能实现、真实素材外测与文档统稿，并组织 AI 辅助开发与最终复核。",
         "done": [
             "**总体方案与算法设计：** 确定“双路证据 + 四模式检索 + 证据卡回看”的总体方案；实现/维护统一时间轴、12 s/6 s 时间窗、窗口内 BGE 余弦打分、0.8/0.2 融合、去重与锚点/预播点规则。",
             "**评测协议与实验：** 设计 dev 24 题校准 + blind_test 30 题冻结测试协议；生成 calibration.json 与 test_frozen_v1 的 summary/predictions/config；维护 config_hash 与阈值联动，避免测试集参与调参。",
-            "**补充统计：** 编写 `scripts/extra_stats.py`，在既有预测上计算 MRR@3（fusion 0.910）、oracle 上界（asr∨ocr 24/24 vs fusion 20/24）、fusion 与各基线的配对检验（McNemar 精确检验）及错题偏离距离，并写进项目文档 §4.3。",
+            "**补充统计：** 编写 `scripts/extra_stats.py`，在既有预测上计算 MRR@3（fusion 0.910）、oracle 上界（asr∨ocr 24/24 vs fusion 20/24）、fusion 与各基线的配对检验（McNemar 精确检验）及错题偏离距离，并写进项目文档 §6.2 与附录 B.1。",
             "**真实素材外测：** 组织李宏毅 CNN 10 分钟片段 24 题（18 正例 + 6 无答案）外部抽测；编写 `scripts/evaluate_real_ext.py` 与 `--no-latest` 开关，输出独立的 reports/real_ext_v1；fusion Hit@1 83.3%、Hit@3 94.4%、无答案误报 0/6，并完成 3 道失败样例归因。",
             "**Whisper 领域提示消融：** 编写 `scripts/asr_prompt_ablation.py`，在 dev 两段视频上比较 baseline / initial_prompt / hotwords 的 CER、exact 二元组覆盖与 dev 检索；仅用于 dev，不触碰 test_frozen_v1 与生产索引。",
-            "**配套讲义与多智能体评议：** 设计并实现 `app/services/handout.py`（按课件页编排的抽取式 HTML / Word / Markdown 配套讲义，严格只用 OCR 原文 + ASR 原话，提供 3 种下载与打印样式）与 `app/services/assistant.py`（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席 5 个本地规则角色：答疑评议、同学回答评议、N 天学习计划）；提供学习功能接口与2个页面，配套测试。",
+            "**配套讲义功能与“排个计划”功能：** 设计并实现配套讲义功能（`app/services/handout.py`：按课件页成章、严格只用 OCR 原文 + ASR 原话、保留关键帧、时间范围与书末配套自测，提供 HTML / Word / Markdown 三种下载与打印样式）和“排个计划”功能（`app/services/assistant.py`：按天数 × 每天分钟数把章分到每天，多出的天数转为复盘或自测日，按最忙一天检查预算并把复盘计入总时长，对应 `POST /api/assistant/plan` 接口与 AI 助教二级入口）；同时实现检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席 5 个本地规则角色及答疑、同学回答评议；提供学习功能接口与 2 个页面，配套测试。",
             "**后端检索/索引集成：** 复核 `align.py`、`rank.py`、`search.py`、`embed.py`、`evaluation.py` 的规则与边界（T01–T06）；检查锚点、预播、去重、单路退化与阈值应用。",
             "**文档与答辩：** 按研究论文结构重写项目文档（34页、34表、12图，摘要—引言—相关工作—系统设计—方法—实现—实验—讨论—结论；`docs/build_report_v3.py`、`docs/make_report_figures.py`）；统稿分工表、贡献说明与答辩PPT（19页=17页主讲+2页备查）；准备答辩口径与追问。",
             "**AI 辅助开发的组织与复核：** 明确任务拆分、验收标准与数据边界；对 AI 辅助生成的代码、图表与文档逐项复核，确认数字与 reports/ 一致，记录到 PROGRESS.md。",
@@ -285,7 +285,7 @@ PEOPLE = {
             "`scripts/{evaluate,extra_stats,evaluate_real_ext,asr_prompt_ablation}.py`（评测与消融）",
             "`reports/calibration.json`、`reports/test_frozen_v1/`、`reports/real_ext_v1/`、`reports/asr_prompt_ablation/`",
             "`data/real_ext_v1/{questions.jsonl,videos.json,meta.json}`（真实素材外测题库）",
-            "`docs/build_report_v2.py`、`docs/make_figures_v2.py`、`docs/figures_v2/`、`web/src/views/{HandoutView,AssistantView}.vue`、`web/src/components/{AgentPanel,PracticePanel}.vue`、`tests/test_handout_assistant.py`、`tests/test_practice_extension.py`、`.env.example`",
+            "`docs/build_report_v3.py`、`docs/make_report_figures.py`、`docs/make_figures_v3.py`、`docs/figures_v3/`、`app/services/handout.py`、`app/services/assistant.py`、`web/src/views/{HandoutView,AssistantView}.vue`、`web/src/components/{AgentPanel,PracticePanel}.vue`、`tests/test_handout_assistant.py`、`tests/test_practice_extension.py`、`.env.example`",
             "`交付材料/XX组_TimeSeek知识时光机_项目文档.docx`、`..._项目展示.pptx`、`..._小组任务分工表.docx`",
         ],
         "tests": [
