@@ -10,11 +10,11 @@
 | 文件 | 内容 | 状态 |
 | --- | --- | --- |
 | `XX组_TimeSeek知识时光机_项目文档.docx` | **34页（研究论文结构）**：摘要与Abstract、引言、相关工作、系统总体设计、关键方法、系统实现、实验与结果、讨论、结论、参考文献、附录A–B；**34表12图**；配套讲义、知识点闯关、学习计划与五角色评议写入摘要、方法、实验、创新与结论主线；黑白学术报告版式 | 已完成，**组号、成员姓名/学号待填** |
-| `XX组_TimeSeek知识时光机_项目展示.pptx` | **19页（17页主讲+2页备查），16:9，纸面/墨色/朱砂的克制版式**；短标题、大字号、真实产品截图与数据图；**第8–10页为配套讲义、知识点闯关、学习计划，第11页为学习功能验证，第14页为主要创新，第18–19页为备查**；含每页讲稿备注与逐页时间；页1–16约8分15秒+演示3分钟+页17收束15秒=约11分30秒，留30秒缓冲 | 已完成，**组号、成员姓名待填** |
+| `XX组_TimeSeek知识时光机_项目展示.pptx` | **19页（17页主讲+2页备查），16:9，深墨与暖纸对照的编辑式版式**；短标题、大字号、思源宋体Heavy大标语；真实界面、课件与公开课视频帧、语音波形、四模式对照图与数据图；**第8–10页为配套讲义、知识点闯关、学习计划，第11页为学习功能验证，第14页为主要创新，第18–19页为备查**；含每页讲稿备注与逐页时间；页1–16约8分15秒+演示3分钟+页17收束15秒=约11分30秒，留30秒缓冲 | 已完成，**组号、成员姓名待填** |
 | `XX组_TimeSeek知识时光机_系统运行说明.docx` | 环境、依赖安装、模型准备、配置、启动、核心功能使用、离线演示、故障恢复、数据/文件 | 已完成 |
 | `XX组_TimeSeek知识时光机_小组任务分工表.docx` | **四名成员（成员A组长/项目负责人、成员B管线、成员C前端、成员D测试运行）已写好**：具体任务、预期交付物、难度建议、工作量说明、实际完成情况；横幅2页 | 已完成分工稿，**姓名/学号待填、请本人确认** |
 | `XX组_TimeSeek知识时光机_个人贡献说明_成员A.docx` 等4份 | **四份已写好的个人贡献说明**（A为组长/项目负责人；B/C/D分工见文档）：负责工作、完成内容、成果文件与截图、测试记录、问题与解决、不足；**已嵌入真实成果截图**（A：2张；B/C/D：各1张；A 3页、B/C/D 3页）；已写入配套讲义/AI助教工作 | **核对本人实际参与、补姓名学号并手写签名；可按本人更直接的操作截图替换/追加** |
-| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含v3文档/PPT脚本与图表）、构建脚本、`.env.example`（不含`.env`；约**85.0MB / 252个文件**；见§5） | 见§5 |
+| `XX组_TimeSeek知识时光机_完整源代码.zip` | 源码、测试、样片、题集、报告、文档源（含v3文档/PPT脚本与图表）、构建脚本、`.env.example`（不含`.env`；约**88.6MB / 272个文件**；见§5） | 见§5 |
 
 配套（不必放进提交总目录，用于答辩/备份）：
 - `../docs/答辩提纲与演示脚本.md`：19页（17页主讲+2页备查）逐页要点、两人12分钟分配、34条常见追问与回答。
@@ -104,7 +104,7 @@
 
 ## 5. 完整源代码ZIP说明
 
-`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约85.0MB / 252个文件，含4段样片约77MB、模型元数据、测试、报告与全部文档源；详见§5）。
+`XX组_TimeSeek知识时光机_完整源代码.zip` 已打好在同目录（约88.6MB / 272个文件，含4段样片约77MB、模型元数据、测试、报告与全部文档源；详见§5）。
 
 **包含**：`app/`、`scripts/`、`tests/`、`web/`（源码+构建产物`dist`+真实截图+README）、`docs/`（评审/设计书/交接参考/图表/AI助教与学习功能构建脚本/答辩提纲）、`samples/local/*.mp4`+`samples/manifest.json`+`samples/README.md`、`data/questions.jsonl`+`data/videos.json`、`reports/`（校准、逐题预测、e2e、审计、pytest/doctor/ranking输出、new_features记录）、`_work/media/`的生成脚本/讲稿/题目草稿、`models/models.json`、`README.md`、`PROGRESS.md`、`requirements*.txt`、`config.json`、`.env.example`、`pytest.ini`。
 
@@ -173,7 +173,7 @@ Set-Location D:\深度学习实践期末\TimeSeek
 | 冻结测试主结果/逐题明细 | `reports/test_frozen_v1/{summary.json,predictions.jsonl,config.json}` |
 | dev阈值校准 | `reports/calibration.json`（含候选/目标值）、`reports/dev_predictions.jsonl` |
 | 真实e2e（上传/解析/检索/Range/重启） | `reports/e2e/e2e_20261222_235223.json` + `server_*.log` |
-| 测试/自检 | `reports/pytest.txt`（74 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
+| 测试/自检 | `reports/pytest.txt`（81 passed）、`reports/check_ranking.txt`（10/10）、`reports/doctor.txt`（8/8） |
 | 标注核查 | `reports/question_audit.md`（54题；11 screen题0泄漏；5 exact flags） |
 | 索引证据 | `data/videos/{id}/{rev}/manifest.json`、`asr.jsonl`、`ocr.jsonl`、`vectors.npy`、`row_ids.json` |
 | 截图 | `web/screenshots/real-*.png` |
@@ -183,9 +183,9 @@ Set-Location D:\深度学习实践期末\TimeSeek
 
 ## 9. 修改后如何重建材料
 
-- 重新生成项目文档的图1–12：`python docs/make_report_figures.py`（图表1–6）与`python docs/make_figures_v3.py`（产品截图与PPT用图）；旧`docs/figures_v2/`仅作历史备份。
+- 重新生成项目文档的图1–12：`python docs/make_report_figures.py`（图表1–6）与`python docs/make_figures_v3.py`（产品截图与报告图）；旧`docs/figures_v2/`仅作历史备份。
 - 重新生成项目文档：`python docs/build_report_v3.py`；生成系统运行说明：`python docs/build_report.py`会依次运行v3报告、运行说明与团队文档。
-- 重新生成答辩PPT与讲稿：`python docs/build_ppt_v3.py`、`python docs/make_ppt_script_v3.py`；旧`build_ppt_v2.py`仅作历史备份。
+- 重新生成答辩PPT与讲稿：`python docs/make_deck_assets_v4.py`（波形、截图裁切、四模式配图）→`python docs/build_ppt_v3.py`→`python docs/make_ppt_script_v3.py`；旧`build_ppt_v2.py`仅作历史备份。
 - 重新生成分工表与四份个人贡献说明：`python docs/build_team_docs.py`。
 - 重新生成补充统计 / 真实外测 / ASR消融：`python -m scripts.extra_stats`、`python -m scripts.evaluate_real_ext`、`python -m scripts.asr_prompt_ablation --stage all`（均不改变 `test_frozen_v1`；真实外测带 `--no-latest`）。
 - 重新生成备用回放：`python _analysis/make_backup_demo.py`（过程脚本，非必需）。

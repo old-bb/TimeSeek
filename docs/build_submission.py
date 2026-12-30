@@ -91,6 +91,8 @@ def main() -> None:
     files.append(("models/models.json", "models/models.json"))
     # include generated Word/PPT drafts + submission readme (but not the ZIP itself)
     for p in sorted((ROOT / "交付材料").iterdir()):
+        if p.name.startswith("~$"):
+            continue
         if p.is_file() and p.suffix in (".docx", ".pptx", ".md"):
             files.append((f"交付材料/{p.name}", f"交付材料/{p.name}"))
     # dedupe preserve order

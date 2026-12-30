@@ -429,7 +429,7 @@ def build_project_report():
             ["服务端", "FastAPI 0.168.4、Uvicorn 0.58.0、Starlette、Pydantic 2.13.5、python-multipart 0.0.37", "自带 OpenAPI；流式 Range；异步上传；类型校验"],
             ["存储", "SQLite（WAL）+ 每版本目录（JSONL / NPY / JPEG）+ manifest", "零运维、可移植；数据库与文件都可直接检查；便于断点续跑与复盘"],
         ["前端", "Vue 3.5.48、Vue Router 4.6.5、Vite 7.3.8、TypeScript 5.9.3、原生 CSS", "五页面轻量应用；无重 UI 框架；核心离线自包含；可控样式"],
-        ["测试/工程", "pytest 9.2.0、httpx 0.29.0、imageio-ffmpeg 0.8.2、edge-tts 7.4.2（仅样片制作）", "74 项自动化测试；真实 HTTP 验收；样片可重建"],
+        ["测试/工程", "pytest 9.2.0、httpx 0.29.0、imageio-ffmpeg 0.8.2、edge-tts 7.4.2（仅样片制作）", "81 项自动化测试；真实 HTTP 验收；样片可重建"],
         ],
         widths=[2.2, 6.8, 6.5], font_size=8.4, first_col_bold=True,
     )
@@ -682,7 +682,7 @@ def build_project_report():
 
     # ---- 7 testing ----
     h1(doc, "7　软件测试与验收")
-    h2(doc, "7.1　自动化测试（pytest 74 项全部通过）")
+    h2(doc, "7.1　自动化测试（pytest 81 项全部通过）")
     table(
         doc,
         ["测试文件", "数量", "覆盖重点"],
@@ -695,7 +695,8 @@ def build_project_report():
             ["tests/test_evaluation.py", "6", "百分位与边界；指标计算；校准选阈与平分；端到端 dev 校准→冻结测试→latest 报告；未校准/版本不匹配守卫；最新完整报告选择"],
             ["tests/test_handout_assistant.py", "7", "讲义三格式与五角色答疑/同学回答评议/拒答；学习计划覆盖/复盘日；自测按标注页归章、按最忙一天判预算、复盘时长计入总时长"],
             ["tests/test_extra_stats.py", "4", "补充统计沿用左闭右开区间：MRR@3 右端点不计命中、保留原 rank；多区间取最近距离；边界错例补回"],
-            ["tests/test_practice_extension.py", "5", "外接 API：默认配置与 .env、外部调用与缓存、OpenAI 兼容请求与 401、缺 Key 不联网、选项/依据校验（不访问真实网络）"],
+            ["tests/test_practice_extension.py", "11", "外接 API：默认配置与 .env、外部调用与缓存、OpenAI 兼容请求与 401、缺 Key 不联网、选项/依据校验、返回模型元数据、多轮计算题拒绝、非文本选项（不访问真实网络）"],
+            ["tests/test_check_new_features.py", "1", "HTTP-only 冒烟报告只把 pytest、浏览器检查标为 not_run，不把旧结果算作本次运行"],
         ],
         widths=[3.6, 1.2, 11.0], font_size=8.3, first_col_bold=True,
         note="另：docs/handoff/check_ranking.py --module app.services.rank → 10/10 passed；scripts.doctor --offline → 8/8 checks passed（依赖、目录、模型文件与修订号、BGE 512 维单位范数、RapidOCR 读字、Whisper 本地加载、PyAV 探测）。",
@@ -961,7 +962,7 @@ def build_runbook():
     bullet(doc, "AI 助教 · 知识点闯关（默认）：顶栏「AI 助教」→ `/assistant`。按讲义的章分成板块，先看本章2–4个知识点，再做最多2道基础题（demo每章2道）；答错先看原文依据（可回原片），本轮有题没一次答对时要再练一轮；一轮全对才过关并解锁下一章。基础题由本地规则从课件原文生成（不接大模型）；进度保存在浏览器 localStorage。接口：`GET /api/videos/{id}/practice`。")
     bullet(doc, "进阶题（选做，外接 API）：每章过关后可点「来一道进阶题」。复制 `.env.example` 为 `.env` 并填 `TIMESEEK_LLM_API_KEY`；默认 `https://api.deepseek.com`、`deepseek-chat`（OpenAI 兼容 `/chat/completions`，需联网），可在 `config.json` 的 `extension` 或 `TIMESEEK_LLM_BASE_URL` / `TIMESEEK_LLM_MODEL` / `TIMESEEK_LLM_MAX_TOKENS` 修改。服务端校验题面/选项/答案/依据，拒绝带问号或自我更正的选项，只保留与本章知识点匹配的一句作为依据；未配置 Key、断网或额度不足只影响进阶题，基础闯关不受影响。进阶题不计入过关。接口：`POST /api/videos/{id}/practice/extension`。")
     bullet(doc, "问一句 / 排个计划（二级入口）：页面右上角进入。5 个本地规则角色（检索员 / 课程助教 / 事实核查员 / 学习规划师 / 评议主席）：答疑只摘录原文；可附 ≤2000 字同学回答做逐条评议；学习计划按天数 × 每天分钟数把章分到每天并做覆盖/预算检查。它们由本地规则驱动、可离线运行；无充分证据即拒答或只给线索。接口：`POST /api/assistant/qa`、`POST /api/assistant/plan`。")
-    bullet(doc, "验收：`python -m pytest -q` → 74 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项与 `tests/test_practice_extension.py` 5 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与进阶题实测。")
+    bullet(doc, "验收：`python -m pytest -q` → 81 项（含 `tests/test_handout_assistant.py` 7 项、`tests/test_extra_stats.py` 4 项、`tests/test_practice_extension.py` 11 项与 `tests/test_check_new_features.py` 1 项）；`node web/scripts/ui-capture.mjs --base http://127.0.0.1:8000 --prefix real` 走查 5 个页面（含 `/handout/:id`、`/assistant` 的知识点闯关地图与基础题，以及二级 QA/计划）无 console.error；截图 `web/screenshots/real-handout*.png`、`real-assistant*.png`；`python -m scripts.check_new_features` 的 JSON 记录基础题计数与进阶题实测。")
     bullet(doc, "如需完全断网（禁用网卡）演示：先确保依赖、模型与数据已就绪，再断网启动；核心检索、讲义、基础闯关、问一句、计划仍可用，进阶题跳过即可。若新上传含音轨且 ASR 模型缺失，会返回 503 并提示修复。")
 
     h1(doc, "8　常见故障与恢复")
@@ -1045,7 +1046,7 @@ def build_division_and_contribution():
         ("一、本人负责的任务", "用 1–3 句话说明你在项目中的职责范围与边界（例如：“负责 OCR 画面证据链：抽帧、判页、RapidOCR 与同页合并”）。"),
         ("二、具体完成的工作", "按条目列出你实际完成的工作，每条尽量对应到文件、函数、页面或数据。示例（请按实际修改）：\n① 实现 app/services/ocr.py 的抽帧/判页/RapidOCR/同页合并，并修复页码识别抖动导致拆页的问题；\n② 编写 tests/test_media.py、参与 tests/test_alignment.py；\n③ 生成 4 段样片与 54 题标注草稿；\n④ 编写 Vue 工作台与播放器证据联动。"),
         ("三、对应代码 / 功能模块 / 文档位置", "列出文件路径与关键行/函数，例如：app/services/ocr.py::extract_pages；web/src/views/WatchView.vue；reports/test_frozen_v1/predictions.jsonl；docs/项目文档 第 6.5 节。"),
-        ("四、测试与调试情况", "写出你实际运行过的命令、环境、结果与问题复现。示例：`python -m pytest -q` → 74 passed；`python -m scripts.e2e_check --port 8010` → 26/26；`bash/ps` 某次失败现象、定位过程与修复后复测。可附截图编号。"),
+        ("四、测试与调试情况", "写出你实际运行过的命令、环境、结果与问题复现。示例：`python -m pytest -q` → 81 passed；`python -m scripts.e2e_check --port 8010` → 26/26；`bash/ps` 某次失败现象、定位过程与修复后复测。可附截图编号。"),
         ("五、遇到的问题及解决方法", "至少写 1 个真实问题：现象 → 定位（日志/数据）→ 原因 → 修复 → 复测。示例：OCR 把页码“1/4”读成“1/ 4”导致同一页被拆成两页；在 ocr.py 过滤纯页码行后 demo OCR 从 5 页回到 4 页。"),
         ("六、成果截图与证据", "附工作台/实验页/测试输出/代码片段截图；标注文件路径与运行时间。可引用 web/screenshots/ 与 reports/ 中的证据。"),
         ("七、贡献自评与不足", "说明自己工作的完成度、对项目整体的作用、未完成或做得不够好的地方（例如未用真实课堂录像验证、标注未由第二人独立复核）。"),

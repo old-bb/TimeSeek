@@ -11,7 +11,7 @@
 >
 > **前端视觉**：暖纸/墨色/朱砂的编辑式界面；标题用思源宋体Heavy，正文Noto Sans SC（均为本机字体、离线可用）；无模板化眉标与小标签；实验页配置快照与校准记录折叠。截图见`web/screenshots/real-*.png`。
 >
-> **文档与答辩**：项目文档按研究论文结构重写（**34页、34表、12图**；摘要—引言—相关工作—系统设计—关键方法—系统实现—实验与结果—讨论—结论）；答辩PPT为**19页=17页主讲+2页备查**；逐页讲稿见`docs/PPT_逐页讲稿_19页.md`。
+> **文档与答辩**：项目文档按研究论文结构重写（**34页、34表、12图**；摘要—引言—相关工作—系统设计—关键方法—系统实现—实验与结果—讨论—结论）；答辩PPT为**19页=17页主讲+2页备查**，深墨与暖纸对照，真实界面、视频帧、语音波形与数据图贯穿；逐页讲稿见`docs/PPT_逐页讲稿_19页.md`。
 
 | 真实入口 | 说明 |
 | --- | --- |
@@ -27,11 +27,11 @@
 - ✅ 端到端真实链路已跑通：MP4上传 → PyAV探测 → faster-whisper中文转写 → 抽帧/判页/RapidOCR → 时间窗对齐 → BGE向量 → 四模式检索 → 证据卡 → 播放器跳转 → 重启复用。
 - ✅ 真实样片：4段**自制课件+edge-tts合成语音**的教学视频（90秒demo、12分37秒主片、8分56秒盲测片、40秒上传演示片）。**不是真实课堂录像**，文档与界面都明确标注。GitHub仓库为控制体积不把mp4放进Git：请到[Releases→v1.0-samples](https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples)下载4个mp4放到`samples/local/`（或运行`_work/media/build_samples.py`重建）；课程提交ZIP里已含样片。
 - ✅ 54道人工标注题（dev 24 + test 30），已跑通dev阈值校准 + 冻结test评测，真实结果见 [`reports/`](reports/) 与项目文档。
-- ✅ 自动化测试 **74项全部通过**（含配套讲义/多智能体/学习计划7项、补充统计边界4项、外接API进阶题5项：默认配置与`.env`读取、外部调用与缓存、OpenAI兼容请求与鉴权报错、缺Key时不发起请求、选项自纠错/依据校验；另有排序参考夹具10/10、T01–T06、API/媒体Range/上传去重/评测指标/校准等）；`scripts/e2e_check.py`真实HTTP上传→解析→检索→重启复用**26/26通过**；`scripts/doctor --offline`8/8通过。
+- ✅ 自动化测试 **81项全部通过**（含配套讲义/多智能体/学习计划7项、补充统计边界4项、外接API进阶题11项：默认配置与`.env`读取、外部调用与缓存、OpenAI兼容请求与鉴权报错、缺Key时不发起请求、选项自纠错/依据校验、返回模型元数据、多轮计算题拒绝、非文本选项拒绝；另有报告真实性1项、排序参考夹具10/10、T01–T06、API/媒体Range/上传去重/评测指标/校准等）；`scripts/e2e_check.py`真实HTTP上传→解析→检索→重启复用**26/26通过**；`scripts/doctor --offline`8/8通过。
 - ✅ 冻结测试（`reports/test_frozen_v1/`，24正例 + 6无答案）：**fusion Hit@1 83.3%、Hit@3 100%、MRR@3 0.910**，ocr 79.2%/95.8%，keyword 75.0%/95.8%，asr 70.8%/87.5%；四模式无答案误报0/6；fusion正例拒答1/24、延迟中位37ms/P95 40.6ms。仅画面题asr 16.7% → ocr 100%；改述题ocr 83.3% > fusion 66.7%（融合并非每题最好）。补充统计：oracle asr∨ocr 24/24 vs fusion 20/24；McNemar对keyword/asr/ocr的p=.625/.375/1.000（不显著）。完整表格见 `交付材料/XX组_TimeSeek知识时光机_项目文档.docx` 与 `/experiments`。
 - ✅ **真实素材外测**（`reports/real_ext_v1/`，李宏毅CNN 10分钟节选，24题 = 18正例 + 6无答案；项目组事后标注、非独立盲标）：**fusion Hit@1 83.3% / Hit@3 94.4%、MRR@3 .880、无答案误报0/6**；keyword 33.3/44.4（MRR .389）、asr 61.1/72.2（.657）、ocr 55.6/77.8（.648），区间按左闭右开；另账、不参与调参、不覆盖 `test_frozen_v1`（`--no-latest`）。
 - ✅ **Whisper领域提示dev消融**（`reports/asr_prompt_ablation/`）：baseline CER 5.5% / asr Hit@1 61.1% / fusion 83.3%；initial_prompt 6.3% / 72.2% / 83.3%；hotwords 19.7% / 66.7% / 88.9%——hotwords的fusion略高但转写退化，**不采用、不改主配置**。
-- ✅ 文档：项目文档（**34页、34表、12图**；摘要—引言—相关工作—系统设计—关键方法—系统实现—实验与结果—讨论—结论；`docs/build_report_v3.py`、`docs/make_report_figures.py`）、系统运行说明（8页，含外接API配置与故障排查）、**19页答辩PPT（17页主讲+2页备查）**（`docs/build_ppt_v3.py`；第8–10页为配套讲义、知识点闯关与学习计划，第16页为演示路线，第18–19页为备查；页1–16约8分15秒+演示3分钟+页17收束15秒；逐页讲稿见`docs/PPT_逐页讲稿_19页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A为组长/项目负责人，A–D为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。页面与测试代码见`web/src/views/{HandoutView,AssistantView}.vue`、`web/src/components/{AgentPanel,PracticePanel}.vue`、`tests/test_handout_assistant.py`、`tests/test_extra_stats.py`、`tests/test_practice_extension.py`。
+- ✅ 文档：项目文档（**34页、34表、12图**；摘要—引言—相关工作—系统设计—关键方法—系统实现—实验与结果—讨论—结论；`docs/build_report_v3.py`、`docs/make_report_figures.py`）、系统运行说明（8页，含外接API配置与故障排查）、**19页答辩PPT（17页主讲+2页备查）**（`docs/build_ppt_v3.py`、`docs/make_deck_assets_v4.py`；深墨与暖纸对照，思源宋体Heavy大标语、Noto Sans SC标题正文；真实界面、课件与公开课视频帧、语音波形、四模式对照图与数据图；第8–10页为配套讲义、知识点闯关与学习计划，第16页为演示路线，第18–19页为备查；页1–16约8分15秒+演示3分钟+页17收束15秒；逐页讲稿见`docs/PPT_逐页讲稿_19页.md`）、**四成员分工表与四份个人贡献说明**（`docs/build_team_docs.py`；成员A为组长/项目负责人，A–D为占位姓名，待补真实姓名/学号）、`docs/答辩提纲与演示脚本.md`、`docs/演示操作卡.md`、`docs/演示备用_截图回放.mp4`。页面与测试代码见`web/src/views/{HandoutView,AssistantView}.vue`、`web/src/components/{AgentPanel,PracticePanel}.vue`、`tests/test_handout_assistant.py`、`tests/test_extra_stats.py`、`tests/test_practice_extension.py`。
 - ⚠️ **未验证/已知边界**：受控样片仍为干净白底课件+合成语音；真实素材外测只有一段10分钟公开课、24题，项目组事后标注、非独立盲标，阈值沿用合成dev，只作外部抽测；样本量小（dev24/test30/外测18正例），结论只作趋势参考；未重训/未微调模型；未做学习者成绩对照实验；自由生成式问答未纳入核心链路。详见项目文档§7.3。
 
 ---
@@ -214,7 +214,7 @@ TimeSeek/
     e2e/                    端到端验收记录与服务日志
     question_audit.md       标注核查报告
   models/                   本地模型 + models.json（权重不进源码包）
-  docs/                     设计评审、设计书原文、交接包参考、v3项目文档与答辩PPT源（build_report_v3.py、build_ppt_v3.py及图表脚本）等
+  docs/                     设计评审、设计书原文、交接包参考、v3项目文档与答辩PPT源（build_report_v3.py、build_ppt_v3.py及图表/配图脚本）等
   _work/media/              样片生成脚本、讲稿、幻灯片源（可重建）
   PROGRESS.md               开发记录（真实命令/结果/失败/证据）
   交付材料/                  提交材料（docx/pptx/zip，见其 README_提交前必读.md）
@@ -314,7 +314,7 @@ Set-Location <本工程目录>
 
 ## 6. 测试与验收证据
 
-- `pytest -q`：**74项全部通过**（输出存`reports/pytest.txt`）。覆盖：T01–T06、融合公式与边界、参考夹具10例、媒体Range解析、上传去重/缓存/重试/故障、队列与中断恢复、API契约（11个基础接口+6个学习功能接口、统一错误体、状态码、SPA路由兜底）、评测指标与校准、冻结守卫、experiments/latest；`tests/test_handout_assistant.py`7项（讲义HTML/Word/Markdown、五角色答疑、同学回答评议/拒答、学习计划覆盖/复盘日；自测按标注页归章、按最忙一天判预算、复盘时长计入总时长）；`tests/test_extra_stats.py`4项（MRR@3右端点、rank、多区间最近距离、边界错例）；`tests/test_practice_extension.py`5项（外接API的配置、调用、缓存、错误与输出校验，不访问真实网络）。
+- `pytest -q`：**81项全部通过**（输出存`reports/pytest.txt`）。覆盖：T01–T06、融合公式与边界、参考夹具10例、媒体Range解析、上传去重/缓存/重试/故障、队列与中断恢复、API契约（11个基础接口+6个学习功能接口、统一错误体、状态码、SPA路由兜底）、评测指标与校准、冻结守卫、experiments/latest；`tests/test_handout_assistant.py`7项（讲义HTML/Word/Markdown、五角色答疑、同学回答评议/拒答、学习计划覆盖/复盘日；自测按标注页归章、按最忙一天判预算、复盘时长计入总时长）；`tests/test_extra_stats.py`4项（MRR@3右端点、rank、多区间最近距离、边界错例）；`tests/test_practice_extension.py`11项（外接API的配置、调用、缓存、错误与输出校验，返回模型元数据、多轮计算题拒绝与非文本选项拒绝，不访问真实网络）；`tests/test_check_new_features.py`1项（HTTP-only报告不把未运行的pytest或浏览器检查算作本次结果）。
 - `docs/handoff/check_ranking.py --module app.services.rank` → **10/10 passed**（`reports/check_ranking.txt`）。
 - 模型自检：`scripts.doctor --offline` **8/8通过**（`reports/doctor.txt`；BGE 512维单位范数、RapidOCR读字、Whisper本地加载、PyAV探测）。
 - 真实模型端到端：`reports/e2e/e2e_20261222_235223.json`（**26/26**：真实HTTP启动→上传39.96s新片→73.3s解析→四模式/证据/关键帧/Range→重复上传缓存命中→停服重启复用）；服务日志同目录。
