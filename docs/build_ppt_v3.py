@@ -229,7 +229,6 @@ txt(sl, 1.06, 2.90, 5.7, 0.40, "面向长教学视频的证据检索与学习系
 txt(sl, 1.06, 3.40, 5.5, 0.34, "检索 · 回看 · 讲义 · 闯关 · 计划", size=12.8, color=GOLD)
 rule(sl, 1.06, 4.02, 6.10, color=GOLD, width=0.8)
 txt(sl, 1.06, 4.18, 5.3, 0.34, "07组　侯烁（组长） / 单议 / 李新宇 / 杨子谦", size=14.0, bold=True, color=CREAM)
-txt(sl, 1.06, 4.60, 5.1, 0.30, "组长：侯烁　组员：单议、李新宇、杨子谦", size=11.2, color=CREAM_MUTED)
 txt(sl, 1.06, 5.82, 5.0, 0.32, "2026年12月", size=12.8, color=CREAM_MUTED)
 
 pic(sl, FIG / "ui_watch.png", 6.55, 1.15, 5.90, 3.32, border=GOLD, border_w=0.9)

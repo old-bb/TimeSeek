@@ -112,13 +112,13 @@ def add_field(par, instr: str, *, size=8, color=GRAY):
     font(run, size=size, color=color)
 
 
-def statement_header_footer(d, name: str):
+def statement_header_footer(d):
     """Header/footer used by the four personal contribution statements."""
     sec = d.sections[0]
     hp = sec.header.paragraphs[0]
     hp.paragraph_format.tab_stops.add_tab_stop(Cm(16.4), WD_TAB_ALIGNMENT.RIGHT)
     hp.paragraph_format.space_after = Pt(0)
-    r = hp.add_run(f"TimeSeek 知识时光机 · 个人贡献说明（{name}）")
+    r = hp.add_run("TimeSeek 知识时光机 · 个人贡献说明")
     font(r, size=8, color=GRAY)
     hp.add_run("\t")
     r2 = hp.add_run("《深度学习实践》期末项目")
@@ -344,8 +344,8 @@ def build_division():
     para = d.add_paragraph(); para.alignment = WD_ALIGN_PARAGRAPH.CENTER; para.paragraph_format.space_after = Pt(3)
     r = para.add_run("小组任务分工表"); font(r, size=20, bold=True, east=HEAD, ascii_font=HEAD)
     p(d, "课程：《深度学习实践》　|　项目题目：" + PROJECT, size=9.2, color=GRAY, align="center", indent=False, after=2)
-    p(d, f"组号：{GROUP}　|　组长：侯烁　|　日期：{DOC_DATE}", size=9.2, color=GRAY, align="center", indent=False, after=8)
-    p(d, "本表按四个工作包列明各成员的具体负责任务、预期交付物、任务难度建议、工作量说明与实际完成情况。侯烁为组长/项目负责人；单议负责语音与画面证据管线；李新宇负责前端与证据交互；杨子谦负责测试、运行与材料复核。", size=9.0, color=GRAY, indent=False, after=6)
+    p(d, f"组号：{GROUP}　|　日期：{DOC_DATE}", size=9.2, color=GRAY, align="center", indent=False, after=8)
+    p(d, "本表按四个工作包列明各成员的具体负责任务、预期交付物、任务难度建议、工作量说明与实际完成情况。", size=9.0, color=GRAY, indent=False, after=6)
     make_table(d, DIV_HEADERS, DIV_ROWS, [3.0, 6.7, 5.5, 2.6, 3.4, 5.0], font_size=8.0, header_size=8.2)
     p(d, "注：任务难度为定性判断；工作量按负责范围与交付物描述。", size=8.5, color=GRAY, indent=False, before=5, after=2)
     out = OUT / f"{GROUP}_TimeSeek知识时光机_小组任务分工表.docx"
@@ -563,7 +563,7 @@ def build_person(key: str):
     info = PEOPLE[key]
     name, number = MEMBERS[key]
     d = new_doc(landscape=False)
-    statement_header_footer(d, name)
+    statement_header_footer(d)
     para = d.add_paragraph(); para.alignment = WD_ALIGN_PARAGRAPH.CENTER; para.paragraph_format.space_after = Pt(3)
     r = para.add_run("个人贡献说明"); font(r, size=20, bold=True, east=HEAD, ascii_font=HEAD)
     p(d, "课程：《深度学习实践》　|　项目题目：" + PROJECT, size=9.0, color=GRAY, align="center", indent=False, after=2)
