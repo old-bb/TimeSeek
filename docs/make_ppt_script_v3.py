@@ -12,13 +12,13 @@ from pathlib import Path
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
-DECK = ROOT / "交付材料" / "XX组_TimeSeek知识时光机_项目展示.pptx"
+DECK = ROOT / "交付材料" / "07组_TimeSeek知识时光机_项目展示.pptx"
 OUT = ROOT / "docs" / "PPT_逐页讲稿_19页.md"
 
 TITLES = [
     "封面",
     "复习的断点",
-    "学习闭环",
+    "学习流程",
     "系统结构",
     "双路证据",
     "四模式检索",
@@ -70,20 +70,20 @@ page17_start = t + DEMO
 lines = []
 lines.append("# TimeSeek知识时光机｜19页逐页讲稿")
 lines.append("")
-lines.append("> 对应 `交付材料/XX组_TimeSeek知识时光机_项目展示.pptx`：**19页=17页主讲+2页备查**。每页备注与本稿同步。")
+lines.append("> 对应 `交付材料/07组_TimeSeek知识时光机_项目展示.pptx`：**19页=17页主讲+2页备查**。每页备注与本稿同步。")
 lines.append("> 现场安排：页1–16约8分15秒；随后现场演示3分钟；演示结束后翻到页17收束约15秒；合计约11分30秒，留30秒缓冲。")
-lines.append("> 页18–19为备查，不计时。演示由汇报人二负责，其余主讲与收束由汇报人一负责。")
+lines.append("> 页18–19为备查，不计时。现场由侯烁主讲并演示，其他成员协助。")
 lines.append("")
 lines.append("## 一、12分钟时间轴")
 lines.append("")
 lines.append("| 时间窗 | 页码 | 内容 | 建议用时 | 讲者 |")
 lines.append("|---|---|---|---|---|")
 for i in range(16):
-    lines.append(f"| {mmss(starts[i])}–{mmss(starts[i] + SECONDS[i])} | 第{i + 1}页 | {TITLES[i]} | {mmss(SECONDS[i])} | 汇报人一 |")
-lines.append(f"| {mmss(page17_start - DEMO)}–{mmss(page17_start)} | 现场演示 | 视频库→工作台→讲义→闯关→计划/报告 | 3:00 | 汇报人二 |")
-lines.append(f"| {mmss(page17_start)}–{mmss(page17_start + SECONDS[16])} | 第17页 | 团队与收束 | {mmss(SECONDS[16])} | 汇报人一 |")
+    lines.append(f"| {mmss(starts[i])}–{mmss(starts[i] + SECONDS[i])} | 第{i + 1}页 | {TITLES[i]} | {mmss(SECONDS[i])} | 侯烁 |")
+lines.append(f"| {mmss(page17_start - DEMO)}–{mmss(page17_start)} | 现场演示 | 视频库→工作台→讲义→闯关→计划/报告 | 3:00 | 侯烁 |")
+lines.append(f"| {mmss(page17_start)}–{mmss(page17_start + SECONDS[16])} | 第17页 | 团队与收束 | {mmss(SECONDS[16])} | 侯烁 |")
 lines.append("| 11:30–12:00 | — | 转场与缓冲 | 0:30 | — |")
-lines.append("| 提问时 | 第18–19页 | 技术实现、失败样例 | 备查 | 汇报人一 |")
+lines.append("| 提问时 | 第18–19页 | 技术实现、失败样例 | 备查 | 侯烁 |")
 lines.append("")
 lines.append("**关键计时点**：`0:55`讲完问题；`2:00`讲完系统结构；`5:25`讲完学习计划；`7:50`进入演示页；`11:15`演示结束、回到第17页收束。")
 lines.append("")

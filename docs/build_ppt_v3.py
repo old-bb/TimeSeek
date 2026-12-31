@@ -3,7 +3,7 @@
 
 An editorial, photo-led system: ink/paper contrast, sans-serif slide titles, serif
 display statements, real product screenshots, lecture frames, audio waveform and
-data charts. Content and timing remain aligned with the 34-page report and the
+data charts. Content and timing remain aligned with the 40-page report and the
 19-page speaker script.
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pptx.dml.color import RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "交付材料"
-OUT = Path(os.environ.get("PPT_OUT", OUT_DIR / "XX组_TimeSeek知识时光机_项目展示.pptx"))
+OUT = Path(os.environ.get("PPT_OUT", OUT_DIR / "07组_TimeSeek知识时光机_项目展示.pptx"))
 FIG = ROOT / "docs" / "figures_v3"
 SHOT = ROOT / "web" / "screenshots"
 NOTES = json.loads((ROOT / "docs" / "ppt_notes_v4.json").read_text(encoding="utf-8"))
@@ -228,8 +228,8 @@ txt(sl, 1.06, 1.94, 5.4, 0.80, "知识时光机", size=47.0, bold=True, color=CR
 txt(sl, 1.06, 2.90, 5.7, 0.40, "面向长教学视频的证据检索与学习系统", size=18.6, color=CREAM_MUTED)
 txt(sl, 1.06, 3.40, 5.5, 0.34, "检索 · 回看 · 讲义 · 闯关 · 计划", size=12.8, color=GOLD)
 rule(sl, 1.06, 4.02, 6.10, color=GOLD, width=0.8)
-txt(sl, 1.06, 4.18, 5.3, 0.34, "XX组　成员A / 成员B / 成员C / 成员D", size=14.0, bold=True, color=CREAM)
-txt(sl, 1.06, 4.60, 5.1, 0.30, "姓名、学号待填", size=11.2, color=CREAM_MUTED)
+txt(sl, 1.06, 4.18, 5.3, 0.34, "07组　侯烁（组长） / 单议 / 李新宇 / 杨子谦", size=14.0, bold=True, color=CREAM)
+txt(sl, 1.06, 4.60, 5.1, 0.30, "组长：侯烁　组员：单议、李新宇、杨子谦", size=11.2, color=CREAM_MUTED)
 txt(sl, 1.06, 5.82, 5.0, 0.32, "2026年12月", size=12.8, color=CREAM_MUTED)
 
 pic(sl, FIG / "ui_watch.png", 6.55, 1.15, 5.90, 3.32, border=GOLD, border_w=0.9)
@@ -268,7 +268,7 @@ set_notes(sl, 2)
 
 # ================================================================ 03 learning loop
 sl = base(3)
-title(sl, "学习闭环")
+title(sl, "学习流程")
 lead(sl, "从导入到复核，每一步都落在同一条证据链上")
 tiles = [
     ("导入", "视频库", "本地视频\n解析为可检索索引", "ui_library.png"),
@@ -580,7 +580,7 @@ set_notes(sl, 13)
 # ================================================================ 14 contributions
 sl = base(14)
 title(sl, "主要创新")
-lead(sl, "从证据获取，到学习闭环，再到可信评测。")
+lead(sl, "从证据获取，到学习支持，再到可信评测。")
 rows = [
     ("证据式检索与回看", "时间、原文、关键帧与同窗上下文构成证据卡；每次结论都能回到原片。", "mode_fusion.png", False),
     ("双路证据与四模式对照", "语音与画面独立建索引，四模式可对照；仅画面题ASR 16.7%→OCR 100%。", "mode_asr.png", False),
@@ -662,7 +662,7 @@ rule(sl, 0.85, 4.80, 12.48, color=RULE, width=0.75)
 rect(sl, 0.85, 5.28, 11.63, 1.14, fill=INK)
 rect(sl, 0.85, 5.28, 0.06, 1.14, fill=ACCENT)
 txt(sl, 1.10, 5.46, 11.15, 0.32,
-    "演示人：汇报人二　·　现场：启动演示.bat → 视频库 → 证据工作台 → 配套讲义 → AI助教 → 实验报告",
+    "演示人：侯烁　·　现场：启动演示.bat → 视频库 → 证据工作台 → 配套讲义 → AI助教 → 实验报告",
     size=12.9, color=CREAM)
 txt(sl, 1.10, 5.90, 11.15, 0.30,
     "备用：演示操作卡、49秒截图回放、预置链接；若检索变慢，先展示已预热的demo。",
@@ -674,10 +674,10 @@ set_notes(sl, 16)
 sl = base(17, dark=True)
 title(sl, "团队", dark=True)
 members = [
-    ("成员A", "组长 / 总体方案", "总体方案、检索与评测主线、配套讲义与排个计划、真实外测与统稿"),
-    ("成员B", "语音与画面管线", "Whisper / RapidOCR、抽帧判页、时间对齐、样片与题库"),
-    ("成员C", "前端与学习页面", "五页面、播放器与证据联动、配套讲义与AI助教页面、浏览器回归"),
-    ("成员D", "测试与交付", "pytest / e2e / doctor、运行说明、一键演示、材料与数字一致性复核"),
+    ("侯烁", "组长 / 总体方案", "总体方案、检索与评测主线、配套讲义与排个计划、真实外测与统稿"),
+    ("单议", "语音与画面管线", "Whisper / RapidOCR、抽帧判页、时间对齐、样片与题库"),
+    ("李新宇", "前端与证据交互", "五页面、播放器与证据联动、配套讲义与AI助教页面、浏览器回归"),
+    ("杨子谦", "测试与交付", "pytest / e2e / doctor、运行说明、一键演示、材料与数字一致性复核"),
 ]
 for i, (name, role, work) in enumerate(members):
     y = 1.40 + i * 0.78
@@ -686,7 +686,7 @@ for i, (name, role, work) in enumerate(members):
     txt(sl, 2.00, y + 0.34, 4.95, 0.40, work, size=10.7, color=CREAM_MUTED, line_spacing=1.25)
 rule(sl, 0.85, 4.68, 7.30, color=GOLD, width=0.8)
 txt(sl, 0.85, 4.86, 6.65, 0.70, "谢谢，欢迎各位老师提问。", size=33.5, bold=True, color=CREAM, font=SERIF)
-txt(sl, 0.85, 5.72, 6.20, 0.30, "XX组 · 2026年12月", size=12.4, color=CREAM_MUTED)
+txt(sl, 0.85, 5.72, 6.20, 0.30, "07组 · 2026年12月", size=12.4, color=CREAM_MUTED)
 txt(sl, 0.85, 6.30, 6.60, 0.26, "TimeSeek知识时光机 · 面向长教学视频的证据检索与学习系统",
     size=10.4, color=GOLD)
 
@@ -708,9 +708,9 @@ title(sl, "技术实现")
 lead(sl, "实现规模、模型依赖与可复现验证；右侧为真实界面。")
 blocks = [
     (0.85, 1.62, "服务端", "17个API",
-     "28个Python文件、6,084行；\nFastAPI单进程；17个API；\n11个基础接口 + 6个学习功能接口；\nSQLite六表与版本化目录。"),
+     "28个Python文件、6,102行；\nFastAPI单进程；17个API；\n11个基础接口 + 6个学习功能接口；\nSQLite六表与版本化目录。"),
     (4.00, 1.62, "前端", "5个页面",
-     "23个源文件、16,347行；\nVue3.5 + TypeScript + Vite；\n无外部字体与CDN；构建产物同源托管。"),
+     "23个源文件、16,362行；\nVue3.5 + TypeScript + Vite；\n无外部字体与CDN；构建产物同源托管。"),
     (0.85, 3.78, "模型", "3个本地模型",
      "Whisper-small、RapidOCR、\nBGE-small-zh；全部CPU推理；\n关键词为无模型基线；未重训或微调。"),
     (4.00, 3.78, "测试与复现", "81项pytest",

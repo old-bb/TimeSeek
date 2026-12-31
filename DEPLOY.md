@@ -183,7 +183,7 @@ git push -u origin main
 - **实测经验（重要）**：本机到 `github.com` 的 git HTTPS push 大包会被中途重置（`schannel: server closed abruptly` / `Connection was aborted`，小包也一样，约 30–40 秒时发生）；但 `api.github.com` 与 `uploads.github.com` 可用且很快。因此本次用 **GitHub REST API（Git Data API 创建 blob/tree/commit/ref）** 把约 150 个文件写进仓库，用 **Release assets** 上传 4 段大视频（44MB 仅 7 秒），绕开 `git push`。本机 `git` 的全局代理 `127.0.0.1:7890` 目前没开；直连 `github.com` 时好时坏。
 - 如果你在自己网络环境 `git push` 正常：直接 `git push origin main` 即可（本仓库已是最新）。如果也失败：优先换网络/开代理；或用 GitHub Desktop；或者把新改动交给 AI 用 REST API 推送（`/tmp` 下的脚本思路：`git ls-files` → blobs → tree → commit → 更新 ref）。
 - `reports/e2e/server_*.log`、`reports/test_frozen_v1/` 可公开，无密钥/隐私。
-- 提交前清理“内部口吻”的文件（可选，仓库公开时更专业）：`docs/明日待办与当前状态.md`、`交付材料/README_提交前必读.md` 里含“组号待填/答辩提示”，不公开也能正常用；若公开，可先填好组员信息或把这些文件从公开 repo 删除（本地保留提交用）。
+- 组员信息已全部填入（07组、侯烁、单议、李新宇、杨子谦），`docs/明日待办与当前状态.md` 已更新为最终状态；`交付材料/README_提交前必读.md` 为提交自查清单，公开 repo 时可按需保留或仅留本地。
 - 仓库设置建议：About 写一句“基于多模态语义融合的长视频知识定位与智能追溯系统（Whisper + RapidOCR + BGE + FastAPI + Vue）”，Topics：`multimodal-retrieval`, `video-search`, `whisper`, `ocr`, `bge`, `fastapi`, `vue3`, `evidence-retrieval`；License：如公开可选 MIT（代码），模型/语音各自许可见 README §9。
 - 如果仓库先**私有**（避免截止前被抄/答辩前不想公开）：Settings → General → Danger Zone → Change visibility；答辩后再 Public。
 
@@ -229,4 +229,4 @@ git push -u origin main
 - **样片**：`https://github.com/old-bb/TimeSeek/releases/tag/v1.0-samples`，附件 4 个：`demo.mp4`（3.2MB）、`lecture_main.mp4`（44.2MB）、`blind_test.mp4`（31.1MB）、`new_demo.mp4`（2.4MB）。下载放回 `samples/local/`。
 - **提交方式**：因本机 git push 被重置，改用 GitHub Git Data API 创建 tree/commit 并更新 `main`（提交信息：`feat: TimeSeek 知识时光机 — 多模态长视频知识定位与证据回看系统`；作者 HS <266442884+old-bb@users.noreply.github.com>）。本地 `.git` 已与远端同步。
 - **如何查看**：浏览器直接打开 `https://github.com/old-bb/TimeSeek`（public，无需登录）；2026-12-28 已把可见性设为 Public。大文件（模型/样片/索引）仍不在 Git 中，见 README §2.3.1 与 `docs/组员离线包使用教程.md`。
-- **公开前建议**：`交付材料/` 与 `docs/明日待办与当前状态.md` 里仍有 `【待填】`/过程口吻，公开前可先填组员信息或删掉这些文件（本地保留交作业版）。
+- **公开前建议**：组员信息与正式材料已统一为07组；公开 repo 前可按需确认 `交付材料/README_提交前必读.md` 是否保留（它不属于正式提交材料）。
